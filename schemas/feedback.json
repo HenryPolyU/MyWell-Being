@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExperimentResult",
+  "type": "object",
+  "required": ["config", "timing", "model_response"],
+  "properties": {
+    "config": { "type": "object" },
+    "timing": {
+      "type": "object",
+      "properties": {
+        "start_time": { "type": "string" },
+        "end_time": { "type": "string" },
+        "elapsed_seconds": { "type": "number" }
+      },
+      "required": ["start_time", "end_time", "elapsed_seconds"]
+    },
+    "model_response": {}
+  }
+}

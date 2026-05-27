@@ -1,0 +1,127 @@
+"""Core inference engine: orchestrates loading, processing and model call."""
+from typing import Optional, Dict, Any
+import time
+from datetime import datetime, timezone
+import os
+import yaml
+
+from .loader import load_frames, load_audio
+from .processor import resize_frames, ensure_frame_count
+from .validator import validate_response
+
+
+class InferenceEngine:
+    def __init__(self, config_path: Optional[str] = None):
+        cfg_path = config_path or os.path.join(os.getcwd(), "config", "config.yaml")
+        self.config = self._load_config(cfg_path)
+
+    def _load_config(self, path: str) -> Dict[str, Any]:
+        if not os.path.exists(path):
+            # defaults
+            return {
+                "model_path": "./MiniCPM-o-4_5-BNB-Int4",
+                "max_frames": 60,
+                "max_duration": 60,
+                "interval_seconds": 1,
+                "max_new_tokens": 768,
+            }
+        with open(path, "r", encoding="utf-8") as f:
+            return yaml.safe_load(f) or {}
+
+    def run(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
+        """Run a complete inference and return structured JSON-like result.
+
+        Note: model loading happens inside this method to avoid heavy imports
+        at module-import time.
+        """
+        start_time = time.time()
+
+        frames, fps, frame_count = load_frames(
+            video_path,
+            interval_seconds=self.config.get("interval_seconds", 1),
+            max_frames=self.config.get("max_frames", 60),
+        )
+
+        audio, sr = load_audio(audio_path, sr=16000, max_duration=self.config.get("max_duration", 60))
+
+        # basic processing
+        frames = resize_frames(frames, max_width=800, max_height=800)
+        frames = ensure_frame_count(frames, min(len(frames), self.config.get("max_frames", 60)))
+
+        # load prompt
+        with open(prompt_path, "r", encoding="utf-8") as f:
+            prompt = f.read()
+
+        # Lazy import transformers to keep module lightweight
+        try:
+            from transformers import AutoModel, AutoTokenizer
+            import torch
+        except Exception:
+            # If transformers not available, return a placeholder
+            model_response = {"error": "transformers not available in environment"}
+            end_time = time.time()
+            exp_result = {
+                "config": self.config,
+                "timing": {
+                    "start_time": datetime.fromtimestamp(start_time, tz=timezone.utc).isoformat(),
+                    "end_time": datetime.fromtimestamp(end_time, tz=timezone.utc).isoformat(),
+                    "elapsed_seconds": end_time - start_time,
+                },
+                "model_response": model_response,
+            }
+            # best-effort validation
+            try:
+                validate_response(exp_result)
+            except Exception:
+                pass
+            return exp_result
+
+        tokenizer = AutoTokenizer.from_pretrained(self.config.get("model_path"), trust_remote_code=True)
+
+        model = AutoModel.from_pretrained(
+            self.config.get("model_path"),
+            trust_remote_code=True,
+            attn_implementation="sdpa",
+            torch_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
+            device_map="auto",
+            init_vision=True,
+            init_audio=True,
+            init_tts=False,
+        )
+        model.eval()
+
+        msgs = [{"role": "user", "content": frames + [audio, prompt]}]
+
+        with torch.no_grad():
+            try:
+                response = model.chat(
+                    msgs=msgs,
+                    tokenizer=tokenizer,
+                    sampling=True,
+                    temperature=0.7,
+                    max_new_tokens=self.config.get("max_new_tokens", 768),
+                    use_image_id=False,
+                    max_slice_nums=1,
+                )
+            except Exception as e:
+                response = {"error": str(e)}
+
+        end_time = time.time()
+
+        exp_result = {
+            "config": self.config,
+            "timing": {
+                "start_time": datetime.fromtimestamp(start_time, tz=timezone.utc).isoformat(),
+                "end_time": datetime.fromtimestamp(end_time, tz=timezone.utc).isoformat(),
+                "elapsed_seconds": end_time - start_time,
+            },
+            "model_response": response,
+        }
+
+        # validate before returning (best-effort)
+        try:
+            validate_response(exp_result)
+        except Exception:
+            pass
+
+        return exp_result
