@@ -42,7 +42,7 @@ Return a JSON object with exactly this structure:
     }
   ],
   "reflection_points": [],
-  "learning_recommendations": [],
+  "recommendations": [],
   "audit_flags": [
     {
       "flag_type": "uncertainty",
@@ -61,7 +61,7 @@ Field guidance:
 - evidence: 2-5 evidence items with timestamp ranges and clear observable cues.
 - pattern_mapping: map evidence to dimensions such as communication_clarity, emotional_regulation, engagement, confidence, attentiveness.
 - reflection_points: short coaching-style reflections.
-- learning_recommendations: practical suggestions only.
+- recommendations: practical suggestions only.
 - audit_flags: include at least one uncertainty or scope limitation note.
 
 Now analyze the video frames and audio speech and produce the JSON report.

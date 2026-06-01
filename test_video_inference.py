@@ -15,9 +15,21 @@ def save_experiment_log(results_dir, exp_result):
 
     with open(path, "a", encoding="utf-8") as f:
         f.write("=== EXPERIMENT ===\n")
-        f.write("Config:\n")
-        json.dump(exp_result["config"], f, ensure_ascii=False, indent=2)
+        f.write("Input Paths:\n")
+        json.dump(
+            {
+                "video_path": exp_result.get("video_path"),
+                "audio_path": exp_result.get("audio_path"),
+            },
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
         f.write("\n\n")
+
+        # f.write("Config:\n")
+        # json.dump(exp_result["config"], f, ensure_ascii=False, indent=2)
+        # f.write("\n\n")
 
         f.write("Timing:\n")
         json.dump(exp_result["timing"], f, ensure_ascii=False, indent=2)
@@ -33,12 +45,14 @@ def save_experiment_log(results_dir, exp_result):
 
 
 def main():
-    video_path = os.environ.get("VIDEO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/video.mp4")
-    audio_path = os.environ.get("AUDIO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/audio.mp3")
+    video_path = os.environ.get("VIDEO_PATH", "./input/My Mental Health Journey/Marian Keyes.mp4")
+    audio_path = os.environ.get("AUDIO_PATH", "./input/My Mental Health Journey/Marian Keyes.m4a")
     prompt_path = os.environ.get("PROMPT_PATH", "prompts.txt")
 
     engine = InferenceEngine()
     result = engine.run(video_path, audio_path, prompt_path)
+    result["video_path"] = video_path
+    result["audio_path"] = audio_path
 
     results_dir = "./results"
     save_experiment_log(results_dir, result)

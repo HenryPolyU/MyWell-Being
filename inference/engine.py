@@ -36,13 +36,21 @@ class InferenceEngine:
         """
         start_time = time.time()
 
-        frames, fps, frame_count = load_frames(
-            video_path,
-            interval_seconds=self.config.get("interval_seconds", 1),
-            max_frames=self.config.get("max_frames", 60),
+        audio, sr, audio_duration = load_audio(
+            audio_path,
+            sr=16000,
+            max_duration=self.config.get("max_duration", None),
         )
 
-        audio, sr = load_audio(audio_path, sr=16000, max_duration=self.config.get("max_duration", 60))
+        frames, fps, frame_count, video_duration = load_frames(
+            video_path,
+            max_frames=self.config.get("max_frames", 60),
+            max_duration=audio_duration,
+        )
+
+        if video_duration < audio_duration:
+            audio = audio[: int(video_duration * sr)]
+            audio_duration = video_duration
 
         # basic processing
         frames = resize_frames(frames, max_width=800, max_height=800)
