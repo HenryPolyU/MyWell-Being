@@ -1,0 +1,36 @@
+{
+  "job_id": "demo_001",
+  "status": "completed",
+  "metadata": {
+    "video_duration": "",
+    "scenario_type": "",
+    "analysis_time": ""
+  },
+  "behavioral_summary": "",
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "timestamp": "",
+      "modality": "",
+      "observed_behavior": "",
+      "possible_interpretation": "",
+      "confidence": "low"
+    }
+  ],
+  "pattern_mapping": [
+    {
+      "dimension": "",
+      "level": "low",
+      "supporting_evidence_ids": ["E1"],
+      "rationale": ""
+    }
+  ],
+  "reflection_points": [],
+  "recommendations": [],
+  "audit_flags": [
+    {
+      "flag_type": "uncertainty",
+      "message": ""
+    }
+  ]
+}

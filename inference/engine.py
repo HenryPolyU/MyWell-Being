@@ -1,5 +1,6 @@
 """Core inference engine: orchestrates loading, processing and model call."""
 from typing import Optional, Dict, Any
+import json
 import time
 from datetime import datetime, timezone
 import os
@@ -24,9 +25,23 @@ class InferenceEngine:
                 "max_duration": 60,
                 "interval_seconds": 1,
                 "max_new_tokens": 768,
+                "response_schema_path": os.path.join(os.getcwd(), "schemas", "behavioral_report_schema.json"),
             }
         with open(path, "r", encoding="utf-8") as f:
-            return yaml.safe_load(f) or {}
+            cfg = yaml.safe_load(f) or {}
+        if "response_schema_path" not in cfg:
+            cfg["response_schema_path"] = os.path.join(os.getcwd(), "schemas", "behavioral_report_schema.json")
+        return cfg
+
+    def _load_response_schema(self) -> Optional[Dict[str, Any]]:
+        schema_path = self.config.get("response_schema_path")
+        if not schema_path or not os.path.exists(schema_path):
+            return None
+        try:
+            with open(schema_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return None
 
     def run(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
         """Run a complete inference and return structured JSON-like result.
@@ -59,6 +74,8 @@ class InferenceEngine:
         # load prompt
         with open(prompt_path, "r", encoding="utf-8") as f:
             prompt = f.read()
+
+        response_schema = self._load_response_schema()
 
         # Lazy import transformers to keep module lightweight
         try:
@@ -99,6 +116,9 @@ class InferenceEngine:
         model.eval()
 
         msgs = [{"role": "user", "content": frames + [audio, prompt]}]
+        chat_kwargs = {
+            "format": response_schema,
+        } if response_schema is not None else {}
 
         with torch.no_grad():
             try:
@@ -110,6 +130,7 @@ class InferenceEngine:
                     max_new_tokens=self.config.get("max_new_tokens", 768),
                     use_image_id=False,
                     max_slice_nums=1,
+                    **chat_kwargs,
                 )
             except Exception as e:
                 response = {"error": str(e)}

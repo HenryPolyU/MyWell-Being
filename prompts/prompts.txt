@@ -12,44 +12,7 @@ Important rules:
 - Use only observable behavioral cues from the video and audio.
 - If a field is unavailable, use an empty string or empty array, but still include the field.
 
-Return a JSON object with exactly this structure:
-
-{
-  "job_id": "demo_001",
-  "status": "completed",
-  "metadata": {
-    "video_duration": "",
-    "scenario_type": "",
-    "analysis_time": ""
-  },
-  "behavioral_summary": "",
-  "evidence": [
-    {
-      "evidence_id": "E1",
-      "timestamp": "",
-      "modality": "",
-      "observed_behavior": "",
-      "possible_interpretation": "",
-      "confidence": "low"
-    }
-  ],
-  "pattern_mapping": [
-    {
-      "dimension": "",
-      "level": "low",
-      "supporting_evidence_ids": ["E1"],
-      "rationale": ""
-    }
-  ],
-  "reflection_points": [],
-  "recommendations": [],
-  "audit_flags": [
-    {
-      "flag_type": "uncertainty",
-      "message": ""
-    }
-  ]
-}
+Return a JSON object matching the provided response schema.
 
 Field guidance:
 - job_id: keep as "demo_001" unless you have a better unique id.
@@ -58,8 +21,8 @@ Field guidance:
 - metadata.scenario_type: a short label such as "personal_reflection", "service_role_play", or "conversation".
 - metadata.analysis_time: use YYYY-MM-DD.
 - behavioral_summary: 1-2 concise sentences summarizing the overall pattern.
-- evidence: 2-5 evidence items with timestamp ranges and clear observable cues.
-- pattern_mapping: map evidence to dimensions such as communication_clarity, emotional_regulation, engagement, confidence, attentiveness.
+- evidence: include 2-5 evidence objects. Each evidence object must contain all of these keys: evidence_id, timestamp, modality, observed_behavior, possible_interpretation, confidence.
+- pattern_mapping: map evidence to dimensions such as communicatio0n_clarity, emotional_regulation, engagement, confidence, attentiveness. Each item must contain all of these keys: dimension, level, supporting_evidence_ids, rationale.
 - reflection_points: short coaching-style reflections.
 - recommendations: practical suggestions only.
 - audit_flags: include at least one uncertainty or scope limitation note.
