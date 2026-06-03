@@ -3,4 +3,4 @@ max_frames: 60
 max_duration: 300
 interval_seconds: 5
 max_new_tokens: 768
-response_schema_path: ./schemas/behavioral_report_schema.json
+response_schema_path: ./schemas/behavioral_report_schema_v1.json

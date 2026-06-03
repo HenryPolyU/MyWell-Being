@@ -35,6 +35,11 @@ def save_experiment_log(results_dir, exp_result):
         json.dump(exp_result["timing"], f, ensure_ascii=False, indent=2)
         f.write("\n\n")
 
+        if "scores" in exp_result:
+            f.write("Scores:\n")
+            json.dump(exp_result["scores"], f, ensure_ascii=False, indent=2)
+            f.write("\n\n")
+
         f.write("Model Response:\n")
         if isinstance(exp_result["model_response"], dict):
             json.dump(exp_result["model_response"], f, ensure_ascii=False, indent=2)
@@ -45,9 +50,9 @@ def save_experiment_log(results_dir, exp_result):
 
 
 def main():
-    video_path = os.environ.get("VIDEO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/video.mp4")
-    audio_path = os.environ.get("AUDIO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/audio.mp3")
-    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/prompts.txt")
+    video_path = os.environ.get("VIDEO_PATH", "./input/First day of classes at yale/video.mp4")
+    audio_path = os.environ.get("AUDIO_PATH", "./input/First day of classes at yale/audio.m4a")
+    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/prompts_v1.txt")
 
     engine = InferenceEngine()
     result = engine.run(video_path, audio_path, prompt_path)

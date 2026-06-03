@@ -8,6 +8,7 @@ import yaml
 
 from .loader import load_frames, load_audio
 from .processor import resize_frames, ensure_frame_count
+from .rubric_scoring import score_all_indicators
 from .validator import validate_response
 
 
@@ -42,6 +43,66 @@ class InferenceEngine:
                 return json.load(f)
         except Exception:
             return None
+
+    def _normalize_model_response(self, model_response: Any) -> Optional[Dict[str, Any]]:
+        if isinstance(model_response, dict):
+            for key in ("content", "response", "output", "result"):
+                value = model_response.get(key)
+                if isinstance(value, str):
+                    try:
+                        parsed = json.loads(value)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(parsed, dict):
+                        return parsed
+            return model_response
+
+        if isinstance(model_response, str):
+            try:
+                parsed = json.loads(model_response)
+            except json.JSONDecodeError:
+                return None
+            if isinstance(parsed, dict):
+                return parsed
+            return None
+
+        return None
+
+    def _get_scoring_inputs(self, model_response: Any) -> Optional[Dict[str, Any]]:
+        normalized = self._normalize_model_response(model_response)
+        if normalized is None:
+            return None
+
+        evidence = normalized.get("evidence")
+        pattern_mapping = normalized.get("pattern_mapping")
+
+        if not isinstance(evidence, list) or not evidence:
+            return None
+
+        if isinstance(pattern_mapping, list):
+            pattern_mapping_dict = {}
+            for idx, item in enumerate(pattern_mapping):
+                if not isinstance(item, dict):
+                    continue
+                indicator_name = item.get("dimension") or item.get("indicator") or f"indicator_{idx}"
+                pattern_mapping_dict[indicator_name] = item
+            pattern_mapping = pattern_mapping_dict
+        elif not isinstance(pattern_mapping, dict):
+            return None
+
+        if not pattern_mapping:
+            return None
+
+        return {"evidence": evidence, "pattern_mapping": pattern_mapping}
+
+    def _score_model_response(self, model_response: Any) -> Optional[Dict[str, Optional[int]]]:
+        scoring_inputs = self._get_scoring_inputs(model_response)
+        if scoring_inputs is None:
+            return None
+        return score_all_indicators(
+            pattern_mapping=scoring_inputs["pattern_mapping"],
+            evidence=scoring_inputs["evidence"],
+        )
 
     def run(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
         """Run a complete inference and return structured JSON-like result.
@@ -146,6 +207,10 @@ class InferenceEngine:
             },
             "model_response": response,
         }
+
+        scores = self._score_model_response(response)
+        if scores is not None:
+            exp_result["scores"] = scores
 
         # validate before returning (best-effort)
         try:

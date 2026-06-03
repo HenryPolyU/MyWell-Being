@@ -1,0 +1,58 @@
+{
+  "job_id": "demo_001",
+  "status": "completed",
+  "metadata": {
+    "video_duration": "",
+    "scenario_type": "",
+    "analysis_time": ""
+  },
+  "behavioral_summary": "",
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "timestamp": "",
+      "modality": "",
+      "observed_behavior": "",
+      "possible_interpretation": "",
+      "confidence": "low"
+    }
+  ],
+  "pattern_mapping": {
+    "balance": {
+      "level": "low",
+      "supporting_evidence_ids": ["E1"],
+      "rationale": ""
+    },
+    "resilience": {
+      "level": "low",
+      "supporting_evidence_ids": ["E1"],
+      "rationale": ""
+    },
+    "focus": {
+      "level": "low",
+      "supporting_evidence_ids": ["E1"],
+      "rationale": ""
+    },
+    "energy": {
+      "level": "low",
+      "supporting_evidence_ids": ["E1"],
+      "rationale": ""
+    },
+    "sleep": {
+      "level": "low",
+      "supporting_evidence_ids": ["E1"],
+      "rationale": ""
+    },
+    "mood": {
+      "level": "low",
+      "supporting_evidence_ids": ["E1"],
+      "rationale": ""
+    }
+  },
+  "audit_flags": [
+    {
+      "flag_type": "uncertainty",
+      "message": ""
+    }
+  ]
+}
