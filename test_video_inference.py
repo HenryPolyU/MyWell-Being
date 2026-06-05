@@ -50,9 +50,9 @@ def save_experiment_log(results_dir, exp_result):
 
 
 def main():
-    video_path = os.environ.get("VIDEO_PATH", "./input/First day of classes at yale/video.mp4")
-    audio_path = os.environ.get("AUDIO_PATH", "./input/First day of classes at yale/audio.m4a")
-    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/prompts_v1.txt")
+    video_path = os.environ.get("VIDEO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/video.mp4")
+    audio_path = os.environ.get("AUDIO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/audio.m4a")
+    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/perception_prompts.txt")
 
     engine = InferenceEngine()
     result = engine.run(video_path, audio_path, prompt_path)

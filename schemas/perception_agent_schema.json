@@ -1,0 +1,65 @@
+{
+  "job_id": "demo_001",
+  "status": "completed",
+  "metadata": {
+    "video_duration": "",
+    "scenario_type": "",
+    "analysis_time": ""
+  },
+  "visual_observations": [
+    {
+      "timestamp": "",
+      "observation": ""
+    }
+  ],
+  "audio_observations": [
+    {
+      "timestamp": "",
+      "observation": ""
+    }
+  ],
+  "verbal_content": [
+    {
+      "timestamp": "",
+      "content": ""
+    }
+  ],
+  "timing_segments": [
+    {
+      "timestamp": "",
+      "summary": ""
+    }
+  ],
+  "affective_cues": [
+    {
+      "timestamp": "",
+      "cue": ""
+    }
+  ],
+  "behavioral_cues": [
+    {
+      "timestamp": "",
+      "cue": ""
+    }
+  ],
+  "interaction_cues": [
+    {
+      "timestamp": "",
+      "cue": ""
+    }
+  ],
+  "language_agent_features": [
+    {
+      "timestamp": "",
+      "feature": ""
+    }
+  ],
+  "consistency_agent_features": [
+    {
+      "timestamp": "",
+      "feature": ""
+    }
+  ],
+  "uncertainties": [],
+  "quality_flags": []
+}

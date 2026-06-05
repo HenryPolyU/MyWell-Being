@@ -26,12 +26,12 @@ class InferenceEngine:
                 "max_duration": 60,
                 "interval_seconds": 1,
                 "max_new_tokens": 768,
-                "response_schema_path": os.path.join(os.getcwd(), "schemas", "behavioral_report_schema.json"),
+                "response_schema_path": os.path.join(os.getcwd(), "schemas", "schema.json"),
             }
         with open(path, "r", encoding="utf-8") as f:
             cfg = yaml.safe_load(f) or {}
         if "response_schema_path" not in cfg:
-            cfg["response_schema_path"] = os.path.join(os.getcwd(), "schemas", "behavioral_report_schema.json")
+            cfg["response_schema_path"] = os.path.join(os.getcwd(), "schemas", "schema.json")
         return cfg
 
     def _load_response_schema(self) -> Optional[Dict[str, Any]]:
