@@ -1,6 +1,6 @@
 model_path: ./MiniCPM-o-4_5-BNB-Int4
-max_frames: 60
+max_frames: 30
 max_duration: 300
 interval_seconds: 5
 max_new_tokens: 1024
-response_schema_path: ./schemas/perception_agent_schema.json
+response_schema_path: ./schemas/assessment_agent_schema.json

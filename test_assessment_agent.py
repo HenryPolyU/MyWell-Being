@@ -1,7 +1,7 @@
 import os
 import json
 from datetime import datetime, timezone
-from inference.engine import InferenceEngine
+from inference.engine import AssessmentAgent
 
 
 def save_experiment_log(results_dir, exp_result):
@@ -52,10 +52,31 @@ def save_experiment_log(results_dir, exp_result):
 def main():
     video_path = os.environ.get("VIDEO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/video.mp4")
     audio_path = os.environ.get("AUDIO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/audio.m4a")
-    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/perception_prompts.txt")
+    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/assessment_prompts.txt")
 
-    engine = InferenceEngine()
-    result = engine.run(video_path, audio_path, prompt_path)
+    agent = AssessmentAgent()
+    message = {
+        "type": "assess",
+        "video_path": video_path,
+        "audio_path": audio_path,
+        "prompt_path": prompt_path,
+    }
+
+    resp = agent.handle_message(message)
+    if "result" in resp:
+        result = resp["result"]
+    else:
+        # Build a minimal error result so logging still works
+        now = datetime.now(timezone.utc).isoformat()
+        result = {
+            "config": agent.config,
+            "timing": {
+                "start_time": now,
+                "end_time": now,
+                "elapsed_seconds": 0,
+            },
+            "model_response": {"error": resp.get("error", "unknown error")},
+        }
     result["video_path"] = video_path
     result["audio_path"] = audio_path
 
