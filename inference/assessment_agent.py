@@ -21,7 +21,7 @@ class InferenceEngine:
         if not os.path.exists(path):
             # defaults
             return {
-                "model_path": "./MiniCPM-o-4_5-BNB-Int4",
+                "model_path": "./models/MiniCPM-o-4_5-BNB-Int4",
                 "max_frames": 60,
                 "max_duration": 60,
                 "interval_seconds": 1,

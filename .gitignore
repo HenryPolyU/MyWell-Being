@@ -7,7 +7,6 @@ model-*.safetensors
 input/
 results/
 mywellbeing/
-models/
 
 .venv/
 venv/

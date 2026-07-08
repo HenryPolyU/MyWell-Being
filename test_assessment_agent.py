@@ -1,7 +1,7 @@
 import os
 import json
 from datetime import datetime, timezone
-from inference.engine import AssessmentAgent
+from inference.assessment_agent import AssessmentAgent
 
 
 def save_experiment_log(results_dir, exp_result):
