@@ -49,7 +49,7 @@ def save_experiment_log(results_dir, exp_result):
         f.write("=" * 80 + "\n\n")
 
 
-def main():
+def assessment():
     video_path = os.environ.get("VIDEO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/video.mp4")
     audio_path = os.environ.get("AUDIO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/audio.m4a")
     prompt_path = os.environ.get("PROMPT_PATH", "./prompts/assessment_prompts.txt")
@@ -88,4 +88,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    assessment()

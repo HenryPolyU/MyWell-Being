@@ -188,7 +188,7 @@ class InferenceEngine:
                     tokenizer=tokenizer,
                     sampling=True,
                     temperature=0.7,
-                    max_new_tokens=self.config.get("max_new_tokens", 768),
+                    max_new_tokens=self.config.get("max_new_tokens", 1024),
                     use_image_id=False,
                     max_slice_nums=1,
                     **chat_kwargs,

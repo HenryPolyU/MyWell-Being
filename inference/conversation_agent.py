@@ -1,8 +1,11 @@
 from pathlib import Path
 import warnings
+import json
+from typing import Any, Optional, Dict
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging as hf_logging
+from .rubric_scoring import score_all_indicators
 
 
 # Silence known third-party warnings that are noisy in this CLI flow.
@@ -31,6 +34,7 @@ class ConversationAgent:
         self.model_name_or_path = model_name_or_path or self._resolve_default_model_path()
         self.prompt_file = prompt_file
         self.system_prompt, self.start_message = self._load_prompt(prompt_file)
+        self.assessment_prompt = self._load_assessment_prompt()
         self.history: list[tuple[str, str]] = []
 
         self.tokenizer = AutoTokenizer.from_pretrained(
@@ -80,7 +84,7 @@ class ConversationAgent:
         if prompt_file:
             path = Path(prompt_file)
         else:
-            path = Path(__file__).resolve().parents[1] / "prompts" / "conversation_prompts.txt"
+            path = Path(__file__).resolve().parents[1] / "prompts" / "deep_prompts.txt"
 
         if path.exists():
             text = path.read_text(encoding="utf-8").strip()
@@ -95,32 +99,97 @@ class ConversationAgent:
         )
         return default_prompt, None
 
-    def _build_prompt(self, user_input: str, history: list[tuple[str, str]] | None = None) -> str:
-        history_text = ""
-        if history:
-            pairs = []
-            for user_message, reply in history:
-                pairs.append(f"User: {user_message}\nCompanion: {reply}")
-            history_text = "\n".join(pairs).strip()
-            if history_text:
-                history_text += "\n"
+    def _load_assessment_prompt(self) -> str:
+        path = Path(__file__).resolve().parents[1] / "prompts" / "assessment_prompts.txt"
+        if path.exists():
+            text = path.read_text(encoding="utf-8").strip()
+            if text:
+                return text
 
-        return f"{self.system_prompt}\n\n{history_text}User: {user_input}\nCompanion:"
+        return (
+            "You analyze a finished conversation between a user and a supportive companion. "
+            "Provide a brief assessment of the user's emotional state, main concerns, helpful signals, "
+            "and suggested next support steps. Keep it concise, practical, and grounded only in the conversation."
+        )
 
-    def generate_response(
+    def _normalize_model_response(self, model_response: Any) -> Optional[Dict[str, Any]]:
+        if isinstance(model_response, dict):
+            for key in ("content", "response", "output", "result", "assessment"):
+                value = model_response.get(key)
+                if isinstance(value, str):
+                    try:
+                        parsed = json.loads(value)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(parsed, dict):
+                        return parsed
+            return model_response
+
+        if isinstance(model_response, str):
+            try:
+                parsed = json.loads(model_response)
+            except json.JSONDecodeError:
+                return None
+            if isinstance(parsed, dict):
+                return parsed
+            return None
+
+        return None
+
+    def _get_scoring_inputs(self, model_response: Any) -> Optional[Dict[str, Any]]:
+        normalized = self._normalize_model_response(model_response)
+        if normalized is None:
+            return None
+
+        evidence = normalized.get("evidence")
+        pattern_mapping = normalized.get("pattern_mapping")
+
+        if not isinstance(evidence, list) or not evidence:
+            return None
+
+        if isinstance(pattern_mapping, list):
+            pattern_mapping_dict = {}
+            for idx, item in enumerate(pattern_mapping):
+                if not isinstance(item, dict):
+                    continue
+                indicator_name = item.get("dimension") or item.get("indicator") or f"indicator_{idx}"
+                pattern_mapping_dict[indicator_name] = item
+            pattern_mapping = pattern_mapping_dict
+        elif not isinstance(pattern_mapping, dict):
+            return None
+
+        if not pattern_mapping:
+            return None
+
+        return {"evidence": evidence, "pattern_mapping": pattern_mapping}
+
+    def _score_model_response(self, model_response: Any) -> Optional[Dict[str, Optional[int]]]:
+        scoring_inputs = self._get_scoring_inputs(model_response)
+        if scoring_inputs is None:
+            return None
+        return score_all_indicators(
+            pattern_mapping=scoring_inputs["pattern_mapping"],
+            evidence=scoring_inputs["evidence"],
+        )
+
+    def _build_messages(
         self,
+        system_prompt: str,
         user_input: str,
         history: list[tuple[str, str]] | None = None,
-        max_new_tokens: int = 128,
-    ) -> str:
-        if self._supports_chat_api:
-            msgs: list[dict] = [{"role": "system", "content": self.system_prompt}]
-            if history:
-                for old_user, old_reply in history:
-                    msgs.append({"role": "user", "content": old_user})
-                    msgs.append({"role": "assistant", "content": old_reply})
-            msgs.append({"role": "user", "content": user_input})
+    ) -> list[dict]:
+        msgs: list[dict] = [{"role": "system", "content": system_prompt}]
+        if history:
+            for old_user, old_reply in history:
+                msgs.append({"role": "user", "content": old_user})
+                msgs.append({"role": "assistant", "content": old_reply})
+        msgs.append({"role": "user", "content": user_input})
+        return msgs
 
+    def _run_model(self, system_prompt: str, user_input: str, history: list[tuple[str, str]] | None, max_new_tokens: int) -> str:
+        msgs = self._build_messages(system_prompt, user_input, history)
+
+        if self._supports_chat_api:
             try:
                 decoded = self.model.chat(
                     image=None,
@@ -140,6 +209,9 @@ class ConversationAgent:
             decoded = str(decoded).strip()
         else:
             prompt = self._build_prompt(user_input, history)
+            if system_prompt != self.system_prompt:
+                prompt = f"{system_prompt}\n\n{prompt}"
+
             inputs = self.tokenizer(prompt, return_tensors="pt")
             if not hasattr(self.model, "hf_device_map"):
                 inputs = {key: value.to(self.model.device) for key, value in inputs.items()}
@@ -173,6 +245,42 @@ class ConversationAgent:
             decoded = decoded.split("User:")[0].strip()
         return decoded
 
+    def _build_prompt(self, user_input: str, history: list[tuple[str, str]] | None = None) -> str:
+        history_text = ""
+        if history:
+            pairs = []
+            for user_message, reply in history:
+                pairs.append(f"User: {user_message}\nCompanion: {reply}")
+            history_text = "\n".join(pairs).strip()
+            if history_text:
+                history_text += "\n"
+
+        return f"{self.system_prompt}\n\n{history_text}User: {user_input}\nCompanion:"
+
+    def generate_response(
+        self,
+        user_input: str,
+        history: list[tuple[str, str]] | None = None,
+        max_new_tokens: int = 128,
+    ) -> str:
+        return self._run_model(self.system_prompt, user_input, history, max_new_tokens)
+
+    def assess_conversation(self, max_new_tokens: int = 1024) -> str:
+        if not self.history:
+            return "No conversation content was captured, so there is nothing to assess."
+
+        transcript_lines = []
+        for user_text, reply_text in self.history:
+            transcript_lines.append(f"User: {user_text}")
+            transcript_lines.append(f"Companion: {reply_text}")
+
+        assessment_input = (
+            "Assess this completed conversation. Focus on the user's emotional tone, key themes, helpful moments, "
+            "and practical next-step support.\n\nConversation:\n"
+            + "\n".join(transcript_lines)
+        )
+        return self._run_model(self.assessment_prompt, assessment_input, history=None, max_new_tokens=max_new_tokens)
+
     def get_start_message(self) -> str | None:
         return self.start_message
 
@@ -194,7 +302,15 @@ class ConversationAgent:
                 self.history.append((user_text, reply))
                 return {"reply": reply, "raw_response": reply}
 
-            return {"error": "Unsupported message type. Use 'start' or 'converse'."}
+            if msg_type == "assess":
+                assessment = self.assess_conversation()
+                result = {"reply": assessment, "raw_response": assessment}
+                scores = self._score_model_response(assessment)
+                if scores is not None:
+                    result["scores"] = scores
+                return result
+
+            return {"error": "Unsupported message type. Use 'start', 'converse', or 'assess'."}
         except Exception as exc:
             return {"error": str(exc)}
 
@@ -202,6 +318,6 @@ class ConversationAgent:
 if __name__ == "__main__":
     import sys
 
-    model_path = sys.argv[1] if len(sys.argv) > 1 else "qwen-1.0"
+    model_path = sys.argv[1] if len(sys.argv) > 1 else "qwen-3.0"
     agent = ConversationAgent(model_path)
     print("Start message:", agent.get_start_message())

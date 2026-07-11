@@ -5,8 +5,91 @@ from datetime import datetime, timezone
 from inference.conversation_agent import ConversationAgent
 
 
+def _maybe_parse_json_text(value):
+    if not isinstance(value, str):
+        return value
+
+    text = value.strip()
+    if not text or text[0] not in "[{":
+        return value
+
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return value
+
+
+def save_experiment_log(results_dir, exp_result):
+    start_dt = datetime.fromisoformat(
+        exp_result["timing"]["start_time"].replace("Z", "+00:00")
+    )
+    date_str = start_dt.strftime("%Y%m%d")
+
+    os.makedirs(os.path.expanduser(results_dir), exist_ok=True)
+    path = os.path.join(results_dir, f"{date_str}.log")
+
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("=== CONVERSATION ASSESSMENT ===\n")
+
+        f.write("Timing:\n")
+        json.dump(exp_result["timing"], f, ensure_ascii=False, indent=2)
+        f.write("\n\n")
+
+        f.write("Conversation:\n")
+        json.dump(exp_result["conversation"], f, ensure_ascii=False, indent=2)
+        f.write("\n\n")
+
+        if "scores" in exp_result:
+            f.write("Scores:\n")
+            json.dump(exp_result["scores"], f, ensure_ascii=False, indent=2)
+            f.write("\n\n")
+
+        f.write("Assessment:\n")
+        if isinstance(exp_result["model_response"], dict):
+            json.dump(exp_result["model_response"], f, ensure_ascii=False, indent=2)
+        else:
+            f.write(str(exp_result["model_response"]))
+        f.write("\n")
+        f.write("=" * 80 + "\n\n")
+
+
+def save_conversation_turn(results_dir, entry):
+    os.makedirs(results_dir, exist_ok=True)
+    log_path = os.path.join(results_dir, "conversation.log")
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def build_conversation_assessment_result(agent, session_start, session_end, assessment_response):
+    assessment_text = assessment_response.get("reply") or assessment_response.get("raw_response")
+    assessment_value = _maybe_parse_json_text(assessment_text)
+
+    conversation = [
+        {"user": user_text, "reply": reply_text}
+        for user_text, reply_text in agent.history
+    ]
+    exp_result = {
+        "timing": {
+            "start_time": session_start.isoformat(),
+            "end_time": session_end.isoformat(),
+            "elapsed_seconds": (session_end - session_start).total_seconds(),
+        },
+        "conversation": conversation,
+        "model_response": {
+            "assessment": assessment_value,
+        },
+    }
+
+    scores = assessment_response.get("scores")
+    if isinstance(scores, dict) and scores:
+        exp_result["scores"] = scores
+
+    return exp_result
+
+
 def interactive_chat():
     agent = ConversationAgent()
+    session_start = datetime.now(timezone.utc)
     print("Conversation agent CLI — type 'exit' to quit")
     # Agent initiates the conversation
     start_resp = agent.handle_message({"type": "start"})
@@ -21,6 +104,21 @@ def interactive_chat():
             if not user:
                 continue
             if user.lower() in ("exit", "quit"):
+                msg = {"type": "assess", "text": user}
+                resp = agent.handle_message(msg)
+                session_end = datetime.now(timezone.utc)
+                if resp.get("error"):
+                    print("Assessment error:", resp.get("error"))
+                else:
+                    print("Assessment:")
+                    print(resp.get("reply") or resp.get("raw_response"))
+                    exp_result = build_conversation_assessment_result(
+                        agent=agent,
+                        session_start=session_start,
+                        session_end=session_end,
+                        assessment_response=resp,
+                    )
+                    save_experiment_log("./results", exp_result)
                 print("Goodbye.")
                 break
 
@@ -48,17 +146,14 @@ def interactive_chat():
 
             # append to log file
             try:
-                os.makedirs("./results", exist_ok=True)
-                log_path = os.path.join("./results", "conversation.log")
-                with open(log_path, "a", encoding="utf-8") as f:
-                    entry = {
-                        "timestamp": start.isoformat(),
-                        "user": user,
-                        "reply": reply,
-                        "raw_response": raw,
-                        "elapsed_seconds": elapsed,
-                    }
-                    f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+                entry = {
+                    "timestamp": start.isoformat(),
+                    "user": user,
+                    "reply": reply,
+                    "raw_response": raw,
+                    "elapsed_seconds": elapsed,
+                }
+                save_conversation_turn("./results", entry)
             except Exception:
                 pass
 
