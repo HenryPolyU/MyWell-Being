@@ -1,7 +1,7 @@
 """Simple FastAPI app stub that calls the inference engine."""
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from inference.assessment_agent import InferenceEngine
+from inference.perception_agent import InferenceEngine
 
 app = FastAPI()
 engine = InferenceEngine()

@@ -221,26 +221,26 @@ class InferenceEngine:
         return exp_result
 
 
-class AssessmentAgent(InferenceEngine):
-    """Lightweight agent wrapper for assessment responsibilities.
+class PerceptionAgent(InferenceEngine):
+    """Lightweight agent wrapper for perception responsibilities.
 
     This keeps the existing `InferenceEngine` logic intact while exposing
     an agent-style interface for a future multi-agent system.
     """
 
-    def __init__(self, config_path: Optional[str] = None, agent_id: str = "assessment"):
+    def __init__(self, config_path: Optional[str] = None, agent_id: str = "perception"):
         super().__init__(config_path=config_path)
         self.agent_id = agent_id
 
-    def assess(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
-        """Run assessment on inputs and return the same result shape as `run`."""
+    def perceive(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
+        """Run perception on inputs and return the same result shape as `run`."""
         return self.run(video_path, audio_path, prompt_path)
 
     def handle_message(self, message: Dict[str, Any]) -> Dict[str, Any]:
         """Handle a simple agent message dictionary.
 
-        Expected message format for assessment:
-            {"type": "assess", "video_path": ..., "audio_path": ..., "prompt_path": ...}
+        Expected message format for perception:
+            {"type": "perceive", "video_path": ..., "audio_path": ..., "prompt_path": ...}
 
         Returns a dict containing the agent id and either `result` or `error`.
         """
@@ -249,13 +249,13 @@ class AssessmentAgent(InferenceEngine):
         except Exception:
             return {"agent": self.agent_id, "error": "invalid message format"}
 
-        if msg_type == "assess":
+        if msg_type == "perceive":
             video = message.get("video_path")
             audio = message.get("audio_path")
             prompt = message.get("prompt_path")
             if not video or not audio or not prompt:
-                return {"agent": self.agent_id, "error": "missing required assess fields"}
-            result = self.assess(video, audio, prompt)
+                return {"agent": self.agent_id, "error": "missing required perceive fields"}
+            result = self.perceive(video, audio, prompt)
             return {"agent": self.agent_id, "result": result}
 
         return {"agent": self.agent_id, "error": f"unsupported message type: {msg_type}"}

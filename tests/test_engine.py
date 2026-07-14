@@ -1,6 +1,6 @@
 import json
 import pytest
-from inference.assessment_agent import InferenceEngine
+from inference.perception_agent import InferenceEngine
 
 
 def test_engine_missing_files(tmp_path):

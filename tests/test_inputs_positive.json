@@ -1,0 +1,50 @@
+{
+  "version": "positive_student_inputs",
+  "description": "10 positive and reflective university student inputs for A/B testing",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester."
+    },
+    {
+      "id": 2,
+      "input": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself."
+    },
+    {
+      "id": 3,
+      "input": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week."
+    },
+    {
+      "id": 4,
+      "input": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now."
+    },
+    {
+      "id": 5,
+      "input": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer."
+    },
+    {
+      "id": 6,
+      "input": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well."
+    },
+    {
+      "id": 7,
+      "input": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar."
+    },
+    {
+      "id": 8,
+      "input": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed."
+    },
+    {
+      "id": 9,
+      "input": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights."
+    },
+    {
+      "id": 10,
+      "input": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy."
+    },
+    {
+      "id": 11,
+      "input": "exit"
+    }
+  ]
+}

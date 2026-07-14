@@ -1,0 +1,50 @@
+{
+  "version": "negative_student_inputs",
+  "description": "10 negative and reflective university student inputs for A/B testing",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "I feel tired all the time lately. Even though I sleep enough, I still feel exhausted after classes and can't focus on my assignments."
+    },
+    {
+      "id": 2,
+      "input": "University life is going by so fast. I feel like I haven't achieved anything meaningful yet, and I'm worried that time is slipping away without me making the most of it."
+    },
+    {
+      "id": 3,
+      "input": "I want to rest more, but whenever I try to relax, I feel guilty because there are so many things I should be doing for my future."
+    },
+    {
+      "id": 4,
+      "input": "Sometimes I feel like I'm not good enough compared to my classmates. They seem to handle everything so well while I'm always struggling to keep up."
+    },
+    {
+      "id": 5,
+      "input": "I had a big argument with my roommate yesterday. I tried to stay calm but ended up saying things I regret. Now I feel anxious about facing them again."
+    },
+    {
+      "id": 6,
+      "input": "I'm really excited about my new club, but I'm also scared that I might not be able to balance it with my studies. I don't want to fail any courses."
+    },
+    {
+      "id": 7,
+      "input": "I miss my family a lot. Being away from home makes me feel lonely sometimes, even though I have friends here. I don't know how to deal with this feeling."
+    },
+    {
+      "id": 8,
+      "input": "I keep procrastinating on my thesis. Every time I open the document, I feel overwhelmed and end up watching videos instead. I know I need to change this habit."
+    },
+    {
+      "id": 9,
+      "input": "I'm not sure what I want to do after graduation. Everyone around me seems to have clear plans, but I feel lost and pressured to figure everything out right now."
+    },
+    {
+      "id": 10,
+      "input": "I had a really good day today because I finally finished a group project. But now I'm worried about the next one. I wish I could enjoy the moment more without thinking about future stress."
+    },
+    {
+      "id": 11,
+      "input": "exit"
+    }
+  ]
+}

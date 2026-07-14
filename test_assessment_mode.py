@@ -1,7 +1,7 @@
 import os
 import json
 from datetime import datetime, timezone
-from inference.assessment_agent import AssessmentAgent
+from inference.perception_agent import PerceptionAgent
 
 
 def save_experiment_log(results_dir, exp_result):
@@ -52,11 +52,11 @@ def save_experiment_log(results_dir, exp_result):
 def assessment():
     video_path = os.environ.get("VIDEO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/video.mp4")
     audio_path = os.environ.get("AUDIO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/audio.m4a")
-    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/assessment_prompts.txt")
+    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/perception_prompts.txt")
 
-    agent = AssessmentAgent()
+    agent = PerceptionAgent()
     message = {
-        "type": "assess",
+        "type": "perceive",
         "video_path": video_path,
         "audio_path": audio_path,
         "prompt_path": prompt_path,

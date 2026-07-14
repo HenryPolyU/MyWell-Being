@@ -30,11 +30,17 @@ hf_logging.set_verbosity_error()
 
 
 class ConversationAgent:
-    def __init__(self, model_name_or_path: str | None = None, prompt_file: str | None = None):
+    def __init__(
+        self,
+        model_name_or_path: str | None = None,
+        prompt_file: str | None = None,
+        perception_prompt_file: str | None = None,
+    ):
         self.model_name_or_path = model_name_or_path or self._resolve_default_model_path()
         self.prompt_file = prompt_file
+        self.perception_prompt_file = perception_prompt_file
         self.system_prompt, self.start_message = self._load_prompt(prompt_file)
-        self.assessment_prompt = self._load_assessment_prompt()
+        self.perception_prompt = self._load_perception_prompt(perception_prompt_file)
         self.history: list[tuple[str, str]] = []
 
         self.tokenizer = AutoTokenizer.from_pretrained(
@@ -84,7 +90,7 @@ class ConversationAgent:
         if prompt_file:
             path = Path(prompt_file)
         else:
-            path = Path(__file__).resolve().parents[1] / "prompts" / "deep_prompts.txt"
+            path = Path(__file__).resolve().parents[1] / "prompts" / "shallow_prompts.txt"
 
         if path.exists():
             text = path.read_text(encoding="utf-8").strip()
@@ -99,8 +105,11 @@ class ConversationAgent:
         )
         return default_prompt, None
 
-    def _load_assessment_prompt(self) -> str:
-        path = Path(__file__).resolve().parents[1] / "prompts" / "assessment_prompts.txt"
+    def _load_perception_prompt(self, perception_prompt_file: str | None) -> str:
+        if perception_prompt_file:
+            path = Path(perception_prompt_file)
+        else:
+            path = Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
         if path.exists():
             text = path.read_text(encoding="utf-8").strip()
             if text:
@@ -108,13 +117,13 @@ class ConversationAgent:
 
         return (
             "You analyze a finished conversation between a user and a supportive companion. "
-            "Provide a brief assessment of the user's emotional state, main concerns, helpful signals, "
+            "Provide a brief perception of the user's emotional state, main concerns, helpful signals, "
             "and suggested next support steps. Keep it concise, practical, and grounded only in the conversation."
         )
 
     def _normalize_model_response(self, model_response: Any) -> Optional[Dict[str, Any]]:
         if isinstance(model_response, dict):
-            for key in ("content", "response", "output", "result", "assessment"):
+            for key in ("content", "response", "output", "result", "perception"):
                 value = model_response.get(key)
                 if isinstance(value, str):
                     try:
@@ -265,21 +274,21 @@ class ConversationAgent:
     ) -> str:
         return self._run_model(self.system_prompt, user_input, history, max_new_tokens)
 
-    def assess_conversation(self, max_new_tokens: int = 1024) -> str:
+    def perceive_conversation(self, max_new_tokens: int = 2048) -> str:
         if not self.history:
-            return "No conversation content was captured, so there is nothing to assess."
+            return "No conversation content was captured, so there is nothing to perceive."
 
         transcript_lines = []
         for user_text, reply_text in self.history:
             transcript_lines.append(f"User: {user_text}")
             transcript_lines.append(f"Companion: {reply_text}")
 
-        assessment_input = (
-            "Assess this completed conversation. Focus on the user's emotional tone, key themes, helpful moments, "
+        perception_input = (
+            "Perceive this completed conversation. Focus on the user's emotional tone, key themes, helpful moments, "
             "and practical next-step support.\n\nConversation:\n"
             + "\n".join(transcript_lines)
         )
-        return self._run_model(self.assessment_prompt, assessment_input, history=None, max_new_tokens=max_new_tokens)
+        return self._run_model(self.perception_prompt, perception_input, history=None, max_new_tokens=max_new_tokens)
 
     def get_start_message(self) -> str | None:
         return self.start_message
@@ -302,15 +311,15 @@ class ConversationAgent:
                 self.history.append((user_text, reply))
                 return {"reply": reply, "raw_response": reply}
 
-            if msg_type == "assess":
-                assessment = self.assess_conversation()
-                result = {"reply": assessment, "raw_response": assessment}
-                scores = self._score_model_response(assessment)
+            if msg_type in ("perceive"):
+                perception = self.perceive_conversation()
+                result = {"reply": perception, "raw_response": perception}
+                scores = self._score_model_response(perception)
                 if scores is not None:
                     result["scores"] = scores
                 return result
 
-            return {"error": "Unsupported message type. Use 'start', 'converse', or 'assess'."}
+            return {"error": "Unsupported message type. Use 'start', 'converse', or 'perceive'."}
         except Exception as exc:
             return {"error": str(exc)}
 
