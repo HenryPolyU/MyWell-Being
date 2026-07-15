@@ -1,6 +1,8 @@
 from pathlib import Path
 import warnings
 import json
+import os
+import re
 from typing import Any, Optional, Dict
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -42,6 +44,7 @@ class ConversationAgent:
         self.system_prompt, self.start_message = self._load_prompt(prompt_file)
         self.perception_prompt = self._load_perception_prompt(perception_prompt_file)
         self.history: list[tuple[str, str]] = []
+        self.max_perception_turns = self._safe_int_env("PERCEPTION_MAX_TURNS", 5)
 
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.model_name_or_path,
@@ -56,6 +59,16 @@ class ConversationAgent:
             use_cache=True,
         )
         self._supports_chat_api = callable(getattr(self.model, "chat", None))
+
+    def _safe_int_env(self, name: str, default: int) -> int:
+        value = os.getenv(name)
+        if value is None:
+            return default
+        try:
+            parsed = int(value)
+            return parsed if parsed > 0 else default
+        except ValueError:
+            return default
 
     def _resolve_default_model_path(self) -> str:
         from os import getenv
@@ -121,23 +134,65 @@ class ConversationAgent:
             "and suggested next support steps. Keep it concise, practical, and grounded only in the conversation."
         )
 
+    def _extract_json_object_text(self, text: str) -> Optional[str]:
+        stripped = text.strip()
+        if not stripped:
+            return None
+
+        # Accept fenced output and free-form text that contains a JSON object.
+        if "```" in stripped:
+            fence_match = re.search(r"```(?:json)?\s*(\{[\s\S]*\})\s*```", stripped, flags=re.IGNORECASE)
+            if fence_match:
+                stripped = fence_match.group(1).strip()
+
+        first_brace = stripped.find("{")
+        last_brace = stripped.rfind("}")
+        if first_brace == -1 or last_brace == -1 or last_brace <= first_brace:
+            return None
+        return stripped[first_brace : last_brace + 1]
+
+    def _repair_common_json_issues(self, json_text: str) -> str:
+        repaired = json_text
+        # Fix malformed key tokens like >evidence": [...] emitted by the model.
+        repaired = re.sub(r'([\{,]\s*)>([A-Za-z_][A-Za-z0-9_]*)"\s*:', r'\1"\2":', repaired)
+        return repaired
+
+    def _parse_json_dict(self, text: str) -> Optional[Dict[str, Any]]:
+        json_text = self._extract_json_object_text(text)
+        if not json_text:
+            return None
+
+        try:
+            parsed = json.loads(json_text)
+            if isinstance(parsed, dict):
+                return parsed
+        except json.JSONDecodeError:
+            pass
+
+        repaired = self._repair_common_json_issues(json_text)
+        if repaired != json_text:
+            try:
+                parsed = json.loads(repaired)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                return None
+
+        return None
+
     def _normalize_model_response(self, model_response: Any) -> Optional[Dict[str, Any]]:
         if isinstance(model_response, dict):
             for key in ("content", "response", "output", "result", "perception"):
                 value = model_response.get(key)
                 if isinstance(value, str):
-                    try:
-                        parsed = json.loads(value)
-                    except json.JSONDecodeError:
-                        continue
+                    parsed = self._parse_json_dict(value)
                     if isinstance(parsed, dict):
                         return parsed
             return model_response
 
         if isinstance(model_response, str):
-            try:
-                parsed = json.loads(model_response)
-            except json.JSONDecodeError:
+            parsed = self._parse_json_dict(model_response)
+            if parsed is None:
                 return None
             if isinstance(parsed, dict):
                 return parsed
@@ -195,23 +250,38 @@ class ConversationAgent:
         msgs.append({"role": "user", "content": user_input})
         return msgs
 
-    def _run_model(self, system_prompt: str, user_input: str, history: list[tuple[str, str]] | None, max_new_tokens: int) -> str:
+    def _run_model(
+        self,
+        system_prompt: str,
+        user_input: str,
+        history: list[tuple[str, str]] | None,
+        max_new_tokens: int,
+        do_sample: bool = True,
+        temperature: float = 0.7,
+    ) -> str:
         msgs = self._build_messages(system_prompt, user_input, history)
 
         if self._supports_chat_api:
             try:
+                chat_kwargs = {
+                    "image": None,
+                    "msgs": msgs,
+                    "tokenizer": self.tokenizer,
+                    "omni_mode": False,
+                    "enable_thinking": False,
+                    "do_sample": do_sample,
+                    "num_beams": 1,
+                    "max_new_tokens": max_new_tokens,
+                }
+                if do_sample:
+                    chat_kwargs["temperature"] = max(temperature, 1e-5)
+                decoded = self.model.chat(**chat_kwargs)
+            except TypeError:
                 decoded = self.model.chat(
-                    image=None,
                     msgs=msgs,
                     tokenizer=self.tokenizer,
-                    omni_mode=False,
-                    enable_thinking=False,
-                    do_sample=True,
-                    num_beams=1,
                     max_new_tokens=max_new_tokens,
                 )
-            except TypeError:
-                decoded = self.model.chat(msgs=msgs, tokenizer=self.tokenizer, max_new_tokens=max_new_tokens)
 
             if isinstance(decoded, tuple):
                 decoded = decoded[0]
@@ -229,12 +299,14 @@ class ConversationAgent:
             generate_kwargs = {
                 "input_ids": input_ids,
                 "max_new_tokens": max_new_tokens,
-                "do_sample": True,
-                "temperature": 0.0,
-                "top_p": 1.0,
+                "do_sample": do_sample,
                 "repetition_penalty": 1.05,
-                "early_stopping": True,
             }
+            if do_sample:
+                generate_kwargs["temperature"] = max(temperature, 1e-5)
+                generate_kwargs["top_p"] = 0.95
+            else:
+                generate_kwargs["num_beams"] = 1
             attention_mask = inputs.get("attention_mask")
             if attention_mask is not None:
                 generate_kwargs["attention_mask"] = attention_mask
@@ -272,14 +344,22 @@ class ConversationAgent:
         history: list[tuple[str, str]] | None = None,
         max_new_tokens: int = 128,
     ) -> str:
-        return self._run_model(self.system_prompt, user_input, history, max_new_tokens)
+        return self._run_model(
+            self.system_prompt,
+            user_input,
+            history,
+            max_new_tokens,
+            do_sample=True,
+            temperature=0.7,
+        )
 
-    def perceive_conversation(self, max_new_tokens: int = 2048) -> str:
+    def perceive_conversation(self, max_new_tokens: int = 1024) -> str:
         if not self.history:
             return "No conversation content was captured, so there is nothing to perceive."
 
+        history_for_perception = self.history[-self.max_perception_turns :]
         transcript_lines = []
-        for user_text, reply_text in self.history:
+        for user_text, reply_text in history_for_perception:
             transcript_lines.append(f"User: {user_text}")
             transcript_lines.append(f"Companion: {reply_text}")
 
@@ -288,7 +368,13 @@ class ConversationAgent:
             "and practical next-step support.\n\nConversation:\n"
             + "\n".join(transcript_lines)
         )
-        return self._run_model(self.perception_prompt, perception_input, history=None, max_new_tokens=max_new_tokens)
+        return self._run_model(
+            self.perception_prompt,
+            perception_input,
+            history=None,
+            max_new_tokens=max_new_tokens,
+            do_sample=False,
+        )
 
     def get_start_message(self) -> str | None:
         return self.start_message
@@ -321,7 +407,15 @@ class ConversationAgent:
 
             return {"error": "Unsupported message type. Use 'start', 'converse', or 'perceive'."}
         except Exception as exc:
-            return {"error": str(exc)}
+            message = str(exc)
+            if "device-side assert triggered" in message:
+                return {
+                    "error": (
+                        "CUDA device-side assert triggered. The GPU context is now invalid for this process. "
+                        "Restart the Python process and rerun with CUDA_LAUNCH_BLOCKING=1 for a precise stack trace."
+                    )
+                }
+            return {"error": message}
 
 
 if __name__ == "__main__":

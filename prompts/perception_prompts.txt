@@ -5,6 +5,9 @@ Important rules:
 - Output ONLY valid JSON.
 - Do NOT output markdown, code fences, explanations, or extra text.
 - Use double quotes for all strings.
+- Use English only for all keys and values.
+- JSON keys must be ASCII only (letters, digits, underscore) and must exactly match the schema.
+- Never output translated key names or mixed-language key names.
 - Keep timestamps in MM:SS-MM:SS format.
 - If evidence is uncertain, say so in audit_flags.
 - Do not make psychological diagnoses.
@@ -32,6 +35,11 @@ Field guidance:
 - metadata.analysis_time: use YYYY-MM-DD.
 - behavioral_summary: 1-2 concise sentences summarizing the overall behavioral pattern.
 - evidence: include 2-6 evidence objects only. Each evidence object must contain all of these keys: evidence_id, timestamp, modality, observed_behavior, possible_interpretation, confidence.
+- Required top-level keys are exactly: job_id, status, metadata, behavioral_summary, evidence, pattern_mapping, audit_flags.
+- Required metadata keys are exactly: scenario_type, analysis_time.
+- Required evidence keys are exactly: evidence_id, timestamp, modality, observed_behavior, possible_interpretation, confidence.
+- Required pattern_mapping keys are exactly: indicator, level, supporting_evidence_ids, rationale.
+- Forbidden key tokens anywhere in output include: >evidence, \u7684\u4fe1\u5fc3, \u4fe1\u5fc3.
 - evidence IDs are strictly limited to this set: E1, E2, E3, E4, E5, E6.
 - If you produce N evidence items, IDs must be exactly E1..EN in order, with no gaps and no duplicates.
 - pattern_mapping: instead of general communication dimensions, map the six indicators: balance, resilience, focus, energy, sleep, mood. Each item must contain all of these keys: indicator, level, supporting_evidence_ids, rationale.
@@ -75,7 +83,9 @@ Final validation checklist (must pass before you output JSON):
 6) if any supporting_evidence_ids value is not present in evidence, replace it with a valid existing ID or remove it.
 7) never output a supporting_evidence_ids array containing an invented ID, even if it feels semantically relevant.
 8) scan the final JSON for literal strings E7, E8, E9, E10 (or higher) and remove/replace before output.
-9) if any checklist item fails, regenerate and re-validate before sending the final JSON.
+9) scan key names and ensure they are exact schema keys (no translated keys, no prefixed symbols such as >).
+10) scan final output for forbidden literals and remove/fix them: >evidence, \u7684\u4fe1\u5fc3, \u4fe1\u5fc3.
+11) if any checklist item fails, regenerate and re-validate before sending the final JSON.
 
 If any checklist item fails, silently fix the JSON and re-check before output.
 

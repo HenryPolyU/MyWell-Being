@@ -1,7 +1,14 @@
-
-# pip install -r requirements.txt
+#   pip install -r requirements.txt
+#
+# Notes:
+# - This installs the Python dependencies required by the current codebase.
+# - For GPU-specific PyTorch builds, you may still prefer the official PyTorch
+#   install command for your CUDA version, but the pins below work for a clean
+#   CPU/default pip setup.
 
 # Core ML
+torch<=2.8.0
+torchaudio<=2.8.0
 transformers==4.51.0
 accelerate==1.12.0
 safetensors>=0.7.0
@@ -9,12 +16,18 @@ safetensors>=0.7.0
 # MiniCPM-o 4.5
 minicpmo-utils[all]>=1.0.5
 
+# Media / Multimodal IO
+Pillow>=10.4.0
+opencv-python-headless>=4.10.0
+librosa>=0.10.2
+soundfile>=0.12.1
+
 # Web Service
 fastapi>=0.128.0
 uvicorn>=0.40.0
 httpx>=0.28.0
 websockets>=16.0
-python-multipart
+python-multipart>=0.0.20
 
 # Docs rendering
 markdown>=3.6
@@ -23,6 +36,7 @@ Pygments>=2.18.0
 # Data / Schema
 pydantic>=2.11.0
 numpy>=2.2.0
+PyYAML>=6.0.2
 
 # Utilities
 tqdm>=4.67.0

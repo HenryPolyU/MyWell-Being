@@ -1,6 +1,7 @@
 import os
 import json
 import sys
+import re
 from datetime import datetime, timezone
 from inference.conversation_agent import ConversationAgent
 
@@ -16,6 +17,13 @@ def _maybe_parse_json_text(value):
     try:
         return json.loads(text)
     except json.JSONDecodeError:
+        # Recover common malformed key token emitted by model output, e.g. >evidence":
+        repaired = re.sub(r'([\{,]\s*)>([A-Za-z_][A-Za-z0-9_]*)"\s*:', r'\1"\2":', text)
+        if repaired != text:
+            try:
+                return json.loads(repaired)
+            except json.JSONDecodeError:
+                pass
         return value
 
 
