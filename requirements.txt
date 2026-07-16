@@ -12,6 +12,7 @@ torchaudio<=2.8.0
 transformers==4.51.0
 accelerate==1.12.0
 safetensors>=0.7.0
+langgraph>=1.2.4
 
 # MiniCPM-o 4.5
 minicpmo-utils[all]>=1.0.5

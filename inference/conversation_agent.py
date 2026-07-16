@@ -3,8 +3,9 @@ import warnings
 import json
 import os
 import re
-from typing import Any, Optional, Dict
+from typing import Any, Optional, Dict, TypedDict
 
+from langgraph.graph import END, START, StateGraph
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging as hf_logging
 from .rubric_scoring import score_all_indicators
@@ -31,6 +32,14 @@ warnings.filterwarnings(
 hf_logging.set_verbosity_error()
 
 
+class ConversationState(TypedDict, total=False):
+    message: Dict[str, Any]
+    reply: str
+    raw_response: str
+    error: str
+    scores: Dict[str, Optional[int]]
+
+
 class ConversationAgent:
     def __init__(
         self,
@@ -44,7 +53,7 @@ class ConversationAgent:
         self.system_prompt, self.start_message = self._load_prompt(prompt_file)
         self.perception_prompt = self._load_perception_prompt(perception_prompt_file)
         self.history: list[tuple[str, str]] = []
-        self.max_perception_turns = self._safe_int_env("PERCEPTION_MAX_TURNS", 5)
+        self.max_perception_turns = self._safe_int_env("PERCEPTION_MAX_TURNS", 99)
 
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.model_name_or_path,
@@ -59,6 +68,7 @@ class ConversationAgent:
             use_cache=True,
         )
         self._supports_chat_api = callable(getattr(self.model, "chat", None))
+        self.conversation_graph = self._build_conversation_graph()
 
     def _safe_int_env(self, name: str, default: int) -> int:
         value = os.getenv(name)
@@ -153,8 +163,13 @@ class ConversationAgent:
 
     def _repair_common_json_issues(self, json_text: str) -> str:
         repaired = json_text
+        # Remove special generation tokens (e.g., <|speak|>) that can leak into JSON.
+        repaired = re.sub(r"<\|[^|>]+\|>", "", repaired)
         # Fix malformed key tokens like >evidence": [...] emitted by the model.
         repaired = re.sub(r'([\{,]\s*)>([A-Za-z_][A-Za-z0-9_]*)"\s*:', r'\1"\2":', repaired)
+        # Clean up malformed commas after token stripping.
+        repaired = re.sub(r",\s*,", ",", repaired)
+        repaired = re.sub(r",\s*([}\]])", r"\1", repaired)
         return repaired
 
     def _parse_json_dict(self, text: str) -> Optional[Dict[str, Any]]:
@@ -353,7 +368,7 @@ class ConversationAgent:
             temperature=0.7,
         )
 
-    def perceive_conversation(self, max_new_tokens: int = 1024) -> str:
+    def perceive_conversation(self, max_new_tokens: int = 1536) -> str:
         if not self.history:
             return "No conversation content was captured, so there is nothing to perceive."
 
@@ -379,33 +394,56 @@ class ConversationAgent:
     def get_start_message(self) -> str | None:
         return self.start_message
 
+    def _start_node(self, state: ConversationState) -> dict:
+        msg = state.get("message") or {}
+        if msg.get("type") != "start":
+            return {}
+
+        greeting = self.get_start_message() or "Hey, how are you doing today?"
+        return {"reply": greeting, "raw_response": greeting}
+
+    def _converse_node(self, state: ConversationState) -> dict:
+        msg = state.get("message") or {}
+        if msg.get("type") != "converse":
+            return {}
+
+        user_text = (msg.get("text") or "").strip()
+        if not user_text:
+            return {"error": "Missing 'text' for type='converse'."}
+
+        reply = self.generate_response(user_text, history=self.history)
+        self.history.append((user_text, reply))
+        return {"reply": reply, "raw_response": reply}
+
+    def _perceive_node(self, state: ConversationState) -> dict:
+        msg = state.get("message") or {}
+        if msg.get("type") != "perceive":
+            return {}
+
+        perception = self.perceive_conversation()
+        result = {"reply": perception, "raw_response": perception}
+        scores = self._score_model_response(perception)
+        if scores is not None:
+            result["scores"] = scores
+        return result
+
+    def _build_conversation_graph(self):
+        builder = StateGraph(ConversationState)
+        builder.add_node("start", self._start_node)
+        builder.add_node("converse", self._converse_node)
+        builder.add_node("perceive", self._perceive_node)
+        builder.add_edge(START, "start")
+        builder.add_edge("start", "converse")
+        builder.add_edge("converse", "perceive")
+        builder.add_edge("perceive", END)
+        return builder.compile()
+
     def handle_message(self, message: dict) -> dict:
         try:
-            msg = message or {}
-            msg_type = msg.get("type")
-
-            if msg_type == "start":
-                greeting = self.get_start_message() or "Hey, how are you doing today?"
-                return {"reply": greeting, "raw_response": greeting}
-
-            if msg_type == "converse":
-                user_text = (msg.get("text") or "").strip()
-                if not user_text:
-                    return {"error": "Missing 'text' for type='converse'."}
-
-                reply = self.generate_response(user_text, history=self.history)
-                self.history.append((user_text, reply))
-                return {"reply": reply, "raw_response": reply}
-
-            if msg_type in ("perceive"):
-                perception = self.perceive_conversation()
-                result = {"reply": perception, "raw_response": perception}
-                scores = self._score_model_response(perception)
-                if scores is not None:
-                    result["scores"] = scores
-                return result
-
-            return {"error": "Unsupported message type. Use 'start', 'converse', or 'perceive'."}
+            msg = message if isinstance(message, dict) else {}
+            if msg.get("type") not in {"start", "converse", "perceive"}:
+                return {"error": "Unsupported message type. Use 'start', 'converse', or 'perceive'."}
+            return self.conversation_graph.invoke({"message": msg})
         except Exception as exc:
             message = str(exc)
             if "device-side assert triggered" in message:
