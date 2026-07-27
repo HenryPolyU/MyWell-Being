@@ -1,0 +1,77 @@
+{
+  "version": "survey_inputs_v1",
+  "description": "Survey user inputs for part A ratings, part B preference choices, and part C open response",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "4"
+    },
+    {
+      "id": 2,
+      "input": "3"
+    },
+    {
+      "id": 3,
+      "input": "4"
+    },
+    {
+      "id": 4,
+      "input": "4"
+    },
+    {
+      "id": 5,
+      "input": "1"
+    },
+    {
+      "id": 6,
+      "input": "1"
+    },
+    {
+      "id": 7,
+      "input": "2"
+    },
+    {
+      "id": 8,
+      "input": "1"
+    },
+    {
+      "id": 9,
+      "input": "2"
+    },
+    {
+      "id": 10,
+      "input": "2"
+    },
+    {
+      "id": "P1",
+      "input": "1"
+    },
+    {
+      "id": "P2",
+      "input": "1"
+    },
+    {
+      "id": "P3",
+      "input": "1"
+    },
+    {
+      "id": "P4",
+      "input": "1"
+    },
+    {
+      "id": "C1",
+      "input": "I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt."
+    }
+  ],
+  "rating_scale": {
+    "min": 0,
+    "max": 4,
+    "labels": {
+      "0": "not at all",
+      "1": "slightly",
+      "2": "somewhat",
+      "3": "quite a bit",
+      "4": "very much"
+    }
+  }
+}
