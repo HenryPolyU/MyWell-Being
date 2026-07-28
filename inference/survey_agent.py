@@ -259,6 +259,220 @@ class SurveyAgent:
         )
         return any(term in normalized for term in risk_terms)
 
+    def _detect_high_arousal(self, open_response: str) -> bool:
+        normalized = open_response.lower()
+        arousal_terms = (
+            "explode",
+            "out of control",
+            "impulsive",
+            "panic",
+            "heart is racing",
+            "racing",
+            "shaking",
+            "can't breathe",
+            "cannot breathe",
+            "do something stupid",
+            "emotional storm",
+            "agitated",
+        )
+        return any(term in normalized for term in arousal_terms)
+
+    def _build_preference_tuning_for_output(self, profile: dict[str, Any]) -> dict[str, str]:
+        pref = profile.get("preference_text", {}) if isinstance(profile, dict) else {}
+        structure = pref.get("structure", "high")
+        challenge_level = pref.get("challenge_level", "gentle")
+
+        raw_focus = pref.get("focus", "present_future")
+        time_orientation = "present" if raw_focus == "present_future" else "past"
+
+        raw_working_style = pref.get("working_style", "skills_action")
+        focus = "skills" if raw_working_style == "skills_action" else "exploration"
+
+        return {
+            "structure": structure,
+            "challenge_level": challenge_level,
+            "time_orientation": time_orientation,
+            "focus": focus,
+        }
+
+    def _framework_map(self) -> dict[str, str]:
+        return {
+            "A": "A_CBT",
+            "B": "B_BA_MI",
+            "C": "C_DBT",
+            "D": "D_IPT_SFBT",
+            "E": "E_ACT_PPI",
+        }
+
+    def _normalize_framework_name(self, name: str) -> str:
+        framework_map = self._framework_map()
+        normalized = str(name or "").strip().upper()
+        if normalized in framework_map:
+            return framework_map[normalized]
+        if normalized.startswith("A_") or normalized == "CBT":
+            return "A_CBT"
+        if normalized.startswith("B_") or normalized in {"BA", "MI", "BA/MI"}:
+            return "B_BA_MI"
+        if normalized.startswith("C_") or normalized == "DBT":
+            return "C_DBT"
+        if normalized.startswith("D_"):
+            return "D_IPT_SFBT"
+        if normalized.startswith("E_"):
+            return "E_ACT_PPI"
+        return str(name or "")
+
+    def _normalize_blend(self, blend: Any) -> list[dict[str, Any]]:
+        if not isinstance(blend, list):
+            return []
+        normalized: list[dict[str, Any]] = []
+        for item in blend:
+            if not isinstance(item, dict):
+                continue
+            fw = self._normalize_framework_name(str(item.get("framework", "")))
+            try:
+                weight = float(item.get("weight", 0.0))
+            except (TypeError, ValueError):
+                weight = 0.0
+            normalized.append({"framework": fw, "weight": weight})
+        return normalized
+
+    def _apply_hard_routing_rules(self, profile: dict[str, Any], routing_json: dict[str, Any]) -> dict[str, Any]:
+        # Rule 1: emergency has absolute priority.
+        if profile.get("safety_risk") is True:
+            return {
+                "action": "EMERGENCY_REFERRAL",
+                "rationale": "Safety risk detected in open response; emergency referral is required.",
+            }
+
+        scores = profile.get("pattern_scores", {})
+        c_score = float(scores.get("C", 0)) if isinstance(scores, dict) else 0.0
+        high_arousal = self._detect_high_arousal(str(profile.get("open_response", "")))
+
+        # Rule 2: C-high + acute arousal must be DBT-only.
+        if c_score >= 7.0 and high_arousal:
+            return {
+                "therapy_blend": [{"framework": "C_DBT", "weight": 1.0}],
+                "preference_tuning": self._build_preference_tuning_for_output(profile),
+                "rationale": (
+                    "Dimension C is very high with acute arousal signals in the narrative, "
+                    "so DBT-only stabilization is required before any auxiliary framework."
+                ),
+                "action": "CONTINUE",
+            }
+
+        normalized = dict(routing_json)
+        normalized["therapy_blend"] = self._normalize_blend(normalized.get("therapy_blend"))
+        action = normalized.get("action")
+
+        scores = profile.get("pattern_scores", {})
+        framework_map = self._framework_map()
+        ordered_scores: list[tuple[str, float]] = []
+        if isinstance(scores, dict):
+            ordered_scores = sorted(
+                ((str(dim), float(score)) for dim, score in scores.items()),
+                key=lambda pair: pair[1],
+                reverse=True,
+            )
+
+        # Determine expected action from deterministic policy first.
+        low_signal = bool(ordered_scores) and ordered_scores[0][1] <= 2.0
+        if low_signal and action not in {"USER_SELECTION", "EMERGENCY_REFERRAL"}:
+            action = "USER_SELECTION"
+            normalized["action"] = action
+
+        # Keep output shape aligned with prompt constraints.
+        if action == "EMERGENCY_REFERRAL":
+            normalized.pop("therapy_blend", None)
+            normalized.pop("preference_tuning", None)
+
+        if action == "USER_SELECTION":
+            scores = profile.get("pattern_scores", {})
+            if isinstance(scores, dict) and scores:
+                framework_map = {
+                    "A": "A_CBT",
+                    "B": "B_BA_MI",
+                    "C": "C_DBT",
+                    "D": "D_IPT_SFBT",
+                    "E": "E_ACT_PPI",
+                }
+                ordered = sorted(scores.items(), key=lambda item: float(item[1]), reverse=True)
+
+                # Provide structured options for user-guided choice without forcing one route.
+                if "candidate_options" not in normalized:
+                    normalized["candidate_options"] = [
+                        {
+                            "framework": framework_map.get(dim, dim),
+                            "score": float(score),
+                        }
+                        for dim, score in ordered
+                    ]
+
+                if "therapy_blend" not in normalized and len(ordered) >= 2:
+                    top_dim, _ = ordered[0]
+                    second_dim, _ = ordered[1]
+                    normalized["therapy_blend"] = [
+                        {"framework": framework_map.get(top_dim, top_dim), "weight": 0.5},
+                        {"framework": framework_map.get(second_dim, second_dim), "weight": 0.5},
+                    ]
+
+            if "preference_tuning" not in normalized:
+                normalized["preference_tuning"] = self._build_preference_tuning_for_output(profile)
+
+            if "rationale" not in normalized:
+                normalized["rationale"] = (
+                    "Low-signal or mismatch profile detected; user-guided selection is recommended. "
+                    "Candidate options are provided for shared decision-making."
+                )
+
+        # Enforce CONTINUE scoring contract regardless of model output quality.
+        if action == "CONTINUE" and len(ordered_scores) >= 2:
+            top_dim, top_score = ordered_scores[0]
+            second_dim, second_score = ordered_scores[1]
+            gap = top_score - second_score
+
+            # Joint Match must remain a two-option blend.
+            if gap <= 1.0:
+                normalized["therapy_blend"] = [
+                    {"framework": framework_map.get(top_dim, top_dim), "weight": 0.6},
+                    {"framework": framework_map.get(second_dim, second_dim), "weight": 0.4},
+                ]
+                if "rationale" not in normalized:
+                    normalized["rationale"] = "Joint-match enforced from top-two scores."
+                else:
+                    normalized["rationale"] = (
+                        str(normalized["rationale"]).strip()
+                        + f" Joint-match rule enforced ({top_dim}={top_score}, {second_dim}={second_score})."
+                    )
+
+            # Clear lead should still include auxiliary support unless stabilization rule already applied.
+            elif gap > 2.0:
+                current_blend = self._normalize_blend(normalized.get("therapy_blend"))
+                if len(current_blend) < 2:
+                    normalized["therapy_blend"] = [
+                        {"framework": framework_map.get(top_dim, top_dim), "weight": 0.8},
+                        {"framework": framework_map.get(second_dim, second_dim), "weight": 0.2},
+                    ]
+
+            if "preference_tuning" not in normalized:
+                normalized["preference_tuning"] = self._build_preference_tuning_for_output(profile)
+
+        # Ensure USER_SELECTION has details for transparent shared decision-making.
+        if action == "USER_SELECTION":
+            current_blend = self._normalize_blend(normalized.get("therapy_blend"))
+            if len(ordered_scores) >= 2 and not current_blend:
+                top_dim, _ = ordered_scores[0]
+                second_dim, _ = ordered_scores[1]
+                normalized["therapy_blend"] = [
+                    {"framework": framework_map.get(top_dim, top_dim), "weight": 0.5},
+                    {"framework": framework_map.get(second_dim, second_dim), "weight": 0.5},
+                ]
+            else:
+                normalized["therapy_blend"] = current_blend
+            if "preference_tuning" not in normalized:
+                normalized["preference_tuning"] = self._build_preference_tuning_for_output(profile)
+
+        return normalized
+
     def _load_survey_input_payload(self, input_file: str) -> dict[str, Any]:
         path = Path(input_file)
         if not path.exists():
@@ -389,6 +603,7 @@ class SurveyAgent:
         routing_json = self._parse_json_dict(model_text)
         if not isinstance(routing_json, dict):
             routing_json = self._rule_based_fallback(profile)
+        routing_json = self._apply_hard_routing_rules(profile, routing_json)
 
         return {
             "input_file": input_file,

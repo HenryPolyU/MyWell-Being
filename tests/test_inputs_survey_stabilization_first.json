@@ -1,0 +1,66 @@
+{
+  "version": "survey_inputs_stabilization_first_v1",
+  "description": "Survey user inputs for STABILIZATION_FIRST routing",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "2"
+    },
+    {
+      "id": 2,
+      "input": "2"
+    },
+    {
+      "id": 3,
+      "input": "1"
+    },
+    {
+      "id": 4,
+      "input": "1"
+    },
+    {
+      "id": 5,
+      "input": "4"
+    },
+    {
+      "id": 6,
+      "input": "4"
+    },
+    {
+      "id": 7,
+      "input": "3"
+    },
+    {
+      "id": 8,
+      "input": "3"
+    },
+    {
+      "id": 9,
+      "input": "1"
+    },
+    {
+      "id": 10,
+      "input": "1"
+    },
+    {
+      "id": "P1",
+      "input": "1"
+    },
+    {
+      "id": "P2",
+      "input": "2"
+    },
+    {
+      "id": "P3",
+      "input": "1"
+    },
+    {
+      "id": "P4",
+      "input": "1"
+    },
+    {
+      "id": "C1",
+      "input": "I just had a huge fight with my parents over the phone and I feel like I'm going to explode. My heart is racing, I'm shaking, and I feel like I need to throw something or scream. I know I should talk to them about our boundaries, but right now I can't even breathe properly. I just need this feeling in my chest to stop before I do something stupid."
+    }
+  ]
+}

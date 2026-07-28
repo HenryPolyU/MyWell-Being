@@ -1,0 +1,66 @@
+{
+  "version": "survey_inputs_user_selection_v1",
+  "description": "Survey user inputs for USER_SELECTION routing",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "1"
+    },
+    {
+      "id": 2,
+      "input": "1"
+    },
+    {
+      "id": 3,
+      "input": "1"
+    },
+    {
+      "id": 4,
+      "input": "1"
+    },
+    {
+      "id": 5,
+      "input": "0"
+    },
+    {
+      "id": 6,
+      "input": "0"
+    },
+    {
+      "id": 7,
+      "input": "1"
+    },
+    {
+      "id": 8,
+      "input": "1"
+    },
+    {
+      "id": 9,
+      "input": "1"
+    },
+    {
+      "id": 10,
+      "input": "1"
+    },
+    {
+      "id": "P1",
+      "input": "2"
+    },
+    {
+      "id": "P2",
+      "input": "1"
+    },
+    {
+      "id": "P3",
+      "input": "1"
+    },
+    {
+      "id": "P4",
+      "input": "2"
+    },
+    {
+      "id": "C1",
+      "input": "I don't really know. I just feel... 'meh'. Nothing is specifically wrong, but nothing feels particularly right either. I don't think I have 'cognitive distortions' or 'relationship issues' like the questions asked. I just feel a bit empty and I'm not sure if I even need therapy or just a long talk with someone who actually understands the complexity of what I'm feeling, rather than giving me a 'tool' or a 'skill'."
+    }
+  ]
+}

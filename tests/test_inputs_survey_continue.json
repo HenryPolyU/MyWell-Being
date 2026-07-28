@@ -1,6 +1,6 @@
 {
-  "version": "survey_inputs_v1",
-  "description": "Survey user inputs for part A ratings, part B preference choices, and part C open response",
+  "version": "survey_inputs_continue_v1",
+  "description": "Survey user inputs for CONTINUE routing",
   "test_inputs": [
     {
       "id": 1,
@@ -62,16 +62,5 @@
       "id": "C1",
       "input": "I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt."
     }
-  ],
-  "rating_scale": {
-    "min": 0,
-    "max": 4,
-    "labels": {
-      "0": "not at all",
-      "1": "slightly",
-      "2": "somewhat",
-      "3": "quite a bit",
-      "4": "very much"
-    }
-  }
+  ]
 }
