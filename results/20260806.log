@@ -1,0 +1,384 @@
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-08-06T13:38:56.127795+00:00",
+  "end_time": "2026-08-06T13:41:54.594165+00:00",
+  "elapsed_seconds": 178.46637
+}
+
+Conversation:
+[
+  {
+    "user": "I have been feeling stressed about my studies lately, and I want to talk it through.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "The feeling came up strongly last night when I was sitting at my desk trying to study for an upcoming exam.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "My first thought was that I might not be able to keep up, and that maybe other students understand the material better than I do.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "I feel mostly anxiety and some frustration, and the anxiety is about 7 out of 10.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "I notice it most in my chest and stomach. My chest feels tight and my stomach feels unsettled.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "What I usually do is reread my notes again and again without really starting practice questions. It feels safer at first, but later I feel even more behind.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "The thought that supports my worry is that I did not do as well as I wanted on the last quiz.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "But the evidence against it is that I have understood difficult topics before, and I have been able to improve when I study consistently.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "Another possible explanation is that I am stressed and tired right now, which makes the material feel harder than it really is.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "The most likely outcome is probably not failing or suddenly mastering everything, but doing better if I study steadily and practice step by step.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "A more balanced thought could be that I am struggling right now, but that does not mean I am incapable of learning this if I break it into manageable parts.",
+    "reply": "Thanks for sharing that. I'm here to listen and help you explore this more clearly. How much has the stress been affecting you recently? On a scale from 0 to 10, where would you place it?"
+  },
+  {
+    "user": "The smallest step I can try this week is to study for 25 minutes at a time and complete one set of practice questions after each session.",
+    "reply": "That sounds like a manageable and effective first step Breaking your study sessions into smaller, focused chunks can help make the task feel less overwhelming. Starting with just 25 minutes at a time is great because it's specific and achievable.\n\nHow do you think this small step might help reduce some of the anxiety you're feeling?"
+  },
+  {
+    "user": "What might make it hard is procrastination and feeling overwhelmed, so I could reduce that by using a timer and studying with a friend for accountability.",
+    "reply": "That's a thoughtful approach to tackling procrastination and overwhelm. Using a timer can help create structure, while studying with a friend provides both accountability and support.\n\nWhat aspect of this plan feels most promising or helpful for you right now?"
+  },
+  {
+    "user": "What feels most helpful is realizing that I do not need to feel fully confident before I start, and that small study steps still count as progress.",
+    "reply": "That's a powerful insight, recognizing that small steps still count as progress. It can be incredibly helpful to focus on consistent effort rather than requiring immediate confidence.\n\nIs there anything else you'd like to talk through or any other concerns related to your studies?"
+  }
+]
+
+Scores:
+{
+  "balance": 61,
+  "resilience": 61,
+  "focus": 61,
+  "energy": 31,
+  "sleep": null,
+  "mood": 31
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user expresses significant academic stress and anxiety, particularly around exam preparation and self-doubt. They demonstrate a gradual shift toward identifying practical coping strategies and recognizing the value of small, consistent actions.",
+    "evidence": [
+      {
+        "E1": "00:00-00:03",
+        "modality": "audio",
+        "observed_behavior": "User explicitly states feeling stressed about studies and wanting to talk it through.",
+        "possible_interpretation": "User is seeking emotional support and validation for their current challenges.",
+        "confidence": "high"
+      },
+      {
+        "E2": "00:15-00:18",
+        "modality": "audio",
+        "observed_behavior": "User rates anxiety at 7 out of 10 and describes physical symptoms (tight chest, unsettled stomach).",
+        "possible_interpretation": "User experiences moderate-to-high physiological arousal linked to stress.",
+        "confidence": "high"
+      },
+      {
+        "E3": "00:29-00:33",
+        "modality": "audio",
+        "observed_behavior": "User identifies a specific behavioral pattern: rereading notes repeatedly without practicing questions.",
+        "possible_interpretation": "User exhibits avoidance coping or perfectionistic tendencies under pressure.",
+        "confidence": "medium"
+      },
+      {
+        "E4": "00:42-00:47",
+        "modality": "audio",
+        "observed_behavior": "User articulates a balanced thought: struggling now does not equate to being incapable of learning if broken into manageable parts.",
+        "possible_interpretation": "User demonstrates emerging cognitive restructuring and problem-solving flexibility.",
+        "confidence": "high"
+      },
+      {
+        "E5": "00:52-00:57",
+        "modality": "audio",
+        "observed_behavior": "User proposes concrete next steps: 25-minute study sessions with practice questions and potential use of a timer or study partner.",
+        "possible_interpretation": "User shows increasing agency and ability to define actionable goals despite remaining anxiety.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "balance",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3",
+          "E5"
+        ],
+        "rationale": "User acknowledges stress but also begins to identify productive behaviors and boundaries; however, ongoing avoidance patterns suggest some imbalance."
+      },
+      {
+        "indicator": "resilience",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2",
+          "E4",
+          "E5"
+        ],
+        "rationale": "User reports high baseline anxiety but engages in reflective processing and generates adaptive strategies, indicating developing resilience."
+      },
+      {
+        "indicator": "focus",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3",
+          "E5"
+        ],
+        "rationale": "User's attention shifts between expressing distress and generating solutions, suggesting variable focus depending on conversational context."
+      },
+      {
+        "indicator": "energy",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E2",
+          "E3"
+        ],
+        "rationale": "User describes physical symptoms of fatigue and mental avoidance behaviors typical of low energy states."
+      },
+      {
+        "indicator": "sleep",
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct sleep-related behaviors or cues observed in this segment."
+      },
+      {
+        "indicator": "mood",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "rationale": "User expresses clear signs of anxiety and frustration throughout much of the conversation."
+      }
+    ],
+    "audit_flags": [
+      "Conversation focused primarily on academic stress rather than broader life domains, limiting generalization to other areas."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-08-06T13:50:16.246649+00:00",
+  "end_time": "2026-08-06T13:53:19.645089+00:00",
+  "elapsed_seconds": 183.39844
+}
+
+Conversation:
+[
+  {
+    "user": "I have been feeling stressed about my studies lately, and I want to talk it through.",
+    "reply": "Thank you for sharing that. I'm here to listen and help you explore this stress together. How much has this been affecting you recently? On a scale from 0 to 10, where would you place it right now?"
+  },
+  {
+    "user": "The feeling came up strongly last night when I was sitting at my desk trying to study for an upcoming exam.",
+    "reply": "That sounds like a clear moment to focus on. What was the first thought that went through your mind then?"
+  },
+  {
+    "user": "My first thought was that I might not be able to keep up, and that maybe other students understand the material better than I do.",
+    "reply": "That sounds like a heavy thought to carry. What emotion did you feel most strongly in that moment?"
+  },
+  {
+    "user": "I feel mostly anxiety and some frustration, and the anxiety is about 7 out of 10.",
+    "reply": "That gives a clear sense of the intensity. Where did you notice that anxiety most in your body?"
+  },
+  {
+    "user": "I notice it most in my chest and stomach. My chest feels tight and my stomach feels unsettled.",
+    "reply": "It makes sense that avoidance would feel tempting when your body is already tense. What seems to support the thought behind that stress?"
+  },
+  {
+    "user": "What I usually do is reread my notes again and again without really starting practice questions. It feels safer at first, but later I feel even more behind.",
+    "reply": "That’s a really helpful insight into how you’re coping right now. Re-reading notes might feel safer in the moment, but it can sometimes lead to feeling even more overwhelmed later on. What do you think is most helpful about going back to your notes?"
+  },
+  {
+    "user": "The thought that supports my worry is that I did not do as well as I wanted on the last quiz.",
+    "reply": "That connects a lot of the pieces together. The last quiz result might be making you worry about keeping up with other students, which then fuels that tight chest and unsettled stomach feeling. Let’s try to look at this thought a little differently: besides not doing well on the last quiz, what else could have contributed to your performance?"
+  },
+  {
+    "user": "But the evidence against it is that I have understood difficult topics before, and I have been able to improve when I study consistently.",
+    "reply": "That’s a really important piece of evidence to consider. Your past experience shows that you *can* improve with consistent study, even when topics feel difficult at first. How might you combine this balanced perspective about your abilities with the current challenge?"
+  },
+  {
+    "user": "Another possible explanation is that I am stressed and tired right now, which makes the material feel harder than it really is.",
+    "reply": "That’s a very helpful perspective to add. Stress and fatigue can definitely make learning feel more difficult than it actually is. How might you plan for small steps this week that take into account your current stress levels?"
+  },
+  {
+    "user": "The most likely outcome is probably not failing or suddenly mastering everything, but doing better if I study steadily and practice step by step.",
+    "reply": "That sounds like a very realistic and balanced view of what to expect. What’s one small step you’re willing to try this week, even if it feels challenging right now?"
+  },
+  {
+    "user": "A more balanced thought could be that I am struggling right now, but that does not mean I am incapable of learning this if I break it into manageable parts.",
+    "reply": "That’s a powerful and balanced thought to carry forward. How might you plan for small steps this week that take into account your current stress levels?"
+  },
+  {
+    "user": "The smallest step I can try this week is to study for 25 minutes at a time and complete one set of practice questions after each session.",
+    "reply": "That’s a very achievable and focused goal What might make it difficult to complete this step, and how can we reduce the difficulty?"
+  },
+  {
+    "user": "What might make it hard is procrastination and feeling overwhelmed, so I could reduce that by using a timer and studying with a friend for accountability.",
+    "reply": "That’s a great plan Using a timer and having accountability can make those small steps feel more manageable. What was most helpful today? What new understanding do you have about this cycle?"
+  },
+  {
+    "user": "What feels most helpful is realizing that I do not need to feel fully confident before I start, and that small study steps still count as progress.",
+    "reply": "That’s a valuable insight to carry forward. Remember, you can always reach out if you’d like to talk through another situation or need further support. Take care of yourself"
+  }
+]
+
+Scores:
+{
+  "balance": 84,
+  "resilience": 79,
+  "focus": 100,
+  "energy": 49,
+  "sleep": null,
+  "mood": 54
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user expresses significant stress related to academic performance, particularly around exam preparation and self-doubt. The conversation progresses from identifying sources of anxiety to developing practical coping strategies, culminating in a more balanced perspective on study habits and progress tracking.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "text",
+        "observed_behavior": "User initiates discussion about feeling stressed about studies.",
+        "possible_interpretation": "User is seeking emotional support and validation for their current challenges.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:15-00:18",
+        "modality": "text",
+        "observed_behavior": "User rates anxiety at 7/10 and describes physical symptoms (tight chest, unsettled stomach).",
+        "possible_interpretation": "User experiences moderate-to-high physiological arousal linked to stress.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:29-00:32",
+        "modality": "text",
+        "observed_behavior": "User identifies avoidance behavior (re-reading notes) as a temporary coping mechanism.",
+        "possible_interpretation": "User recognizes maladaptive patterns but lacks immediate alternative strategies.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:42-00:46",
+        "modality": "text",
+        "observed_behavior": "User recalls past success with difficult topics and consistent study, providing evidence against current negative thoughts.",
+        "possible_interpretation": "User demonstrates capacity for cognitive reappraisal when guided toward past achievements.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:52-00:57",
+        "modality": "text",
+        "observed_behavior": "User proposes concrete small steps (25-minute sessions, practice questions) and accountability measures (timer, study partner).",
+        "possible_interpretation": "User transitions from abstract concern to actionable planning with increased clarity.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E6",
+        "timestamp": "01:08-01:15",
+        "modality": "text",
+        "observed_behavior": "User reflects that small steps still count as progress and does not require full confidence to begin.",
+        "possible_interpretation": "User achieves insight into incremental achievement despite initial overwhelm.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": {
+      "balance": {
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3",
+          "E5"
+        ],
+        "rationale": "User acknowledges imbalance between demands and resources through shared context (E1), engages in avoidant coping (E3), but ultimately develops manageable action plans (E5)."
+      },
+      "resilience": {
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E4",
+          "E6"
+        ],
+        "rationale": "User accesses past successful learning experiences (E4) and reframes setbacks as opportunities for growth rather than failure (E6)."
+      },
+      "focus": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E5",
+          "E6"
+        ],
+        "rationale": "User maintains coherent narrative flow across concerns, clearly articulates specific goals (E5), and aligns reflections with behavioral outcomes (E6)."
+      },
+      "energy": {
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E2",
+          "E3"
+        ],
+        "rationale": "User reports high physiological arousal (E2) and admits fatigue contributes to perceived difficulty (E3)."
+      },
+      "sleep": {
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct sleep-related behaviors or cues observed in the provided content."
+      },
+      "mood": {
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "rationale": "User expresses distress via explicit statements (E1), quantified anxiety levels (E2), and identification of frustration as primary emotion (E3)."
+      }
+    },
+    "audit_flags": [
+      "Sleep adequacy cannot be assessed due to absence of relevant behavioral or verbal indicators."
+    ]
+  }
+}
+================================================================================
+

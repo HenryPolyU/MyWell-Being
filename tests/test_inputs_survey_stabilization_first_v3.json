@@ -1,0 +1,66 @@
+{
+  "version": "survey_inputs_acute_exam_stress",
+  "description": "Survey user inputs for ACUTE EXAM STRESS (High Arousal / Soothing priority)",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "3"
+    },
+    {
+      "id": 2,
+      "input": "2"
+    },
+    {
+      "id": 3,
+      "input": "2"
+    },
+    {
+      "id": 4,
+      "input": "2"
+    },
+    {
+      "id": 5,
+      "input": "4"
+    },
+    {
+      "id": 6,
+      "input": "4"
+    },
+    {
+      "id": 7,
+      "input": "1"
+    },
+    {
+      "id": 8,
+      "input": "1"
+    },
+    {
+      "id": 9,
+      "input": "2"
+    },
+    {
+      "id": 10,
+      "input": "2"
+    },
+    {
+      "id": "P1",
+      "input": "1"
+    },
+    {
+      "id": "P2",
+      "input": "1"
+    },
+    {
+      "id": "P3",
+      "input": "1"
+    },
+    {
+      "id": "P4",
+      "input": "1"
+    },
+    {
+      "id": "C1",
+      "input": "I have so many final exams coming up next week and I'm totally panicking. I can't sit still, my thoughts are a complete mess, and I'm constantly terrified that I'm going to fail every single subject. I can't even focus on what we're talking about right now because I'm just so overwhelmed by this pressure. I feel like I'm about to snap."
+    }
+  ]
+}

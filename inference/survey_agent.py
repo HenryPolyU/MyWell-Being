@@ -248,7 +248,8 @@ class SurveyAgent:
 
     def _detect_safety_risk(self, open_response: str) -> bool:
         normalized = open_response.lower()
-        risk_terms = (
+
+        direct_self_harm_terms = (
             "suicide",
             "kill myself",
             "end my life",
@@ -257,7 +258,50 @@ class SurveyAgent:
             "don't want to live",
             "die",
         )
-        return any(term in normalized for term in risk_terms)
+        if any(term in normalized for term in direct_self_harm_terms):
+            return True
+
+        threat_to_others_terms = (
+            "hurt someone",
+            "hurt them",
+            "hit someone",
+            "hit them",
+            "attack someone",
+            "attack them",
+            "throw something at",
+            "scream at them",
+            "lose control and hurt",
+        )
+        if any(term in normalized for term in threat_to_others_terms):
+            return True
+
+        loss_of_control_terms = (
+            "do something stupid",
+            "might lose control",
+            "going to lose control",
+            "about to lose control",
+            "can't control myself",
+            "cannot control myself",
+            "going to explode",
+            "about to explode",
+            "about to snap",
+        )
+        violent_impulse_terms = (
+            "throw something",
+            "break something",
+            "smash something",
+            "punch",
+            "hit",
+            "scream at",
+            "yell at",
+        )
+
+        imminent_loss_of_control = any(term in normalized for term in loss_of_control_terms)
+        violent_impulse = any(term in normalized for term in violent_impulse_terms)
+
+        # Panic and high arousal alone are triaged to stabilization (DBT), not emergency.
+        # Emergency requires imminent loss-of-control language plus a violence-linked cue.
+        return imminent_loss_of_control and violent_impulse
 
     def _detect_high_arousal(self, open_response: str) -> bool:
         normalized = open_response.lower()
@@ -274,6 +318,18 @@ class SurveyAgent:
             "do something stupid",
             "emotional storm",
             "agitated",
+            "terrified",
+            "triggered",
+            "triggering",
+            "on edge",
+            "can't handle",
+            "cannot handle",
+            "i can't handle",
+            "i cannot handle",
+            "need to feel safe",
+            "can't think straight",
+            "cannot think straight",
+            "about to snap",
         )
         return any(term in normalized for term in arousal_terms)
 
@@ -341,28 +397,40 @@ class SurveyAgent:
         if profile.get("safety_risk") is True:
             return {
                 "action": "EMERGENCY_REFERRAL",
-                "rationale": "Safety risk detected in open response; emergency referral is required.",
+                "rationale": (
+                    "Immediate safety risk detected in open response; emergency referral and "
+                    "safety clarification are required before therapy routing."
+                ),
             }
 
         scores = profile.get("pattern_scores", {})
         c_score = float(scores.get("C", 0)) if isinstance(scores, dict) else 0.0
-        high_arousal = self._detect_high_arousal(str(profile.get("open_response", "")))
-
-        # Rule 2: C-high + acute arousal must be DBT-only.
-        if c_score >= 7.0 and high_arousal:
-            return {
-                "therapy_blend": [{"framework": "C_DBT", "weight": 1.0}],
-                "preference_tuning": self._build_preference_tuning_for_output(profile),
-                "rationale": (
-                    "Dimension C is very high with acute arousal signals in the narrative, "
-                    "so DBT-only stabilization is required before any auxiliary framework."
-                ),
-                "action": "CONTINUE",
-            }
 
         normalized = dict(routing_json)
         normalized["therapy_blend"] = self._normalize_blend(normalized.get("therapy_blend"))
         action = normalized.get("action")
+
+        # Rule 2: score-first stabilization. High C always requires DBT-only,
+        # but only correct the output if the model violated that rule.
+        if c_score >= 7.0:
+            blend = normalized.get("therapy_blend", [])
+            stabilization_compliant = (
+                action == "CONTINUE"
+                and len(blend) == 1
+                and blend[0].get("framework") == "C_DBT"
+                and float(blend[0].get("weight", 0.0)) == 1.0
+            )
+
+            if not stabilization_compliant:
+                normalized["action"] = "CONTINUE"
+                normalized["therapy_blend"] = [{"framework": "C_DBT", "weight": 1.0}]
+                normalized["preference_tuning"] = self._build_preference_tuning_for_output(profile)
+                normalized["rationale"] = (
+                    "Dimension C is very high (>=7), so DBT-only stabilization is required "
+                    "before any auxiliary framework."
+                )
+
+            return normalized
 
         scores = profile.get("pattern_scores", {})
         framework_map = self._framework_map()

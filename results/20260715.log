@@ -1,0 +1,1276 @@
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T01:54:10.216499+00:00",
+  "end_time": "2026-07-15T01:54:12.308576+00:00",
+  "elapsed_seconds": 2.092077
+}
+
+Conversation:
+[]
+
+Perception:
+{
+  "perception": "No conversation content was captured, so there is nothing to perceive."
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T01:56:15.576247+00:00",
+  "end_time": "2026-07-15T01:58:56.309933+00:00",
+  "elapsed_seconds": 160.733686
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That sounds wonderful to hear. It’s great that you’re finding more joy in your classes and feeling more balanced with everything else going on."
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It’s really nice to hear you’re taking time to appreciate all the growth and connections you’ve made. That проведения moments like these can make university so meaningful."
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That’s such a thoughtful habit to keep. Prioritizing rest really does make a difference in how energized and ready you feel for the week ahead."
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "It’s really encouraging to see how much confidence you’ve built up. That kind of progress often shows in other areas too, doesn’t it?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "That’s actually quite a positive outcome. It shows how working through things can sometimes strengthen the bond between people."
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "It’s great that you’re excited about trying something new. Even if it feels challenging, having that kind of balance can be really rewarding in the long run."
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It’s really nice to have those little moments with family, even from a distance. They can make all the difference in feeling supported when you’re far away."
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That’s a smart approach — tackling things in smaller steps can make even the biggest projects feel much more manageable."
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It’s great that you’re taking the time to explore your options. Those conversations can open up so many new perspectives and possibilities."
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "It’s wonderful to have those moments where everything just falls into place. Those small wins really do add up and make the whole experience more enjoyable."
+  }
+]
+
+Perception:
+{
+  "perception": "{\n\t\"job_id\": \"demo_001\",\n\t\"status\": \"completed\",\n\t\"metadata\": {\n\t\t\"scenario_type\": \"personal_reflection\",\n\t\t\"analysis_time\": \"2024-06-05\"\n\t},\n\t\"behavioral_summary\": \"The user displays a generally positive and proactive emotional tone, balancing excitement for new opportunities with practical strategies to manage academic and personal demands.\",\n\t\"evidence\": [\n\t\t{\n\t\t\t\"evidence_id\": \"E1\",\n\t\t\t\"timestamp\": \"00:00-00:03\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Expresses excitement about joining a new club despite potential challenges.\",\n\t\t\t\"possible_interpretation\": \"Indicates enthusiasm balanced with realistic awareness of demands.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E2\",\n\t\t\t\"timestamp\": \"00:08-00:12\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Mentions steady progress on thesis through task segmentation.\",\n\t\t\t\"possible_interpretation\": \"Demonstrates effective coping strategy for large projects.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E3\",\n\t\t\t\"timestamp\": \"00:17-00:22\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Highlights enjoyment in career exploration and useful insights from others.\",\n\t\t\t\"possible_interpretation\": \"Shows openness to growth and learning from mentors.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E4\",\n\t\t\t\"timestamp\": \"00:27-00:32\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Reports productive day with early assignment completion and social relaxation.\",\n\t\t\t\"possible_interpretation\": \"Reinforces positive reinforcement loop through small wins.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E5\",\n\t\t\t\"timestamp\": \"00:04-00:09\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Acknowledges missing family but finds connection through video calls.\",\n\t\t\t\"possible_interpretation\": \"Balances longing with adaptive coping mechanisms.\",\n\t\t\t\"confidence\": \"medium\"\n\t\t}\n\t],\n\t\"pattern_mapping\": [\n\t\t{\n\t\t\t\"indicator\": \"balance\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E4\"],\n\t\t\t\"rationale\": \"User articulates clear plans to integrate extracurriculars with studies and leverages task segmentation.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"resilience\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E4\"],\n\t\t\t\"rationale\": \"User frames challenges as manageable and focuses on actionable steps rather than perceived overwhelm.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"focus\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E2\", \"E3\"],\n\t\t\t\"rationale\": \"Clear prioritization of tasks and active engagement in goal-oriented activities like thesis work and career exploration.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"energy\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E4\"],\n\t\t\t\"rationale\": \"Describes fulfilling productivity followed by relaxation, suggesting sustained vitality.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"sleep\",\n\t\t\t\"level\": \"unknown\",\n\t\t\t\"supporting_evidence_ids\": [],\n\t\t\t\"rationale\": \"No direct behavioral or verbal cues related to sleep adequacy or fatigue.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"mood\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E4\", \"E3\"],\n\t\t\t\"rationale\": \"Consistently positive affect with emphasis on excitement, happiness from small wins, and satisfaction from meaningful interactions.\"\n\t\t}\n\t],\n\t\"audit_flags\": [\n\t\t\"Sleep indicator rated unknown due to absence of relevant observable evidence.\"\n\t]\n}"
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T01:59:26.204389+00:00",
+  "end_time": "2026-07-15T02:02:29.844360+00:00",
+  "elapsed_seconds": 183.639971
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That's great to hear you're managing your time and enjoying your classes It can make a big difference when things feel manageable. Is there anything specific about this semester that feels especially rewarding or helpful?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It's wonderful to hear you're appreciating the experiences and growing through them. Having good friends definitely adds a lot of joy to university life. What kind of friendships have surprised you or made this semester especially special?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That's a great habit to have, taking time to rest and recharge. It can really set a positive tone for the week ahead. What do you usually like to do when you take a break?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That's fantastic to hear about your progress in presentations ¡X confidence often builds when you see improvement. What specific aspects of presenting have you been focusing on this year?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It's great that you were able to work through the disagreement and come out stronger as a result. Sometimes those moments can actually deepen understanding and strengthen relationships."
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That's exciting news about the new club ¡X stepping outside your comfort zone can be both challenging and rewarding. What drew you to this particular club?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It's really nice to have those daily moments with your family even from a distance. Staying connected like that can make all the difference when you're far away."
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That's a smart approach to tackling something as big as a thesis ¡X breaking it down makes it much more manageable. What's the first small task you're working on right now?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It's great that you're taking the time to explore your options and gather insights from those who have experience. Sometimes just being curious can lead to unexpected directions."
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "It sounds like you had a really balanced and satisfying day. Recognizing those small wins can be so important for maintaining motivation and happiness."
+  }
+]
+
+Perception:
+{
+  "perception": "{\n\t\"job_id\": \"demo_001\",\n\t\"status\": \"completed\",\n\t\"metadata\": {\n\t\t\"scenario_type\": \"personal_reflection\",\n\t\t\"analysis_time\": \"2024-06-05\"\n\t},\n\t\"behavioral_summary\": \"The user displays a positive and proactive emotional tone, balancing academic responsibilities with social connections and personal growth activities.\",\n\t\"evidence\": [\n\t\t{\n\t\t\t\"evidence_id\": \"E1\",\n\t\t\t\"timestamp\": \"00:00-00:03\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Expresses excitement about joining a new club despite potential challenges.\",\n\t\t\t\"possible_interpretation\": \"Indicates enthusiasm balanced with realistic awareness of demands.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E2\",\n\t\t\t\"timestamp\": \"00:08-00:12\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Mentions missing family but feeling connected through daily video calls.\",\n\t\t\t\"possible_interpretation\": \"Shows ability to maintain emotional support networks despite physical distance.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E3\",\n\t\t\t\"timestamp\": \"00:17-00:22\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Reports steady progress on thesis using task segmentation.\",\n\t\t\t\"possible_interpretation\": \"Demonstrates effective coping strategies for large academic projects.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E4\",\n\t\t\t\"timestamp\": \"00:27-00:33\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Shares enjoyment in career exploration and gathering insights from mentors.\",\n\t\t\t\"possible_interpretation\": \"Highlights active engagement in future planning and learning.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E5\",\n\t\t\t\"timestamp\": \"00:38-00:44\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"Describes productive day with early assignment completion and social relaxation.\",\n\t\t\t\"possible_interpretation\": \"Reinforces pattern of achieving small wins that contribute to sustained motivation.\",\n\t\t\t\"confidence\": \"high\"\n\t\t}\n\t],\n\t\"pattern_mapping\": [\n\t\t{\n\t\t\t\"indicator\": \"balance\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"],\n\t\t\t\"rationale\": \"User manages multiple domains including extracurriculars, academics, and relationships without appearing overwhelmed.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"resilience\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E3\", \"E5\"],\n\t\t\t\"rationale\": \"User frames challenges as manageable and celebrates incremental achievements consistently.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"focus\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E3\", \"E4\"],\n\t\t\t\"rationale\": \"Clear articulation of structured approaches to complex tasks like the thesis and career exploration.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"energy\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E5\"],\n\t\t\t\"rationale\": \"Describes finishing work early and having time for leisure activities, suggesting sustained vitality.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"sleep\",\n\t\t\t\"level\": \"unknown\",\n\t\t\t\"supporting_evidence_ids\": [],\n\t\t\t\"rationale\": \"No direct behavioral or verbal cues related to sleep patterns or fatigue.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"mood\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E5\"],\n\t\t\t\"rationale\": \"Consistently positive affect with appreciation for both achievement and relational connection.\"\n\t\t}\n\t],\n\t\"audit_flags\": [\n\t\t\"Sleep adequacy cannot be assessed due to absence of relevant behavioral or verbal indicators.\"\n\t]\n}"
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T02:09:18.036826+00:00",
+  "end_time": "2026-07-15T02:12:08.722224+00:00",
+  "elapsed_seconds": 170.685398
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That’s great to hear you’re feeling positive and enjoying your classes this semester It sounds like the time management improvements are really paying off. What specifically has made these classes more enjoyable for you lately?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It’s wonderful to hear you’re cherishing those friendships and the personal growth they’ve brought You must be proud of how much you’ve learned about yourself in such a short time. What qualities do your friends have that make them so special to you?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That’s such a smart habit to prioritize rest when you’re balancing so much It really helps set the tone for tackling the week ahead. Do you have any favorite ways to unwind or reset during your breaks?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That’s fantastic progress to celebrate Building that confidence in presentations takes a lot of effort. What specific strategies have helped you feel more prepared and confident this time around?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It’s really impressive how you and your roommate were able to resolve that disagreement and come out even closer Sometimes those tough conversations can actually strengthen a bond. What was it about the way you approached talking things through that made such a difference?"
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That’s exciting to hear you’re stepping into something new and believe you can manage the balance It sounds like your confidence in handling challenges is growing. What aspect of the club are you most looking forward to joining?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It’s really touching how those daily moments with your family help you feel so connected even from a distance Those little check-ins must mean a lot to you. What is one thing about your family that makes these video calls especially comforting?"
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That’s such a productive approach to tackling something as big as a thesis Breaking it down into manageable pieces must be making all the difference in keeping you motivated. What’s been the most satisfying part of your progress so far?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It’s great that you’re taking the time to explore your future career and gathering insights along the way Those conversations with professors and seniors sound really valuable. Is there one piece of advice they’ve given you that stood out most?"
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "That’s such a rewarding feeling to wrap up your tasks early and still have time for friends Those small wins really add up to make the whole day feel so fulfilling. What was it about relaxing with friends that made today especially special?"
+  }
+]
+
+Scores:
+{
+  "balance": 100,
+  "resilience": 100,
+  "focus": 100,
+  "energy": 100,
+  "sleep": null,
+  "mood": 100
+}
+
+Perception:
+{
+  "perception": "{\n\t\"job_id\": \"demo_001\",\n\t\"status\": \"completed\",\n\t\"metadata\": {\n\t\t\"scenario_type\": \"personal_reflection\",\n\t\t\"analysis_time\": \"2024-06-05\"\n\t},\n\t\"behavioral_summary\": \"The user displays a positive and balanced emotional state, effectively managing academic responsibilities while maintaining connections with family and friends. They express confidence in handling new challenges and show resilience through structured task management.\",\n\t\"evidence\": [\n\t\t{\n\t\t\t\"evidence_id\": \"E1\",\n\t\t\t\"timestamp\": \"00:00-00:03\",\n\t\t\t\"modality\": \"text\",\n\t\t\t\"observed_behavior\": \"User expresses excitement about joining a new club while acknowledging potential balance challenges.\",\n\t\t\t\"possible_interpretation\": \"User is optimistic about new opportunities but aware of demands.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E2\",\n\t\t\t\"timestamp\": \"00:08-00:12\",\n\t\t\t\"modality\": \"text\",\n\t\t\t\"observed_behavior\": \"User describes missing family but finds connection through daily video calls.\",\n\t\t\t\"possible_interpretation\": \"User values familial bonds as a source of emotional support despite physical distance.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E3\",\n\t\t\t\"timestamp\": \"00:27-00:32\",\n\t\t\t\"modality\": \"text\",\n\t\t\t\"observed_behavior\": \"User reports steady thesis progress due to breaking tasks into small pieces.\",\n\t\t\t\"possible_interpretation\": \"User demonstrates effective coping strategies for large academic projects.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E4\",\n\t\t\t\"timestamp\": \"00:49-00:54\",\n\t\t\t\"modality\": \"text\",\n\t\t\t\"observed_behavior\": \"User reflects on productive day with early assignments completed and time for socializing.\",\n\t\t\t\"possible_interpretation\": \"User experiences satisfaction from achieving multiple goals within a single day.\",\n\t\t\t\"confidence\": \"high\"\n\t\t}\n\t],\n\t\"pattern_mapping\": [\n\t\t{\n\t\t\t\"indicator\": \"balance\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E3\"],\n\t\t\t\"rationale\": \"User manages enthusiasm for extracurriculars alongside study commitments and breaks down large tasks.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"resilience\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E2\", \"E3\"],\n\t\t\t\"rationale\": \"User adapts emotionally to separation from family and uses structured approaches to reduce overwhelm.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"focus\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E3\", \"E4\"],\n\t\t\t\"rationale\": \"User maintains coherence by segmenting complex work (thesis) and reflecting on consistent productivity patterns.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"energy\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E4\"],\n\t\t\t\"rationale\": \"User conveys vitality through proactive engagement in both academics and social activities.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"sleep\",\n\t\t\t\"level\": \"unknown\",\n\t\t\t\"supporting_evidence_ids\": [],\n\t\t\t\"rationale\": \"No direct behavioral or verbal cues related to sleep adequacy or fatigue were observed.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"mood\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E4\"],\n\t\t\t\"rationale\": \"Overall tone remains positive, connected, and satisfied with recent accomplishments.\"\n\t\t}\n\t],\n\t\"audit_flags\": [\n\t\t\"Sleep indicator rated unknown due to absence of relevant observable evidence.\"\n\t]\n}"
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T02:18:46.197246+00:00",
+  "end_time": "2026-07-15T02:22:06.680071+00:00",
+  "elapsed_seconds": 200.482825
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That's great to hear that you're managing things well and enjoying your classes What specifically makes this semester different from others?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It's wonderful that you're reflecting on all the positive aspects of your university experience. What kind of friendships have been most meaningful to you so far?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "It's great that you prioritized rest and noticed the positive impact it has on your energy. How do you usually plan your breaks to make sure they're effective?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That's fantastic to hear about your progress in presentations. What specific skills or practices have you found most helpful in building your confidence?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It's encouraging that you were able to resolve the disagreement and even strengthen your relationship. What helped make the conversation productive this time?"
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That sounds like a great opportunity for you. How do you plan to stay balanced between your studies and the new club activities?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It's really thoughtful that you stay connected with your family through video calls. What kind of moments do you usually share during those calls?"
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That's a smart approach to tackling such a big project. What small tasks have you found most motivating so far?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It's great that you're taking the time to explore your career options. Have you found any particular conversations or experiences especially eye-opening?"
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "It's wonderful that you had such a balanced and rewarding day. What specifically made today feel so fulfilling?"
+  }
+]
+
+Scores:
+{
+  "balance": 100,
+  "resilience": 100,
+  "focus": 100,
+  "energy": 100,
+  "sleep": null,
+  "mood": 100
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user displays a generally positive and proactive emotional tone, balancing excitement for new opportunities with practical strategies for managing responsibilities. They express connection through technology despite physical distance and demonstrate structured progress on academic tasks.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "textual",
+        "observed_behavior": "User expresses excitement about joining a new club while acknowledging potential challenges.",
+        "possible_interpretation": "Balanced enthusiasm tempered with realistic awareness of demands.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:08-00:12",
+        "modality": "textual",
+        "observed_behavior": "User describes using video calls to stay connected with family despite missing them.",
+        "possible_interpretation": "Adapts to separation by maintaining meaningful remote connections.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:17-00:22",
+        "modality": "textual",
+        "observed_behavior": "User reports steady progress on thesis by breaking it into small tasks.",
+        "possible_interpretation": "Uses structured task segmentation to manage large projects.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:27-00:33",
+        "modality": "textual",
+        "observed_behavior": "User reflects enjoyment in career exploration activities like talking with professors.",
+        "possible_interpretation": "Engages proactively in self-directed learning and professional development.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:38-00:44",
+        "modality": "textual",
+        "observed_behavior": "User highlights fulfilling day due to early assignment completion and social relaxation.",
+        "possible_interpretation": "Values both productivity and downtime as components of well-being.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "balance",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3",
+          "E5"
+        ],
+        "rationale": "User manages competing priorities (club, studies, family) through planning and prioritization."
+      },
+      {
+        "indicator": "resilience",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3",
+          "E4"
+        ],
+        "rationale": "User adapts to challenges (new club, thesis scope) with strategic approaches."
+      },
+      {
+        "indicator": "focus",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3",
+          "E4"
+        ],
+        "rationale": "User maintains coherence around goal-oriented actions across different domains."
+      },
+      {
+        "indicator": "energy",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E5"
+        ],
+        "rationale": "User reports productive yet balanced daily rhythm with time for rest."
+      },
+      {
+        "indicator": "sleep",
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct sleep-related behavioral cues observed."
+      },
+      {
+        "indicator": "mood",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E5"
+        ],
+        "rationale": "Consistently positive affect with appreciation for small wins and supportive relationships."
+      }
+    ],
+    "audit_flags": [
+      "Sleep adequacy not directly observable from provided content."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T02:25:57.756755+00:00",
+  "end_time": "2026-07-15T02:29:11.402726+00:00",
+  "elapsed_seconds": 193.645971
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That’s great to hear you’re feeling positive about your classes and managing the workload—sounds like this semester is shaping up well for you. What specifically makes some of your classes more enjoyable lately?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It’s wonderful you’re noticing how much you’ve grown and formed meaningful connections during your time here. What kinds of experiences have stood out to you as especially rewarding?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That’s such a smart approach—you’re clearly prioritizing your well-being. What do you usually like to do when you take those breaks to recharge?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That’s fantastic progress—you’ve really stepped up in your presentations. What specific part of giving talks feels most manageable now compared to earlier?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It’s impressive how you both were able to work things out and even come out stronger. What helped you stay calm during that conversation?"
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That’s a great attitude to have—being ready for challenges while staying confident in your ability to manage. What drew you to that particular club?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It’s really heartening that you have those daily connections to keep you grounded. What kind of moments during the calls usually lift your spirits?"
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That’s a productive way to tackle such a big project—you’re clearly finding strategies that work for you. What small task feels like the most manageable step right now?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It’s great that you’re actively gathering insights and staying open-minded during this exploration. What aspect of those conversations has been the most eye-opening so far?"
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "It’s wonderful you’re celebrating those small wins—they really add up. What usually makes hanging out with friends so rejuvenating for you?"
+  }
+]
+
+Perception:
+{
+  "perception": "{\n\t\"job_id\": \"demo_001\",\n\t\"status\": \"completed\",\n\t\"metadata\": {\n\t\t\"scenario_type\": \"personal_reflection\",\n\t\t\"analysis_time\": \"2024-06-05\"\n\t},\n\t\"behavioral_summary\": \"The user displays a positive and proactive emotional tone, balancing academic responsibilities with social connections and future planning. They articulate clear strategies for managing workload and express gratitude for supportive relationships.\",\n\t\"evidence\": [\n\t\t{\n\t\t\t\"evidence_id\": \"E1\",\n\t\t\t\"timestamp\": \"00:00-00:03\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"User expresses excitement about joining a new club while acknowledging potential challenges.\",\n\t\t\t\"possible_interpretation\": \"Balances enthusiasm with realistic awareness of demands.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E2\",\n\t\t\t\"timestamp\": \"00:08-00:12\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"User describes missing family but highlights video calls as a source of connection and support.\",\n\t\t\t\"possible_interpretation\": \"Maintains emotional stability through established coping mechanisms.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E3\",\n\t\t\t\"timestamp\": \"00:17-00:22\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"User reports steady progress on thesis by breaking tasks into smaller units and celebrates early assignment completion.\",\n\t\t\t\"possible_interpretation\": \"Demonstrates effective task management and self-motivation strategies.\",\n\t\t的信心\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E4\",\n\t\t\t\"timestamp\": \"00:27-00:33\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"User enjoys career exploration through conversations with professors and seniors, viewing it as an insightful process.\",\n\t\t\t\"possible_interpretation\": \"Engages in active learning and remains open to future possibilities.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E5\",\n\t\t\t\"timestamp\": \"00:38-00:44\",\n\t\t\t\"modality\": \"textual\",\n\t\t\t\"observed_behavior\": \"User reflects positively on productive day ending with relaxation and socializing, valuing small wins.\",\n\t\t\t\"possible_interpretation\": \"Reinforces positive reinforcement cycle through social rejuvenation.\",\n\t\t\t\"confidence\": \"high\"\n\t\t}\n\t],\n\t\"pattern_mapping\": [\n\t\t{\n\t\t\t\"indicator\": \"balance\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E3\", \"E5\"],\n\t\t\t\"rationale\": \"User manages multiple domains (club involvement, studies, socializing) with visible strategies like task segmentation and scheduling.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"resilience\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E4\"],\n\t\t\t\"rationale\": \"User anticipates challenges yet maintains confidence; uses relational support and curiosity to navigate uncertainty.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"focus\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E3\", \"E4\"],\n\t\t\t\"rationale\": \"Clear articulation of project management techniques and structured approach to career development indicate sustained attention.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"energy\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E5\"],\n\t\t\t\"rationale\": \"Describes fulfilling activities followed by relaxation, suggesting consistent vitality throughout the day.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"sleep\",\n\t\t\t\"level\": \"unknown\",\n\t\t\t\"supporting_evidence_ids\": [],\n\t\t\t\"rationale\": \"No direct behavioral or verbal cues related to sleep adequacy or fatigue observed.\"\n\t\t},\n\t\t{\n\t\t\t\"indicator\": \"mood\",\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"],\n\t\t\t\"rationale\": \"Consistently positive affect with appreciation for both achievement and relational support.\"\n\t\t}\n\t],\n\t\"audit_flags\": [\n\t\t\"Sleep indicator rated unknown due to absence of relevant observable evidence.\"\n\t]\n}"
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T02:39:03.590060+00:00",
+  "end_time": "2026-07-15T02:41:40.218512+00:00",
+  "elapsed_seconds": 156.628452
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That’s great to hear you’re finding more enjoyment in your classes this semester It sounds like the time management improvements are really paying off. What specifically makes these classes stand out as enjoyable for you?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It’s wonderful to hear you’re cherishing those friendships and the personal growth they bring It sounds like university is giving you so much more than just academics. What qualities in your friends make these connections especially meaningful for you?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That’s such a smart approach to maintaining your energy ¡X taking breaks really does make all the difference in keeping you motivated. What’s usually your go-to activity when you need that refreshing downtime?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That’s fantastic to hear about your progress in presentations ¡X confidence like that can make such a big difference. What part of the preparation process feels most empowering for you now?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It’s really admirable how you handled that disagreement ¡X turning a potentially tough moment into something that brought you closer shows great communication skills. What helped you both see things more clearly during the talk?"
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That’s exciting to hear about the new club ¡X it sounds like you’re already thinking ahead about managing that balance. What drew you most to this particular club?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It’s so important to stay connected with family even when you’re far away ¡X those moments together really help bridge the distance. What small daily habit keeps that connection strongest for you?"
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That’s such a productive approach to tackling something as big as a thesis ¡X breaking it down keeps the momentum going. What small task feels like the most satisfying win for you so far?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It’s great that you’re enjoying this exploration process ¡X talking with professors and seniors can really open up new perspectives. What kind of insights have surprised you the most so far?"
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "That’s a wonderful way to end the day ¡X balancing productivity with relaxation really sets a positive tone. What small activity during your downtime feels most rejuvenating for you?"
+  }
+]
+
+Scores:
+{
+  "balance": 100,
+  "resilience": 79,
+  "focus": 100,
+  "energy": 100,
+  "sleep": null,
+  "mood": 100
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user displays a generally positive and proactive emotional tone, balancing excitement for new opportunities with practical strategies for managing academic and personal demands.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "textual",
+        "observed_behavior": "Expresses excitement about joining a new club while acknowledging potential challenges.",
+        "possible_interpretation": "Shows enthusiasm tempered with realistic self-assessment of workload balance.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:08-00:12",
+        "modality": "textual",
+        "observed_behavior": "Mentions video calls as a key connector despite missing family.",
+        "possible_interpretation": "Highlights adaptive coping strategy to maintain social bonds remotely.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:27-00:31",
+        "modality": "textual",
+        "observed_behavior": "Reports finishing assignments early and relaxing with friends.",
+        "possible_interpretation": "Demonstrates effective prioritization and ability to integrate rest into routine.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": {
+      "balance": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User anticipates balancing club activities with studies and reports successfully integrating downtime after productivity."
+      },
+      "resilience": {
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "rationale": "Acknowledges potential difficulty but frames it positively; uses connection with family as a resilience anchor."
+      },
+      "focus": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "Maintains coherent discussion threads on planning and task segmentation without significant digressions."
+      },
+      "energy": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3"
+        ],
+        "rationale": "Describes productive yet relaxed day suggesting sustained physical and mental energy."
+      },
+      "sleep": {
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct behavioral or textual cues regarding sleep adequacy or fatigue."
+      },
+      "mood": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "Consistently uses positive framing (excited, happy, satisfied) across multiple reflective points."
+      }
+    },
+    "audit_flags": [
+      "Sleep indicator rated unknown due to absence of relevant behavioral or textual evidence."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T02:42:53.900707+00:00",
+  "end_time": "2026-07-15T02:45:47.881871+00:00",
+  "elapsed_seconds": 173.981164
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That’s great to hear you’re feeling good and finding some enjoyment in your classes this semester It sounds like those improved time management skills are really paying off. What specifically about the classes has made them more enjoyable lately?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It’s awesome that you’re taking time to appreciate all the growth and friendships you’ve built here. What about these new experiences has helped you learn more about yourself lately?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That’s a great habit to have — prioritizing rest can make such a difference in how energized and focused you feel. What do you usually like to do when you’re taking those breaks?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "It’s really encouraging to hear you’ve noticed such growth in your presentation skills — confidence often builds from small wins like these. What specific part of the presentations has felt most rewarding for you this time around?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "That’s a positive outcome — navigating those conversations can actually strengthen relationships. What helped you both work it through so constructively this time?"
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That’s a great opportunity — stepping into new groups often brings fresh perspectives and connections. What about the club drew you in, even if it feels like another challenge to balance?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It’s comforting to know you still have those daily moments with family even when you’re so far away. What specific things about the calls or shared updates help you feel most supported?"
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That’s a smart approach — tackling big projects in smaller steps can make them feel much more manageable. What part of the thesis feels most motivating to work on right now?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It’s great that you’re enjoying the exploration phase — sometimes those conversations can spark ideas or clarify paths more than any set decision. What kind of insights have surprised you most so far?"
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "That’s such a rewarding feeling — when days flow like that, it often sets a positive tone for the rest of the week. What small win made you smile most today?"
+  }
+]
+
+Scores:
+{
+  "balance": 100,
+  "resilience": 100,
+  "focus": 100,
+  "energy": 100,
+  "sleep": null,
+  "mood": 100
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user displays a generally positive and proactive emotional tone, balancing excitement for new opportunities with practical strategies to manage academic demands and maintain connections.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "textual",
+        "observed_behavior": "Expresses excitement about joining a new club while acknowledging potential challenges.",
+        "possible_interpretation": "Balances enthusiasm with realistic awareness of time management demands.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:08-00:12",
+        "modality": "textual",
+        "observed_behavior": "Mentions missing family but highlights connection through daily video calls.",
+        "possible_interpretation": "Uses technology to maintain emotional support despite physical distance.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:17-00:22",
+        "modality": "textual",
+        "observed_behavior": "Describes breaking thesis into small tasks as a motivator and progress marker.",
+        "possible_interpretation": "Demonstrates effective coping strategy for handling large academic projects.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:27-00:33",
+        "modality": "textual",
+        "observed_behavior": "Shares enjoyment in career exploration via conversations with mentors.",
+        "possible_interpretation": "Engages actively in professional development activities with open-mindedness.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:38-00:44",
+        "modality": "textual",
+        "observed_behavior": "Reports productive day with early assignment completion and social relaxation.",
+        "possible_interpretation": "Reinforces positive feedback loop from small accomplishments.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": {
+      "balance": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "rationale": "User articulates both the appeal of new commitments and concrete methods to integrate them without overwhelming existing responsibilities."
+      },
+      "resilience": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E2",
+          "E3",
+          "E5"
+        ],
+        "rationale": "User maintains forward momentum by leveraging supportive relationships and incremental task completion despite geographic or logistical challenges."
+      },
+      "focus": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3",
+          "E4"
+        ],
+        "rationale": "User consistently ties reflections back to actionable steps (joining clubs, breaking down thesis, seeking mentorship) rather than abstract concerns."
+      },
+      "energy": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E5"
+        ],
+        "rationale": "Verbal tone suggests sustained engagement and satisfaction with daily accomplishments and future prospects."
+      },
+      "sleep": {
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct behavioral or verbal cues related to sleep quality or fatigue."
+      },
+      "mood": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E4",
+          "E5"
+        ],
+        "rationale": "Overall reflective tone is optimistic, appreciative, and solution-oriented across multiple domains."
+      }
+    },
+    "audit_flags": [
+      "Sleep adequacy not directly observable in provided materials."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T02:47:27.603829+00:00",
+  "end_time": "2026-07-15T02:50:16.742628+00:00",
+  "elapsed_seconds": 169.138799
+}
+
+Conversation:
+[
+  {
+    "user": "I feel tired all the time lately. Even though I sleep enough, I still feel exhausted after classes and can't focus on my assignments.",
+    "reply": "That can be really draining, especially when you're trying to keep up with your studies. Have you noticed anything else changing lately that might be contributing to how you're feeling?"
+  },
+  {
+    "user": "University life is going by so fast. I feel like I haven't achieved anything meaningful yet, and I'm worried that time is slipping away without me making the most of it.",
+    "reply": "It's completely understandable to feel that way when everything seems to be moving so quickly. Sometimes just taking a moment to acknowledge those feelings can help. Would you like to talk more about what specifically feels meaningful or important to you right now?"
+  },
+  {
+    "user": "I want to rest more, but whenever I try to relax, I feel guilty because there are so many things I should be doing for my future.",
+    "reply": "It's really tough when you feel pulled in so many directions. It might help to think about what kind of future you're aiming for and how rest actually supports that goal. What small step towards relaxation feels most manageable right now?"
+  },
+  {
+    "user": "Sometimes I feel like I'm not good enough compared to my classmates. They seem to handle everything so well while I'm always struggling to keep up.",
+    "reply": "Comparing yourself to others can be really tough. It might help to remember that everyone has their own challenges, even if they don't always share them. What's one thing you appreciate about your learning journey so far?"
+  },
+  {
+    "user": "I had a big argument with my roommate yesterday. I tried to stay calm but ended up saying things I regret. Now I feel anxious about facing them again.",
+    "reply": "It sounds like you're carrying a lot of tension from that argument. Would you like to talk about what specifically made it so difficult in the moment, or would you prefer some suggestions for how to approach them next time?"
+  },
+  {
+    "user": "I'm really excited about my new club, but I'm also scared that I might not be able to balance it with my studies. I don't want to fail any courses.",
+    "reply": "It's great that you're excited about the new club ¡X balancing it with your studies can be challenging, but often manageable. What time commitment are you thinking of for the club activities, and how might you plan to protect your study time?"
+  },
+  {
+    "user": "I miss my family a lot. Being away from home makes me feel lonely sometimes, even though I have friends here. I don't know how to deal with this feeling.",
+    "reply": "It's completely natural to miss your family when you're far from home. Sometimes just expressing those feelings can help lighten the load. Would you like some ideas for ways to stay connected with them while you're here?"
+  },
+  {
+    "user": "I keep procrastinating on my thesis. Every time I open the document, I feel overwhelmed and end up watching videos instead. I know I need to change this habit.",
+    "reply": "It's understandable to feel overwhelmed when tackling a big project like a thesis. What would be the smallest, most manageable step you could take towards starting it today?"
+  },
+  {
+    "user": "I'm not sure what I want to do after graduation. Everyone around me seems to have clear plans, but I feel lost and pressured to figure everything out right now.",
+    "reply": "It's completely normal to feel uncertain about your future, especially when others seem so sure. What small step towards exploring options feels most appealing or interesting to you right now?"
+  },
+  {
+    "user": "I had a really good day today because I finally finished a group project. But now I'm worried about the next one. I wish I could enjoy the moment more without thinking about future stress.",
+    "reply": "It's wonderful that you recognized what made today good. Sometimes just acknowledging those positive moments can help us enjoy them more fully. Would you like some suggestions for how to better savor these small wins in the future?"
+  }
+]
+
+Scores:
+{
+  "balance": 79,
+  "resilience": 79,
+  "focus": 49,
+  "energy": 49,
+  "sleep": null,
+  "mood": 49
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user expresses mixed emotions of excitement and anxiety about balancing new social commitments with academic responsibilities, alongside feelings of loneliness due to separation from family, procrastination challenges, uncertainty about future goals, and difficulty savoring positive experiences due to anticipatory stress.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "text",
+        "observed_behavior": "User states concern about balancing club activities with studies and avoiding course failure.",
+        "possible_interpretation": "User is experiencing moderate pressure related to time management and academic performance.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:07-00:10",
+        "modality": "text",
+        "observed_behavior": "User admits feeling lonely despite having friends, highlighting emotional distance from family.",
+        "possible_interpretation": "User exhibits low mood due to homesickness and isolation.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:18-00:22",
+        "modality": "text",
+        "observed_behavior": "User describes procrastination on thesis due to feeling overwhelmed.",
+        "possible_interpretation": "User struggles with task initiation and motivation for large projects.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:32-00:39",
+        "modality": "text",
+        "observed_behavior": "User feels lost compared to peers who have clear post-graduation plans.",
+        "possible_interpretation": "User reports social comparison distress and decision paralysis.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:46-00:52",
+        "modality": "text",
+        "observed_behavior": "User recognizes a good day but worries about future project stress, wanting to enjoy the moment.",
+        "possible_interpretation": "User demonstrates awareness of present-moment appreciation but lacks tools to sustain it.",
+        "confidence": "medium"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "balance",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User voices concerns about juggling extracurriculars and academics (E1), plus struggles with procrastination on major assignments (E3), suggesting moderate strain."
+      },
+      {
+        "indicator": "resilience",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2",
+          "E4"
+        ],
+        "rationale": "User acknowledges difficult emotions like loneliness (E2) and feels pressured by others' clarity (E4), yet seeks solutions rather than giving up."
+      },
+      {
+        "indicator": "focus",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E3",
+          "E5"
+        ],
+        "rationale": "User repeatedly shifts attention between current tasks and future anxieties (E3, E5), indicating fragmented concentration."
+      },
+      {
+        "indicator": "energy",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E3",
+          "E5"
+        ],
+        "rationale": "User describes fatigue from procrastination cycles and mental effort to manage competing priorities."
+      },
+      {
+        "indicator": "sleep",
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct behavioral or verbal cues regarding sleep adequacy or fatigue tied to sleep patterns."
+      },
+      {
+        "indicator": "mood",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E2",
+          "E4"
+        ],
+        "rationale": "Expressions of loneliness (E2) and social comparison distress (E4) point to underlying negative affect."
+      }
+    ],
+    "audit_flags": [
+      "Sleep indicator rated unknown due to absence of relevant observable cues."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T02:52:05.187341+00:00",
+  "end_time": "2026-07-15T02:55:08.800585+00:00",
+  "elapsed_seconds": 183.613244
+}
+
+Conversation:
+[
+  {
+    "user": "I feel tired all the time lately. Even though I sleep enough, I still feel exhausted after classes and can't focus on my assignments.",
+    "reply": "It sounds like your body and mind are both trying to catch up after classes. Do you ever notice if there's anything specific that makes the exhaustion feel worse, or if it seems more intense at certain times of the day?"
+  },
+  {
+    "user": "University life is going by so fast. I feel like I haven't achieved anything meaningful yet, and I'm worried that time is slipping away without me making the most of it.",
+    "reply": "It makes sense that you're feeling a bit overwhelmed with how quickly everything is moving. Sometimes reflecting on small wins or setting manageable goals can help ease the pressure. What would be one tiny step toward something meaningful if we could figure it out together?"
+  },
+  {
+    "user": "I want to rest more, but whenever I try to relax, I feel guilty because there are so many things I should be doing for my future.",
+    "reply": "It's really tough when rest feels like a luxury you can't afford. Would it help to think of self-care as an essential part of preparing for your future, rather than something that gets pushed aside?"
+  },
+  {
+    "user": "Sometimes I feel like I'm not good enough compared to my classmates. They seem to handle everything so well while I'm always struggling to keep up.",
+    "reply": "It's understandable to compare yourself, especially when everyone else seems so put together. Would you ever feel comfortable talking about what specifically makes those comparisons challenging for you?"
+  },
+  {
+    "user": "I had a big argument with my roommate yesterday. I tried to stay calm but ended up saying things I regret. Now I feel anxious about facing them again.",
+    "reply": "It's never easy to navigate tough conversations, especially when they leave you feeling anxious. What would it take for you to feel ready to face them again, even if just a little bit?"
+  },
+  {
+    "user": "I'm really excited about my new club, but I'm also scared that I might not be able to balance it with my studies. I don't want to fail any courses.",
+    "reply": "It's great that you're excited about the club, but it sounds like balancing everything is really weighing on you. Would it help to talk through what a perfect week might look like for you, even if only in theory?"
+  },
+  {
+    "user": "I miss my family a lot. Being away from home makes me feel lonely sometimes, even though I have friends here. I don't know how to deal with this feeling.",
+    "reply": "It's completely normal to feel homesick, especially when you're surrounded by new people. What would make being with your friends here feel a little more like home for you?"
+  },
+  {
+    "user": "I keep procrastinating on my thesis. Every time I open the document, I feel overwhelmed and end up watching videos instead. I know I need to change this habit.",
+    "reply": "It's tough when a big project like a thesis feels so daunting. What would be one small, specific action you could take toward it that wouldn't feel too overwhelming?"
+  },
+  {
+    "user": "I'm not sure what I want to do after graduation. Everyone around me seems to have clear plans, but I feel lost and pressured to figure everything out right now.",
+    "reply": "It's completely normal to feel uncertain when everyone else seems so sure about their next steps. Would it help to think of your post-graduation plans as something you can explore and adjust over time, rather than needing a final answer right now?"
+  },
+  {
+    "user": "I had a really good day today because I finally finished a group project. But now I'm worried about the next one. I wish I could enjoy the moment more without thinking about future stress.",
+    "reply": "It's amazing that you recognize the value of savoring those small wins. Would it help to think of each project as a separate challenge, so you can celebrate them one at a time without letting future stress pull you away from enjoying the present?"
+  }
+]
+
+Scores:
+{
+  "balance": 79,
+  "resilience": 79,
+  "focus": 79,
+  "energy": 49,
+  "sleep": null,
+  "mood": 79
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user expresses mixed emotions of excitement and anxiety about balancing new social commitments with academic responsibilities, alongside feelings of loneliness due to homesickness and pressure from peers. The companion provides supportive validation and practical reframing strategies to help the user manage these competing demands.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "textual",
+        "observed_behavior": "User states concern about balancing club activities with studies and avoiding course failure.",
+        "possible_interpretation": "User is experiencing stress related to time management and academic performance.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:07-00:10",
+        "modality": "textual",
+        "observed_behavior": "User admits feeling lonely despite having friends due to missing family.",
+        "possible_interpretation": "User experiences homesickness and emotional isolation.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:18-00:22",
+        "modality": "textual",
+        "observed_behavior": "User describes procrastination on thesis due to feeling overwhelmed.",
+        "possible_interpretation": "User struggles with task initiation and motivation for large projects.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:32-00:39",
+        "modality": "textual",
+        "observed_behavior": "User feels lost compared to peers who have clear post-graduation plans.",
+        "possible_interpretation": "User reports social comparison pressure and uncertainty about future direction.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:47-00:53",
+        "modality": "textual",
+        "observed_behavior": "User wishes to enjoy present success without worrying about future stress.",
+        "possible_interpretation": "User demonstrates awareness of cognitive distortion and desire for mindfulness.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": {
+      "balance": {
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User explicitly worries about balancing extracurriculars and academics (E1), and procrastinates on a major project due to overwhelm (E3), suggesting moderate difficulty with prioritization."
+      },
+      "resilience": {
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2",
+          "E4"
+        ],
+        "rationale": "User acknowledges difficult emotions like loneliness (E2) and feels pressured by others' clarity (E4), but seeks solutions rather than displaying signs of giving up."
+      },
+      "focus": {
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E3",
+          "E5"
+        ],
+        "rationale": "User's attention shifts between immediate tasks (thesis procrastination E3) and abstract concerns (future enjoyment E5), indicating some fragmentation in focus."
+      },
+      "energy": {
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E3",
+          "E5"
+        ],
+        "rationale": "User describes fatigue-related avoidance behaviors (procrastination E3) and mental exhaustion from dwelling on future stress (E5)."
+      },
+      "sleep": {
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct behavioral or verbal cues regarding sleep adequacy or tiredness were observed."
+      },
+      "mood": {
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2",
+          "E4"
+        ],
+        "rationale": "User cycles between positive affect (excitement about club) and negative affect (loneliness, pressure from peers), reflecting an unstable yet manageable emotional state."
+      }
+    },
+    "audit_flags": [
+      "Sleep indicator rated unknown due to absence of relevant observable evidence."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-15T02:55:49.967968+00:00",
+  "end_time": "2026-07-15T02:58:38.076159+00:00",
+  "elapsed_seconds": 168.108191
+}
+
+Conversation:
+[
+  {
+    "user": "I feel tired all the time lately. Even though I sleep enough, I still feel exhausted after classes and can't focus on my assignments.",
+    "reply": "That can be really draining, especially when you're trying to keep up with classes and assignments. I wonder if there's something else going on besides sleep that might be affecting your energy levels?"
+  },
+  {
+    "user": "University life is going by so fast. I feel like I haven't achieved anything meaningful yet, and I'm worried that time is slipping away without me making the most of it.",
+    "reply": "It makes sense that you'd feel this way when everything seems to be moving so quickly. Sometimes just knowing what steps you can take next feels like progress in itself."
+  },
+  {
+    "user": "I want to rest more, but whenever I try to relax, I feel guilty because there are so many things I should be doing for my future.",
+    "reply": "That tension between wanting to rest and feeling guilty about not being productive can be tough to manage. It might help to find small pockets of time for yourself without adding pressure."
+  },
+  {
+    "user": "Sometimes I feel like I'm not good enough compared to my classmates. They seem to handle everything so well while I'm always struggling to keep up.",
+    "reply": "It's easy to compare yourself when everyone seems so accomplished, but remember that we all have different strengths and challenges. Would you say there's something specific about their approach that makes them seem more in control?"
+  },
+  {
+    "user": "I had a big argument with my roommate yesterday. I tried to stay calm but ended up saying things I regret. Now I feel anxious about facing them again.",
+    "reply": "It's understandable that you're feeling anxious after an argument like that. Would you say there was a particular issue that triggered the disagreement?"
+  },
+  {
+    "user": "I'm really excited about my new club, but I'm also scared that I might not be able to balance it with my studies. I don't want to fail any courses.",
+    "reply": "It's great that you're enthusiastic about the club, but balancing new commitments with your studies can be challenging. Have you thought about how you might structure your time to make sure both areas get attention?"
+  },
+  {
+    "user": "I miss my family a lot. Being away from home makes me feel lonely sometimes, even though I have friends here. I don't know how to deal with this feeling.",
+    "reply": "It's completely normal to miss family when you're away from home, even with friends nearby. Sometimes just acknowledging that feeling can help. Would you say there's something specific about being apart from them that makes it especially hard right now?"
+  },
+  {
+    "user": "I keep procrastinating on my thesis. Every time I open the document, I feel overwhelmed and end up watching videos instead. I know I need to change this habit.",
+    "reply": "It's tough when a big project like a thesis feels overwhelming. Have you thought about breaking it down into smaller, more manageable tasks to make the process less daunting?"
+  },
+  {
+    "user": "I'm not sure what I want to do after graduation. Everyone around me seems to have clear plans, but I feel lost and pressured to figure everything out right now.",
+    "reply": "It's completely okay to feel uncertain about your future when everyone else seems so sure. Sometimes just talking through different possibilities can help clarify what feels right for you."
+  },
+  {
+    "user": "I had a really good day today because I finally finished a group project. But now I'm worried about the next one. I wish I could enjoy the moment more without thinking about future stress.",
+    "reply": "It's great that you had a good day finishing the project, but it makes sense that future projects can already start feeling stressful. Have you found any ways to enjoy small wins without worrying about what's coming next?"
+  }
+]
+
+Scores:
+{
+  "balance": 79,
+  "resilience": 79,
+  "focus": 49,
+  "energy": 79,
+  "sleep": null,
+  "mood": 84
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user expresses mixed emotions of excitement and anxiety regarding new social commitments, homesickness, academic pressure, future uncertainty, procrastination, and difficulty savoring achievements. The companion provides supportive validation and practical reframing strategies.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "textual",
+        "observed_behavior": "User states excitement about a new club but immediate concern about balancing it with studies and avoiding failure.",
+        "possible_interpretation": "User is motivated by the new activity but experiences significant anticipatory stress about time management and performance.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:07-00:12",
+        "modality": "textual",
+        "observed_behavior": "User admits feeling lonely despite having friends due to separation from family.",
+        "possible_interpretation": "User exhibits emotional vulnerability related to homesickness and social comparison.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:18-00:24",
+        "modality": "textual",
+        "observed_behavior": "User describes procrastination on thesis work triggered by feelings of overwhelm.",
+        "possible_interpretation": "User displays classic avoidance behavior linked to task aversion and perfectionism.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:32-00:39",
+        "modality": "textual",
+        "observed_behavior": "User feels lost compared to peers who have clear post-graduation plans.",
+        "possible_interpretation": "User shows social comparison distress and pressure to conform to external expectations.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:46-00:52",
+        "modality": "textual",
+        "observed_behavior": "User enjoys a recent achievement but immediately worries about upcoming stressors.",
+        "possible_interpretation": "User struggles with present-moment awareness and anticipatory anxiety.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "balance",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User explicitly concerns themselves with managing competing demands (club vs. studies) and reports overwhelming tasks that disrupt focus."
+      },
+      {
+        "indicator": "resilience",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2",
+          "E4"
+        ],
+        "rationale": "User acknowledges difficult emotions like loneliness and uncertainty but does not yet demonstrate active coping strategies beyond seeking companionship."
+      },
+      {
+        "indicator": "focus",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E3",
+          "E5"
+        ],
+        "rationale": "User repeatedly shifts attention away from current tasks toward future stressors or distractions (videos), indicating fragmented concentration."
+      },
+      {
+        "indicator": "energy",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E5"
+        ],
+        "rationale": "User alternates between high enthusiasm for new activities and fatigue-related avoidance behaviors when overwhelmed."
+      },
+      {
+        "indicator": "sleep",
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No observable behavioral cues directly relate to sleep adequacy or fatigue patterns."
+      },
+      {
+        "indicator": "mood",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2",
+          "E4",
+          "E5"
+        ],
+        "rationale": "User cycles between positive affect (excitement, enjoyment) and negative affect (loneliness, pressure, worry)."
+      }
+    ],
+    "audit_flags": [
+      "Evidence limited to textual content; no audio or visual cues analyzed."
+    ]
+  }
+}
+================================================================================
+

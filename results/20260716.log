@@ -1,0 +1,678 @@
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-16T02:36:28.179826+00:00",
+  "end_time": "2026-07-16T02:39:35.225594+00:00",
+  "elapsed_seconds": 187.045768
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That's great to hear that you're feeling good and enjoying your classes this semester It sounds like managing your time has really helped. What specific strategies have you been using lately?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It's wonderful that you're taking time to appreciate all the experiences and friendships you've gained It sounds like university has been a rich journey for you. What kind of things have helped you stay grounded during such a busy semester?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That's such a smart approach to balancing your busy schedule It sounds like you're really prioritizing your well-being. What do you usually enjoy doing when you take those breaks?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That's fantastic to hear about your progress in presentations It sounds like you've made some great strides. What specifically helped you build that confidence?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It's really admirable that you and your roommate were able to work through the disagreement It sounds like those conversations can actually strengthen relationships. What do you think made it easier for you both to talk things through?"
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That's exciting to hear about the new club It sounds like you're confident in your ability to manage it alongside your studies. What drew you to this particular club?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It's really touching how much staying connected with your family means to you Those daily moments can be so comforting even from a distance. What kind of things do you usually share during your video calls?"
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That's really encouraging to hear about your thesis progress It sounds like breaking it into smaller tasks has been a game-changer for you. What's the first step you're focusing on right now?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It's great that you're taking the time to explore your future career It sounds like those conversations have been really helpful. What aspect of these discussions has surprised you the most so far?"
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "That's wonderful to hear about such a productive and fulfilling day It sounds like those small wins are really boosting your mood. What do you usually enjoy doing when you relax with friends?"
+  }
+]
+
+Scores:
+{
+  "balance": 100,
+  "resilience": 100,
+  "focus": 100,
+  "energy": 79,
+  "sleep": 100,
+  "mood": 100
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user displays a positive and balanced emotional tone, highlighting effective time management, social connections, academic progress, and resilience in handling minor conflicts and future planning.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "audio",
+        "observed_behavior": "User states feeling good overall despite university busyness and improved enjoyment of classes.",
+        "possible_interpretation": "User maintains an optimistic outlook on current academic experiences.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:08-00:12",
+        "modality": "audio",
+        "observed_behavior": "User expresses gratitude for friendships and personal growth during university.",
+        "possible_interpretation": "User demonstrates appreciation for social and self-discovery experiences.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:17-00:21",
+        "modality": "audio",
+        "observed_behavior": "User mentions resting well over the weekend to feel refreshed and motivated.",
+        "possible_interpretation": "User prioritizes physical recovery as part of routine self-care.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:26-00:30",
+        "modality": "audio",
+        "observed_behavior": "User talks about improving presentation confidence compared to last semester.",
+        "possible_interpretation": "User shows visible progress in skill development and self-efficacy.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:35-00:40",
+        "modality": "audio",
+        "observed_behavior": "User describes resolving a roommate disagreement which strengthened their relationship.",
+        "possible_interpretation": "User exhibits healthy conflict resolution skills and relational resilience.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E6",
+        "timestamp": "00:45-00:50",
+        "modality": "audio",
+        "observed_behavior": "User shares excitement about joining a new club while acknowledging potential workload balance.",
+        "possible_interpretation": "User demonstrates proactive engagement with extracurricular activities despite challenges.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": {
+      "balance": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E6"
+        ],
+        "rationale": "User manages busy schedules through structured strategies (time management, breaks, extracurricular involvement) while maintaining positive outcomes."
+      },
+      "resilience": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E4",
+          "E5"
+        ],
+        "rationale": "User effectively recovers from setbacks like disagreements and continues forward with improved relationships and confidence."
+      },
+      "focus": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6"
+        ],
+        "rationale": "User consistently returns to coherent themes of productivity, reflection, and goal-setting without significant lapses in attention or topic drift."
+      },
+      "energy": {
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E3",
+          "E6"
+        ],
+        "rationale": "User reports intentional rest and motivation but also acknowledges upcoming challenges requiring sustained effort."
+      },
+      "sleep": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3"
+        ],
+        "rationale": "User explicitly links adequate rest to improved motivation and daily functioning."
+      },
+      "mood": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E4",
+          "E5",
+          "E6"
+        ],
+        "rationale": "User consistently uses positive affective language regarding achievements, relationships, and future opportunities."
+      }
+    },
+    "audit_flags": [
+      "Analysis based solely on provided conversation excerpt; broader behavioral context not available."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-16T02:54:55.032774+00:00",
+  "end_time": "2026-07-16T02:57:59.718328+00:00",
+  "elapsed_seconds": 184.685554
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That's great to hear you're managing your time and enjoying the classes this semester What part of university life feels most rewarding right now?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It's wonderful that you've made friends and learned a lot about yourself during this time Do you find certain activities or classes particularly help you get to know yourself better?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That sounds like a really smart way to recharge Taking breaks can make all the difference in staying motivated How do you usually decide when to take those breaks?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That's fantastic to hear about your progress in presentations What specific parts of presenting have you found most helpful for building your confidence?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It's really positive that you were able to talk things through with your roommate and come out closer How do you usually approach resolving disagreements like that?"
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That sounds like an exciting opportunity How do you plan to make sure the club activities fit well with your studies?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It's so important to stay connected with family even when you're far away Do you find certain types of moments during the calls particularly comforting?"
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That's a great approach to tackling the thesis Breaking tasks into smaller pieces can make big projects much more manageable What's been the most motivating aspect of working on your thesis so far?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It's great that you're exploring your career options and getting insights from others What kinds of conversations with professors or seniors have been particularly helpful for you?"
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "That sounds like a perfect day when small wins add up to big happiness What specific moments today felt particularly fulfilling for you?"
+  }
+]
+
+Scores:
+{
+  "balance": 100,
+  "resilience": 100,
+  "focus": 100,
+  "energy": 100,
+  "sleep": 97,
+  "mood": 100
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user displays a generally positive and balanced emotional state, highlighting effective time management, social connections, academic progress, and future planning despite minor challenges.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "audio",
+        "observed_behavior": "User states feeling good overall and enjoying classes despite busyness.",
+        "possible_interpretation": "Indicates high mood and satisfaction with current university experience.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:08-00:12",
+        "modality": "audio",
+        "observed_behavior": "User expresses gratitude for friendships and self-discovery.",
+        "possible_interpretation": "Shows strong social integration and personal growth indicators.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:17-00:21",
+        "modality": "audio",
+        "observed_behavior": "User emphasizes rest and breaks as vital for motivation.",
+        "possible_interpretation": "Highlights healthy coping strategies and energy management.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:26-00:30",
+        "modality": "audio",
+        "observed_behavior": "User reports improved confidence in presentations.",
+        "possible_interpretation": "Demonstrates resilience and skill development in public speaking.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:35-00:39",
+        "modality": "audio",
+        "observed_behavior": "User describes resolving roommate disagreement positively.",
+        "possible_interpretation": "Shows ability to manage interpersonal conflict constructively.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E6",
+        "timestamp": "00:44-00:48",
+        "modality": "audio",
+        "observed_behavior": "User shares excitement about new club involvement.",
+        "possible_interpretation": "Indicates proactive engagement and willingness to balance commitments.",
+        "confidence": "medium"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "balance",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6"
+        ],
+        "rationale": "User manages multiple demands (academic, social, extracurricular) while maintaining well-being through structured routines and supportive relationships."
+      },
+      {
+        "indicator": "resilience",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E4",
+          "E5"
+        ],
+        "rationale": "User demonstrates recovery from setbacks (presentation nerves, roommate conflict) and maintains forward momentum."
+      },
+      {
+        "indicator": "focus",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6"
+        ],
+        "rationale": "User maintains coherent narrative across diverse topics without significant lapses in attention or topic switching."
+      },
+      {
+        "indicator": "energy",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3",
+          "E4",
+          "E6"
+        ],
+        "rationale": "User consistently references revitalizing activities and sustained effort across demanding areas."
+      },
+      {
+        "indicator": "sleep",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3"
+        ],
+        "rationale": "Explicit mention of prioritizing rest directly links to observed energetic output."
+      },
+      {
+        "indicator": "mood",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E4",
+          "E6"
+        ],
+        "rationale": "Overall tone remains optimistic and appreciative throughout the conversation."
+      }
+    ],
+    "audit_flags": [
+      "Analysis limited to provided dialogue; non-verbal cues not available."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-16T09:11:03.343798+00:00",
+  "end_time": "2026-07-16T09:13:55.412864+00:00",
+  "elapsed_seconds": 172.069066
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That's great to hear you're enjoying your classes and managing the workload It sounds like things are going pretty well for you right now."
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It's wonderful to hear you've made good friends and grown so much during your time here. Those kinds of experiences really shape who we become."
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That's a great habit to have—resting well really does make a difference in how we tackle the week ahead."
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That's awesome to hear It's great that you've noticed such improvement and feel more confident in your presentations."
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It's good that you and your roommate were able to talk things through and come out on the other side with a better understanding. Sometimes those moments can actually strengthen a relationship."
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That sounds like a fun opportunity It's great that you're thinking ahead about balancing it with your studies."
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It's nice to have those connections, even from a distance. Those little moments you share can really help bridge the gap when you're away."
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That's a solid approach to tackling something as big as a thesis Breaking it down into smaller tasks can make even the most daunting projects feel more manageable."
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It's great that you're taking the time to explore your options and gather insights from those who have more experience. That kind of exploration can be really valuable as you figure out your path."
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "It's great to hear you had a productive and fulfilling day Those small wins really do add up and can boost our overall sense of well-being."
+  }
+]
+
+Perception:
+{
+  "perception": "{\n\t\"job_id\": \"demo_001\",\n\t\"status\": \"completed\",\n\t\"metadata\": {\n\t\t\"scenario_type\": \"personal_reflection\",\n\t\t\"analysis_time\": \"2024-06-05\"\n\t},\n\t\"behavioral_summary\": \"The user displays a positive and balanced emotional tone, highlighting achievements in academics, social growth, and self-reflection while managing university demands.\",\n\t\"evidence\": [\n\t\t{\n\t\t\t\"evidence_id\": \"E1\",\n\t\t\t\"timestamp\": \"00:00-00:03\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User states feeling good overall despite busy university schedule.\",\n\t\t\t\"possible_interpretation\": \"Emotional stability and ability to manage academic pressures.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E2\",\n\t\t\t\"timestamp\": \"00:08-00:12\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User expresses gratitude for friendships and personal growth.\",\n\t\t\t\"possible_interpretation\": \"Strong social connections contribute to well-being.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E3\",\n\t\t\t\"timestamp\": \"00:17-00:21\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User emphasizes rest and breaks as vital for motivation.\",\n\t\t\t\"possible_interpretation\": \"Healthy sleep and recovery habits are prioritized.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E4\",\n\t\t\t\"timestamp\": \"00:26-00:30\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User reports improved confidence in presentations.\",\n\t\t\t\"possible_interpretation\": \"Skill development contributes to increased self-efficacy.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E5\",\n\t\t\t\"timestamp\": \"00:35-00:40\",\n\t\t\t\"modality\": \"audio\",\n\t\t<|speak|>\n\t\t,\n\t\t\t\"observed_behavior\": \"User describes resolving roommate disagreement positively.\",\n\t\t\t\"possible_interpretation\": \"Effective conflict resolution enhances relationship quality.\",\n\t\t\t\"confidence\": \"medium\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E6\",\n\t\t\t\"timestamp\": \"00:45-00:50\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User shares excitement about joining a new club.\",\n\t\t\t\"possible_interpretation\": \"Openness to new experiences despite workload concerns.\",\n\t\t\t\"confidence\": \"medium\"\n\t\t}\n\t],\n\t\"pattern_mapping\": {\n\t\t\"balance\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E3\", \"E5\"],\n\t\t\t\"rationale\": \"User manages time effectively, prioritizes rest, and resolves interpersonal conflicts.\"\n\t\t},\n\t\t\"resilience\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E4\", \"E5\"],\n\t\t\t\"rationale\": \"User demonstrates adaptability through skill improvement and constructive conflict resolution.\"\n\t\t},\n\t\t\"focus\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E5\", \"E9\"],\n\t\t\t\"rationale\": \"User maintains coherent reflection on academic progress and task management strategies.\"\n\t\t},\n\t\t\"energy\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E3\", \"E9\"],\n\t\t\t\"rationale\": \"User associates physical rest with sustained motivation and productive daily outcomes.\"\n\t\t},\n\t\t\"sleep\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E3\"],\n\t\t\t\"rationale\": \"Explicit mention of resting well directly supports energy levels.\"\n\t\t},\n\t\t\"mood\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E9\"],\n\t\t\t\"rationale\": \"Consistently positive affect and appreciation for experiences indicate stable mood.\"\n\t\t}\n\t},\n\t\"audit_flags\": [\n\t\t\"Analysis based solely on provided conversation text and audio cues; non-verbal behaviors not assessed.\"\n\t]\n}"
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-16T09:17:56.009520+00:00",
+  "end_time": "2026-07-16T09:20:51.465557+00:00",
+  "elapsed_seconds": 175.456037
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That's great to hear It sounds like you've found a good rhythm with your classes and time management. What makes this semester different compared to others?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It's wonderful that you're taking time to appreciate all the experiences. What kinds of friendships have made a difference for you lately?"
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That's a smart approach — rest really does set the tone for the week ahead. Do you have any particular routines that help you wind down on weekends?"
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "It's clear you've put in a lot of effort and it's showing. What part of presenting feels most comfortable for you now?"
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "That's a positive outcome — sometimes those conversations can strengthen bonds. How did you both approach talking it through?"
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "It's great that you're stepping outside your comfort zone. What drew you to this particular club?"
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It's thoughtful that you make an effort to stay connected with them. Do you have a favorite way to share those daily moments?"
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That's a productive way to tackle such a big project. What small task feels most manageable right now?"
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It's good to take your time exploring — you're gaining a lot from those conversations. Is there one insight that stood out the most recently?"
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "It sounds like you're building a nice balance between work and enjoyment. What activity did you enjoy most with your friends today?"
+  }
+]
+
+Perception:
+{
+  "perception": "{\n\t\"job_id\": \"demo_001\",\n\t\"status\": \"completed\",\n\t\"metadata\": {\n\t\t\"scenario_type\": \"personal_reflection\",\n\t\t\"analysis_time\": \"2024-06-05\"\n\t},\n\t\"behavioral_summary\": \"The user displays a generally positive and balanced emotional state, highlighting improvements in time management, friendships, self-awareness, and academic progress while acknowledging minor challenges like disagreements and future uncertainties.\",\n\t\"evidence\": [\n\t\t{\n\t\t\t\"evidence_id\": \"E1\",\n\t\t\t\"timestamp\": \"00:00-00:03\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User states feeling \\\"pretty good overall\\\" despite university busyness.\",\n\t\t\t\"possible_interpretation\": \"General emotional stability and satisfaction with current life circumstances.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E2\",\n\t\t\t\"timestamp\": \"00:08-00:12\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User expresses gratitude for experiences, friends, and personal growth.\",\n\t\t\t\"possible_interpretation\": \"Positive affect and appreciation for social and developmental gains.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E3\",\n\t\t\t\"timestamp\": \"00:17-00:21\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User emphasizes resting well over the weekend to feel refreshed.\",\n\t\t\t\"possible_interpretation\": \"Intentional prioritization of recovery and proactive energy management.\",\n\t\t\t\"confidence\": \"medium\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E4\",\n\t\t\t\"timestamp\": \"00:26-00:30\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User reports improved confidence in presentations compared to last semester.\",\n\t\t\t\"possible_interpretation\": \"Perceived skill development and growing self-efficacy in public speaking.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E5\",\n\t\t\t\"timestamp\": \"00:35-00:40\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User describes resolving a disagreement with roommate through communication.\",\n\t\t\t\"possible_interpretation\": \"Ability to navigate interpersonal conflict constructively and positively.\",\n\t\t\t\"confidence\": \"high\"\n\t\t},\n\t\t{\n\t\t\t\"evidence_id\": \"E6\",\n\t\t\t\"timestamp\": \"00:45-00:50\",\n\t\t\t\"modality\": \"audio\",\n\t\t\t\"observed_behavior\": \"User shares excitement about joining a new club despite potential workload.\",\n\t\t\t\"possible_interpretation\": \"Openness to new challenges and moderate level of anticipatory stress about balancing commitments.\",\n\t\t\t\"confidence\": \"medium\"\n\t\t}\n\t],\n\t\"pattern_mapping\": {\n\t\t\"balance\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E3\", \"E4\", \"E5\"],\n\t\t\t\"rationale\": \"User consistently reports managing demands (time, classes, roommates) effectively while maintaining enjoyment and rest.\"\n\t\t},\n\t\t\"resilience\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E4\", \"E5\"],\n\t\t\t\"rationale\": \"User demonstrates resilience through improved presentation skills and constructive resolution of a conflict.\"\n\t\t},\n\t\t\"focus\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E4\", \"E5\"],\n\t\t\t\"rationale\": \"User maintains coherent reflection on multiple areas of life without significant tangents or disorganization.\"\n\t\t},\n\t\t\"energy\": {\n\t\t\t\"level\": \"medium\",\n\t\t\t\"supporting_evidence_ids\": [\"E3\", \"E6\"],\n\t\t\t\"rationale\": \"User shows signs of intentional energy replenishment but also anticipates future workload challenges.\"\n\t\t},\n\t\t\"sleep\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E3\"],\n\t\t\t\"rationale\": \"User explicitly mentions ensuring adequate rest over the weekend.\"\n\t\t},\n\t\t\"mood\": {\n\t\t\t\"level\": \"high\",\n\t\t\t\"supporting_evidence_ids\": [\"E1\", \"E2\", \"E4\", \"E5\"],\n\t\t\t\"rationale\": \"Overall tone is appreciative and optimistic,"
+}
+================================================================================
+
+=== CONVERSATION PERCEPTION ===
+Timing:
+{
+  "start_time": "2026-07-16T09:22:25.058260+00:00",
+  "end_time": "2026-07-16T09:25:24.128357+00:00",
+  "elapsed_seconds": 179.070097
+}
+
+Conversation:
+[
+  {
+    "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+    "reply": "That’s great to hear It sounds like you’ve found a good rhythm with your classes and time management. What parts of university life are helping you feel more positive these days?"
+  },
+  {
+    "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+    "reply": "It’s wonderful that you’re noticing all the meaningful experiences and friendships. Sometimes those connections can make even a busy semester feel more rewarding."
+  },
+  {
+    "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+    "reply": "That’s a great habit to keep up — prioritizing rest can make such a difference in how energized and focused you feel going into the week."
+  },
+  {
+    "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+    "reply": "That’s awesome progress to recognize. Building confidence in presentations takes time, so it’s great you’ve noticed the difference for yourself."
+  },
+  {
+    "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+    "reply": "It’s encouraging that you were able to work through the disagreement and come out with a stronger understanding of each other."
+  },
+  {
+    "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+    "reply": "That sounds like a positive step — trying something new can be both exciting and a chance to grow."
+  },
+  {
+    "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+    "reply": "It’s comforting to have those regular connections, especially when you’re away. Those moments can really help bridge the distance."
+  },
+  {
+    "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+    "reply": "That’s a smart approach to tackling something as big as a thesis — breaking it down keeps things manageable and helps you stay on track."
+  },
+  {
+    "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+    "reply": "It’s great that you’re taking the time to explore your options and gather different perspectives. That kind of curiosity can lead to some really rewarding career paths."
+  },
+  {
+    "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+    "reply": "It’s easy to overlook those small wins, but they really add up and can make a big difference in how you feel about your day."
+  }
+]
+
+Scores:
+{
+  "balance": 100,
+  "resilience": 100,
+  "focus": 100,
+  "energy": 100,
+  "sleep": 100,
+  "mood": 100
+}
+
+Perception:
+{
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2024-06-05"
+    },
+    "behavioral_summary": "The user displays a positive and balanced emotional tone, highlighting achievements in academics, social connections, and personal growth while managing university demands.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:03",
+        "modality": "audio",
+        "observed_behavior": "User states feeling good overall despite busy university schedule.",
+        "possible_interpretation": "User maintains emotional stability and satisfaction despite academic pressures.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:08-00:12",
+        "modality": "audio",
+        "observed_behavior": "User expresses gratitude for friendships and self-discovery experiences.",
+        "possible_interpretation": "Social connections positively influence mood and provide emotional support.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:17-00:21",
+        "modality": "audio",
+        "observed_behavior": "User emphasizes rest and breaks as key to staying refreshed and motivated.",
+        "possible_interpretation": "User prioritizes physical recovery and recognizes its impact on productivity.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:26-00:30",
+        "modality": "audio",
+        "observed_behavior": "User reports improved confidence in presentations compared to previous semester.",
+        "possible_interpretation": "User demonstrates visible progress and self-awareness in skill development.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:35-00:39",
+        "modality": "audio",
+        "observed_behavior": "User describes resolving a roommate disagreement through communication.",
+        "possible_interpretation": "User exhibits resilience and problem-solving skills in interpersonal relationships.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E6",
+        "timestamp": "00:44-00:48",
+        "modality": "audio",
+        "observed_behavior": "User shares excitement about joining a new club despite potential workload.",
+        "possible_interpretation": "User shows proactive engagement and optimism toward future challenges.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": {
+      "balance": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3",
+          "E5"
+        ],
+        "rationale": "User manages time effectively, values rest, and resolves conflicts constructively."
+      },
+      "resilience": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E4",
+          "E5"
+        ],
+        "rationale": "User adapts well to challenges like disagreements and continues growing from setbacks."
+      },
+      "focus": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E6"
+        ],
+        "rationale": "User maintains coherence across topics and stays engaged with both studies and extracurriculars."
+      },
+      "energy": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3",
+          "E1"
+        ],
+        "rationale": "User consistently links breaks and sleep to increased motivation and daily fulfillment."
+      },
+      "sleep": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3"
+        ],
+        "rationale": "User explicitly attributes refreshment and motivation to adequate rest."
+      },
+      "mood": {
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E4"
+        ],
+        "rationale": "User expresses consistent positivity, gratitude, and pride in accomplishments."
+      }
+    },
+    "audit_flags": [
+      "Analysis focuses strictly on observable behavioral cues; no assumptions made beyond provided content."
+    ]
+  }
+}
+================================================================================
+

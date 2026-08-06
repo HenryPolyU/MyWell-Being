@@ -1,0 +1,66 @@
+{
+  "version": "positive_cbt_conversation_inputs",
+  "description": "Scripted CBT conversation inputs about study stress that move from concern, to thoughts and emotions, to balanced perspective, to a concrete next step.",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "I have been feeling stressed about my studies lately, and I want to talk it through."
+    },
+    {
+      "id": 2,
+      "input": "The feeling came up strongly last night when I was sitting at my desk trying to study for an upcoming exam."
+    },
+    {
+      "id": 3,
+      "input": "My first thought was that I might not be able to keep up, and that maybe other students understand the material better than I do."
+    },
+    {
+      "id": 4,
+      "input": "I feel mostly anxiety and some frustration, and the anxiety is about 7 out of 10."
+    },
+    {
+      "id": 5,
+      "input": "I notice it most in my chest and stomach. My chest feels tight and my stomach feels unsettled."
+    },
+    {
+      "id": 6,
+      "input": "What I usually do is reread my notes again and again without really starting practice questions. It feels safer at first, but later I feel even more behind."
+    },
+    {
+      "id": 7,
+      "input": "The thought that supports my worry is that I did not do as well as I wanted on the last quiz."
+    },
+    {
+      "id": 8,
+      "input": "But the evidence against it is that I have understood difficult topics before, and I have been able to improve when I study consistently."
+    },
+    {
+      "id": 9,
+      "input": "Another possible explanation is that I am stressed and tired right now, which makes the material feel harder than it really is."
+    },
+    {
+      "id": 10,
+      "input": "The most likely outcome is probably not failing or suddenly mastering everything, but doing better if I study steadily and practice step by step."
+    },
+    {
+      "id": 11,
+      "input": "A more balanced thought could be that I am struggling right now, but that does not mean I am incapable of learning this if I break it into manageable parts."
+    },
+    {
+      "id": 12,
+      "input": "The smallest step I can try this week is to study for 25 minutes at a time and complete one set of practice questions after each session."
+    },
+    {
+      "id": 13,
+      "input": "What might make it hard is procrastination and feeling overwhelmed, so I could reduce that by using a timer and studying with a friend for accountability."
+    },
+    {
+      "id": 14,
+      "input": "What feels most helpful is realizing that I do not need to feel fully confident before I start, and that small study steps still count as progress."
+    },
+    {
+      "id": 15,
+      "input": "exit"
+    }
+  ]
+}

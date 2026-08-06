@@ -1,0 +1,76 @@
+=== EXPERIMENT ===
+Config:
+{
+  "model_path": "./MiniCPM-o-4_5-BNB-Int4",
+  "max_frames": 60,
+  "max_duration": 60,
+  "interval_seconds": 1,
+  "max_new_tokens": 768
+}
+
+Timing:
+{
+  "start_time": "2026-05-27T04:22:54.739792+00:00",
+  "end_time": "2026-05-27T04:40:32.955388+00:00",
+  "elapsed_seconds": 1058.2155952453613
+}
+
+Model Response:
+{
+  "job_id": "demo_001",
+  "status": "completed",
+  "metadata": {
+    "video_duration": "00:18",
+    "scenario_type": "personal_reflection",
+    "analysis_time": "2025-00-00"
+  },
+  "behavioral_summary": "The subject exhibits signs of distress and self-doubt while reflecting on academic performance, frequently covering their face and displaying visible signs of crying.",
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "timestamp": "00:00-00:08",
+      "modality": "video",
+      "observed_behavior": "Subject covers her face with her hoodie sleeve and appears to be crying while holding a phone to her ear.",
+      "possible_interpretation": "Subject is experiencing significant emotional distress related to academic failure.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E2",
+      "timestamp": "00:09-00:18",
+      "modality": "video and audio",
+      "observed_behavior": "Subject speaks with a shaky voice, wipes her eyes, and questions her academic choices while on the phone.",
+      "possible_interpretation": "Subject is grappling with feelings of inadequacy and uncertainty about her future.",
+      "confidence": "high"
+    }
+  ],
+  "pattern_mapping": [
+    {
+      "dimension": "emotional_regulation",
+      "level": "low",
+      "supporting_evidence_ids": ["E1", "E2"],
+      "rationale": "Visible crying and facial covering indicate difficulty managing negative emotions during reflection."
+    },
+    {
+      "dimension": "communication_clarity",
+      "level": "moderate",
+      "supporting_evidence_ids": ["E2"],
+      "rationale": "Verbal communication is affected by emotional state, leading to less structured expression of concerns."
+    }
+  ],
+  "reflection_points": [
+    "Acknowledge the emotional weight of academic challenges without judgment.",
+    "Consider seeking support from academic advisors or counselors to explore major options."
+  ],
+  "learning_recommendations": [
+    "Practice self-compassion during setbacks.",
+    "Schedule a meeting with an academic advisor to discuss major flexibility."
+  ],
+  "audit_flags": [
+    {
+      "flag_type": "uncertainty",
+      "message": "Emotional state inferred from visible cues; internal dialogue cannot be directly observed."
+    }
+  ]
+}
+================================================================================
+

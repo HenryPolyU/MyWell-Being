@@ -1,0 +1,66 @@
+{
+  "version": "negative_cbt_study_inputs",
+  "description": "Scripted CBT conversation inputs about negative study stress that move from concern, to thoughts and emotions, to a more balanced perspective, to a concrete next step.",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "I have been feeling really discouraged about my studies lately, and I want to talk about it."
+    },
+    {
+      "id": 2,
+      "input": "The feeling hit me hardest yesterday evening when I was trying to revise alone in the library and realized how much material I still do not understand."
+    },
+    {
+      "id": 3,
+      "input": "My first thought was that I am falling behind and maybe I am just not smart enough for this course."
+    },
+    {
+      "id": 4,
+      "input": "I feel anxious, disappointed, and a bit ashamed. The anxiety is about 8 out of 10."
+    },
+    {
+      "id": 5,
+      "input": "I notice it in my chest, shoulders, and head. My shoulders get tense and I start feeling pressure in my forehead."
+    },
+    {
+      "id": 6,
+      "input": "What I usually do is avoid the hardest topics and switch to easier tasks or scroll on my phone. It helps me escape for a while, but then I feel guiltier and more behind."
+    },
+    {
+      "id": 7,
+      "input": "The evidence that seems to support the thought is that I have struggled to understand some lectures and my recent assignment grade was lower than I hoped."
+    },
+    {
+      "id": 8,
+      "input": "The evidence against it is that I have passed difficult courses before, and when I ask questions or practice consistently I usually understand more than I expect."
+    },
+    {
+      "id": 9,
+      "input": "Another possible explanation is that I am overwhelmed and tired right now, not that I am incapable of learning the material."
+    },
+    {
+      "id": 10,
+      "input": "The most likely outcome is probably not total failure, but that I need a more structured way to study and some support with the difficult parts."
+    },
+    {
+      "id": 11,
+      "input": "A more balanced thought could be that I am struggling at the moment, but struggling does not mean I cannot improve if I change how I approach studying."
+    },
+    {
+      "id": 12,
+      "input": "The smallest step I can try this week is to choose one difficult topic, spend 20 minutes reviewing it, and then do two practice questions on it."
+    },
+    {
+      "id": 13,
+      "input": "What might make it hard is feeling intimidated and wanting to avoid it, so I could reduce that by studying earlier in the day and asking a classmate or tutor for help if I get stuck."
+    },
+    {
+      "id": 14,
+      "input": "What feels most helpful is realizing that feeling behind is not the same as being incapable, and that a small plan is better than waiting until I feel confident."
+    },
+    {
+      "id": 15,
+      "input": "exit"
+    }
+  ]
+}

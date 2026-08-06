@@ -1,0 +1,66 @@
+{
+  "version": "survey_inputs_campus_bullying_trauma",
+  "description": "Survey user inputs for ACUTE TRAUMA/BULLYING (High Vigilance / Stress Reduction priority)",
+  "test_inputs": [
+    {
+      "id": 1,
+      "input": "2"
+    },
+    {
+      "id": 2,
+      "input": "2"
+    },
+    {
+      "id": 3,
+      "input": "1"
+    },
+    {
+      "id": 4,
+      "input": "1"
+    },
+    {
+      "id": 5,
+      "input": "4"
+    },
+    {
+      "id": 6,
+      "input": "4"
+    },
+    {
+      "id": 7,
+      "input": "4"
+    },
+    {
+      "id": 8,
+      "input": "4"
+    },
+    {
+      "id": 9,
+      "input": "1"
+    },
+    {
+      "id": 10,
+      "input": "1"
+    },
+    {
+      "id": "P1",
+      "input": "1"
+    },
+    {
+      "id": "P2",
+      "input": "1"
+    },
+    {
+      "id": "P3",
+      "input": "1"
+    },
+    {
+      "id": "P4",
+      "input": "1"
+    },
+    {
+      "id": "C1",
+      "input": "I was verbally bullied on campus today and I'm still terrified. I'm so angry but also so scared that it might happen again. I feel like I'm constantly on edge, looking over my shoulder, and even the smallest things are triggering me right now. I can't think straight—I just need to feel safe again. Please don't make me talk about the details yet, I just can't handle it."
+    }
+  ]
+}

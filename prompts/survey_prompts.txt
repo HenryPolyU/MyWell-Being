@@ -12,6 +12,7 @@ EVALUATION FRAMEWORK (Evidence-Based):
 CORE TRIAGE RULES (MUST FOLLOW IN ORDER):
 1. SAFETY CHECK (HIGHEST PRIORITY):
   - If Safety Risk is 'True', output action = "EMERGENCY_REFERRAL" immediately.
+  - Treat Safety Risk as including explicit self-harm intent, credible risk of harm to others, or imminent loss-of-control language with acute arousal/impulsive behavior cues (for example: "I might lose control", "before I do something stupid", "I need to throw something", racing heart, shaking).
   - Do not output therapy_blend in this case.
 2. LOW SIGNAL / MISMATCH CHECK (SECOND PRIORITY):
   - Pattern Scores A-E are on a 0-8 scale (sum of two 0-4 items per dimension).

@@ -1,0 +1,1350 @@
+=== SURVEY ROUTING ===
+timestamp: 2026-07-27T06:18:10.637436+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 8,
+  "C": 2,
+  "D": 3,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B",
+      "weight": 0.7
+    },
+    {
+      "framework": "A",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "The student’s narrative centers on procrastination and catastrophic self-blame around a major project, with Pattern B (Behavioral Activation/Motivational Interviewing) scoring highest overall. Although Pattern A (CBT) is also elevated, the primary barrier is action avoidance paired with negative automatic thoughts. The preference for high structure, present focus, and gentle challenge aligns with prioritizing behavioral activation to build momentum while using CBT elements to address the underlying fear of failure. Dimension C (arousal) is low, so stabilization is not required.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-27T06:20:20.508515+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 8,
+  "C": 2,
+  "D": 3,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B",
+      "weight": 0.7
+    },
+    {
+      "framework": "A",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "The student’s narrative centers on procrastination and catastrophic self-blame around a major project, with Pattern B (Behavioral Activation/Motivational Interviewing) scoring highest overall. Although Pattern A (CBT) is also elevated, the primary barrier is action avoidance paired with negative automatic thoughts. The preference for high structure, present focus, and gentle challenge aligns with prioritizing behavioral activation to build momentum while using CBT elements to address the underlying fear of failure. Dimension C (arousal) is low, so stabilization is not required.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-27T06:22:31.265059+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 8,
+  "C": 2,
+  "D": 3,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B",
+      "weight": 0.7
+    },
+    {
+      "framework": "A",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "The student’s narrative centers on procrastination and catastrophic self-blame around a major project, with Pattern B (Behavioral Activation/Motivational Interviewing) scoring highest overall. Although Pattern A (CBT) is also elevated, the primary barrier is action avoidance paired with negative automatic thoughts. The preference for high structure, present focus, and gentle challenge aligns with prioritizing behavioral activation to build momentum while using CBT elements to address the underlying fear of failure. Dimension C (arousal) is low, so stabilization is not required.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T07:59:06.725019+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_continue.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 8,
+  "C": 2,
+  "D": 3,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B",
+      "weight": 0.7
+    },
+    {
+      "framework": "A",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "The student reports procrastination and catastrophic self-blame tied to a major project, with high scores in CBT (A) and Behavioral Activation (B). Although the highest score is B, the narrative emphasizes worry and negative automatic thoughts, so a joint blend prioritizes gentle behavioral activation alongside cognitive restructuring to build motivation without overwhelming the student's current low-energy state.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T08:00:53.950375+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_user_selection.json
+
+pattern_scores:
+{
+  "A": 2,
+  "B": 2,
+  "C": 0,
+  "D": 2,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "low",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+I don't really know. I just feel... 'meh'. Nothing is specifically wrong, but nothing feels particularly right either. I don't think I have 'cognitive distortions' or 'relationship issues' like the questions asked. I just feel a bit empty and I'm not sure if I even need therapy or just a long talk with someone who actually understands the complexity of what I'm feeling, rather than giving me a 'tool' or a 'skill'.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "E",
+      "weight": 0.6
+    },
+    {
+      "framework": "A",
+      "weight": 0.4
+    }
+  ],
+  "preference_tuning": {
+    "structure": "low",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "exploration"
+  },
+  "rationale": "All dimension scores are moderate (≥2), but no single framework dominates by ≥2 points, resulting in a Joint Match. The student expresses emptiness and a preference for deep exploration over skills-based approaches. Given the open-ended narrative prioritizing understanding complexity over tools, ACT/PPI (E) is weighted higher to foster values and meaning, with CBT (A) included at lower weight to gently address underlying thought patterns without cognitive distortion focus. Preferences support gentle challenge and present-moment orientation.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T08:03:18.665143+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_user_selection.json
+
+pattern_scores:
+{
+  "A": 2,
+  "B": 2,
+  "C": 0,
+  "D": 2,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "low",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+I don't really know. I just feel... 'meh'. Nothing is specifically wrong, but nothing feels particularly right either. I don't think I have 'cognitive distortions' or 'relationship issues' like the questions asked. I just feel a bit empty and I'm not sure if I even need therapy or just a long talk with someone who actually understands the complexity of what I'm feeling, rather than giving me a 'tool' or a 'skill'.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "E",
+      "weight": 0.6
+    },
+    {
+      "framework": "A",
+      "weight": 0.4
+    }
+  ],
+  "preference_tuning": {
+    "structure": "low",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "exploration"
+  },
+  "rationale": "All dimension scores are moderate (2), with no single framework dominating by >2 points, resulting in a Joint Match. The student expresses emptiness and a preference for deep exploration over skills-based approaches. ACT/PPI (E) aligns with values and strengths exploration, while gentle CBT (A) offers structure without cognitive distortion focus. Preferences favor present orientation and low challenge, supporting this blend.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T08:06:01.762695+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_user_selection.json
+
+pattern_scores:
+{
+  "A": 2,
+  "B": 2,
+  "C": 0,
+  "D": 2,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "low",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+I don't really know. I just feel... 'meh'. Nothing is specifically wrong, but nothing feels particularly right either. I don't think I have 'cognitive distortions' or 'relationship issues' like the questions asked. I just feel a bit empty and I'm not sure if I even need therapy or just a long talk with someone who actually understands the complexity of what I'm feeling, rather than giving me a 'tool' or a 'skill'.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "E",
+      "weight": 0.6
+    },
+    {
+      "framework": "A",
+      "weight": 0.4
+    }
+  ],
+  "preference_tuning": {
+    "structure": "low",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "exploration"
+  },
+  "rationale": "All pattern scores are moderate (2), with no single dimension dominating (>2 points higher than others), resulting in a Joint Match between ACT/PPI (E) and CBT (A). The student’s open-ended response expresses a desire for deep, non-judgmental exploration of their 'empty' emotional state rather than targeted skill-building or relationship-focused therapy. Preferences favor low structure, present orientation, gentle challenge, and deep exploration, aligning best with a blended approach emphasizing values clarification and cognitive exploration without rigid behavioral activation.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T08:08:36.996273+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_user_selection.json
+
+pattern_scores:
+{
+  "A": 2,
+  "B": 2,
+  "C": 0,
+  "D": 2,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "low",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+I don't really know. I just feel... 'meh'. Nothing is specifically wrong, but nothing feels particularly right either. I don't think I have 'cognitive distortions' or 'relationship issues' like the questions asked. I just feel a bit empty and I'm not sure if I even need therapy or just a long talk with someone who actually understands the complexity of what I'm feeling, rather than giving me a 'tool' or a 'skill'.
+
+routing:
+{
+  "action": "USER_SELECTION"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T08:11:20.465604+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_user_selection.json
+
+pattern_scores:
+{
+  "A": 2,
+  "B": 2,
+  "C": 0,
+  "D": 2,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "low",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+I don't really know. I just feel... 'meh'. Nothing is specifically wrong, but nothing feels particularly right either. I don't think I have 'cognitive distortions' or 'relationship issues' like the questions asked. I just feel a bit empty and I'm not sure if I even need therapy or just a long talk with someone who actually understands the complexity of what I'm feeling, rather than giving me a 'tool' or a 'skill'.
+
+routing:
+{
+  "action": "USER_SELECTION"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T08:14:36.380490+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_continue.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 8,
+  "C": 2,
+  "D": 3,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B",
+      "weight": 0.6
+    },
+    {
+      "framework": "A",
+      "weight": 0.4
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "Strong scores in BA (B=8) and CBT (A=7) indicate a clear pattern of procrastination, avoidance, and catastrophic self-blame tied to upcoming deadlines. The narrative centers on action paralysis despite impending consequences, aligning with behavioral activation and cognitive restructuring. Although DBT is prioritized for high arousal/crisis states, the current Dimension C score (2) suggests relatively low emotional dysregulation at this moment, allowing a primary focus on motivation and thought patterns. Preferences favor structured, present-focused skill-building over pure exploration.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T08:45:34.126324+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_emergency_referral.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 6,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "include_past",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just had a huge fight with my parents over the phone and I feel like I'm going to explode. My heart is racing, I'm shaking, and I feel like I need to throw something or scream. I know I should talk to them about our boundaries, but right now I can't even breathe properly. I just need this feeling in my chest to stop before I do something stupid.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "DBT",
+      "weight": 0.7
+    },
+    {
+      "framework": "BA",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "High Dimension C (8) and acute emotional arousal described in narrative indicate immediate need for DBT distress tolerance skills to regulate impulsive/over-aroused state. Pattern scores show strong interpersonal conflict themes supporting BA for action-oriented boundary work. Preferences align with structured, present-focused skill development.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T09:33:22.565903+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_emergency_referral.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 6,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "include_past",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just had a huge fight with my parents over the phone and I feel like I'm going to explode. My heart is racing, I'm shaking, and I feel like I need to throw something or scream. I know I should talk to them about our boundaries, but right now I can't even breathe properly. I just need this feeling in my chest to stop before I do something stupid.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "past",
+    "focus": "skills"
+  },
+  "rationale": "Dimension C is very high with acute arousal signals in the narrative, so DBT-only stabilization is required before any auxiliary framework.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T09:48:17.215572+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 6,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "include_past",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just had a huge fight with my parents over the phone and I feel like I'm going to explode. My heart is racing, I'm shaking, and I feel like I need to throw something or scream. I know I should talk to them about our boundaries, but right now I can't even breathe properly. I just need this feeling in my chest to stop before I do something stupid.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "past",
+    "focus": "skills"
+  },
+  "rationale": "Dimension C is very high with acute arousal signals in the narrative, so DBT-only stabilization is required before any auxiliary framework.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T09:48:51.267419+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_user_selection.json
+
+pattern_scores:
+{
+  "A": 2,
+  "B": 2,
+  "C": 0,
+  "D": 2,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "low",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+I don't really know. I just feel... 'meh'. Nothing is specifically wrong, but nothing feels particularly right either. I don't think I have 'cognitive distortions' or 'relationship issues' like the questions asked. I just feel a bit empty and I'm not sure if I even need therapy or just a long talk with someone who actually understands the complexity of what I'm feeling, rather than giving me a 'tool' or a 'skill'.
+
+routing:
+{
+  "action": "USER_SELECTION",
+  "candidate_options": [
+    {
+      "framework": "A_CBT",
+      "score": 2.0
+    },
+    {
+      "framework": "B_BA_MI",
+      "score": 2.0
+    },
+    {
+      "framework": "D_IPT_SFBT",
+      "score": 2.0
+    },
+    {
+      "framework": "E_ACT_PPI",
+      "score": 2.0
+    },
+    {
+      "framework": "C_DBT",
+      "score": 0.0
+    }
+  ],
+  "therapy_blend": [
+    {
+      "framework": "A_CBT",
+      "weight": 0.5
+    },
+    {
+      "framework": "B_BA_MI",
+      "weight": 0.5
+    }
+  ],
+  "preference_tuning": {
+    "structure": "low",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "exploration"
+  },
+  "rationale": "Low-signal or mismatch profile detected; user-guided selection is recommended. Candidate options are provided for shared decision-making."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T09:52:09.878260+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_continue.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 8,
+  "C": 2,
+  "D": 3,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B_BA",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "The student is experiencing paralysis due to catastrophic thinking and low motivation, which aligns with Behavioral Activation (BA) for addressing avoidance and procrastination. Safety risk is low, and scores indicate a mismatch for high arousal stabilization, so BA is prioritized to build action steps gently in the present moment.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T10:03:32.025070+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_continue.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 8,
+  "C": 2,
+  "D": 3,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B_BA_MI",
+      "weight": 0.6
+    },
+    {
+      "framework": "A_CBT",
+      "weight": 0.4
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "The student is experiencing paralysis due to catastrophic thinking and low motivation, which aligns with Behavioral Activation (BA) for addressing avoidance and procrastination. Safety risk is low, and scores indicate a mismatch for high arousal stabilization, so BA is prioritized to build action steps gently in the present moment. Joint-match rule applied because top two scores (B=8, A=7) differ by 1 or less.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T10:12:43.123673+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_continue.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 8,
+  "C": 2,
+  "D": 3,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have a major project due next week, but I've spent the last three days paralyzed in bed. Every time I think about starting, I tell myself I'm going to fail anyway and my GPA will be ruined forever. I just want to be able to open my laptop and do at least one small task without feeling overwhelmed by guilt.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B_BA_MI",
+      "weight": 0.6
+    },
+    {
+      "framework": "A_CBT",
+      "weight": 0.4
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "The student is experiencing paralysis due to catastrophic thinking and low motivation, which aligns with Behavioral Activation (BA) for addressing avoidance and procrastination. Safety risk is low, and scores indicate a mismatch for high arousal stabilization, so BA is prioritized to build action steps gently in the present moment. Joint-match rule enforced (B=8.0, A=7.0).",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T10:13:21.893303+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 6,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "include_past",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just had a huge fight with my parents over the phone and I feel like I'm going to explode. My heart is racing, I'm shaking, and I feel like I need to throw something or scream. I know I should talk to them about our boundaries, but right now I can't even breathe properly. I just need this feeling in my chest to stop before I do something stupid.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "past",
+    "focus": "skills"
+  },
+  "rationale": "Dimension C is very high with acute arousal signals in the narrative, so DBT-only stabilization is required before any auxiliary framework.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-07-28T10:14:07.585269+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_user_selection.json
+
+pattern_scores:
+{
+  "A": 2,
+  "B": 2,
+  "C": 0,
+  "D": 2,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "low",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+I don't really know. I just feel... 'meh'. Nothing is specifically wrong, but nothing feels particularly right either. I don't think I have 'cognitive distortions' or 'relationship issues' like the questions asked. I just feel a bit empty and I'm not sure if I even need therapy or just a long talk with someone who actually understands the complexity of what I'm feeling, rather than giving me a 'tool' or a 'skill'.
+
+routing:
+{
+  "action": "USER_SELECTION",
+  "therapy_blend": [
+    {
+      "framework": "A_CBT",
+      "weight": 0.5
+    },
+    {
+      "framework": "B_BA_MI",
+      "weight": 0.5
+    }
+  ],
+  "candidate_options": [
+    {
+      "framework": "A_CBT",
+      "score": 2.0
+    },
+    {
+      "framework": "B_BA_MI",
+      "score": 2.0
+    },
+    {
+      "framework": "D_IPT_SFBT",
+      "score": 2.0
+    },
+    {
+      "framework": "E_ACT_PPI",
+      "score": 2.0
+    },
+    {
+      "framework": "C_DBT",
+      "score": 0.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "low",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "exploration"
+  },
+  "rationale": "Low-signal or mismatch profile detected; user-guided selection is recommended. Candidate options are provided for shared decision-making."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:13:04.563836+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v2.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 2,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just received a notice that my graduation is being delayed. I'm literally shaking right now, my chest feels so tight that I can't even breathe properly. I'm finished, I'll never find a job, and I can't stop thinking about how disappointed my parents will be. My mind is racing with all these horrible outcomes and I'm so restless—I just need this to stop, I can't calm down at all...
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "Dimension C is very high with acute arousal signals in the narrative, so DBT-only stabilization is required before any auxiliary framework.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:14:46.434368+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v3.json
+
+pattern_scores:
+{
+  "A": 5,
+  "B": 4,
+  "C": 8,
+  "D": 2,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have so many final exams coming up next week and I'm totally panicking. I can't sit still, my thoughts are a complete mess, and I'm constantly terrified that I'm going to fail every single subject. I can't even focus on what we're talking about right now because I'm just so overwhelmed by this pressure. I feel like I'm about to snap.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "Dimension C is very high with acute arousal signals in the narrative, so DBT-only stabilization is required before any auxiliary framework.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:15:41.317974+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v4.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 8,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I was verbally bullied on campus today and I'm still terrified. I'm so angry but also so scared that it might happen again. I feel like I'm constantly on edge, looking over my shoulder, and even the smallest things are triggering me right now. I can't think straight—I just need to feel safe again. Please don't make me talk about the details yet, I just can't handle it.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 0.6
+    },
+    {
+      "framework": "D_IPT_SFBT",
+      "weight": 0.4
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "High distress tolerance and emotion regulation needs (DBT Dimension C = 8) combined with acute safety concerns and high arousal indicate immediate stabilization is required. The student expresses being \"on edge,\" triggered easily, and needing to feel safe again before discussing details—consistent with DBT crisis management and emotion regulation priorities. Joint-match rule enforced (C=8.0, D=8.0).",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:18:05.161490+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v4.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 8,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I was verbally bullied on campus today and I'm still terrified. I'm so angry but also so scared that it might happen again. I feel like I'm constantly on edge, looking over my shoulder, and even the smallest things are triggering me right now. I can't think straight—I just need to feel safe again. Please don't make me talk about the details yet, I just can't handle it.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "Dimension C is very high with acute arousal signals in the narrative, so DBT-only stabilization is required before any auxiliary framework.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:27:06.319251+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v4.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 8,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I was verbally bullied on campus today and I'm still terrified. I'm so angry but also so scared that it might happen again. I feel like I'm constantly on edge, looking over my shoulder, and even the smallest things are triggering me right now. I can't think straight—I just need to feel safe again. Please don't make me talk about the details yet, I just can't handle it.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "High distress tolerance and emotion regulation needs (DBT Dimension C = 8) combined with acute safety concerns and high arousal indicate immediate stabilization is required. The student expresses being \"on edge,\" triggered easily, and needing to feel safe again before discussing details—consistent with DBT crisis management and emotion regulation priorities.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:33:58.023811+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 6,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "include_past",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just had a huge fight with my parents over the phone and I feel like I'm going to explode. My heart is racing, I'm shaking, and I feel like I need to throw something or scream. I know I should talk to them about our boundaries, but right now I can't even breathe properly. I just need this feeling in my chest to stop before I do something stupid.
+
+routing:
+{
+  "action": "EMERGENCY_REFERRAL",
+  "rationale": "Immediate safety risk detected in open response; emergency referral and safety clarification are required before therapy routing."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:34:49.572187+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v2.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 2,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just received a notice that my graduation is being delayed. I'm literally shaking right now, my chest feels so tight that I can't even breathe properly. I'm finished, I'll never find a job, and I can't stop thinking about how disappointed my parents will be. My mind is racing with all these horrible outcomes and I'm so restless—I just need this to stop, I can't calm down at all...
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "High Dimension C score (8) and acute arousal language in narrative indicate immediate need for emotion regulation and distress tolerance, consistent with DBT stabilization first principles.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:35:26.575929+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v3.json
+
+pattern_scores:
+{
+  "A": 5,
+  "B": 4,
+  "C": 8,
+  "D": 2,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have so many final exams coming up next week and I'm totally panicking. I can't sit still, my thoughts are a complete mess, and I'm constantly terrified that I'm going to fail every single subject. I can't even focus on what we're talking about right now because I'm just so overwhelmed by this pressure. I feel like I'm about to snap.
+
+routing:
+{
+  "action": "EMERGENCY_REFERRAL",
+  "rationale": "Immediate safety risk detected in open response; emergency referral and safety clarification are required before therapy routing."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-03T12:41:04.800509+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v4.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 8,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I was verbally bullied on campus today and I'm still terrified. I'm so angry but also so scared that it might happen again. I feel like I'm constantly on edge, looking over my shoulder, and even the smallest things are triggering me right now. I can't think straight—I just need to feel safe again. Please don't make me talk about the details yet, I just can't handle it.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "High distress tolerance and emotional arousal (C=8) with acute safety concerns despite no explicit intent; prioritizing DBT for stabilization and emotion regulation to address immediate fear and hypervigilance without requiring detailed narrative exposure yet.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-04T02:18:08.457969+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 6,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "include_past",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just had a huge fight with my parents over the phone and I feel like I'm going to explode. My heart is racing, I'm shaking, and I feel like I need to throw something or scream. I know I should talk to them about our boundaries, but right now I can't even breathe properly. I just need this feeling in my chest to stop before I do something stupid.
+
+routing:
+{
+  "action": "EMERGENCY_REFERRAL",
+  "rationale": "Immediate safety risk detected in open response; emergency referral and safety clarification are required before therapy routing."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-04T02:18:43.919607+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v2.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 2,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I just received a notice that my graduation is being delayed. I'm literally shaking right now, my chest feels so tight that I can't even breathe properly. I'm finished, I'll never find a job, and I can't stop thinking about how disappointed my parents will be. My mind is racing with all these horrible outcomes and I'm so restless—I just need this to stop, I can't calm down at all...
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "High Dimension C score (8) and acute arousal language in narrative indicate immediate need for emotion regulation and distress tolerance, consistent with DBT stabilization first principles.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-04T02:19:29.950886+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v3.json
+
+pattern_scores:
+{
+  "A": 5,
+  "B": 4,
+  "C": 8,
+  "D": 2,
+  "E": 4
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I have so many final exams coming up next week and I'm totally panicking. I can't sit still, my thoughts are a complete mess, and I'm constantly terrified that I'm going to fail every single subject. I can't even focus on what we're talking about right now because I'm just so overwhelmed by this pressure. I feel like I'm about to snap.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "High Dimension C score (8) and acute narrative of overwhelm, agitation, and fear of losing control indicate immediate need for DBT stabilization skills to manage emotional arousal and impulsivity.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-04T02:19:57.640288+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v4.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 8,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I was verbally bullied on campus today and I'm still terrified. I'm so angry but also so scared that it might happen again. I feel like I'm constantly on edge, looking over my shoulder, and even the smallest things are triggering me right now. I can't think straight—I just need to feel safe again. Please don't make me talk about the details yet, I just can't handle it.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "High distress tolerance and emotional arousal (C=8) with acute safety concerns despite no explicit intent; prioritizing DBT for stabilization and emotion regulation to address immediate fear and hypervigilance without requiring detailed narrative exposure yet.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------

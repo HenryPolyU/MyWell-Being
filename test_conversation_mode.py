@@ -97,7 +97,7 @@ def build_conversation_perception_result(agent, session_start, session_end, perc
 
 def Conversation():
     conversation_prompt_path = os.environ.get(
-        "CONVERSATION_PROMPT_PATH", "./prompts/shallow_prompts.txt"
+        "CONVERSATION_PROMPT_PATH", "./prompts/deep_prompts_cbt.txt"
     )
     perception_prompt_path = os.environ.get(
         "PERCEPTION_PROMPT_PATH", "./prompts/perception_prompts.txt"
@@ -116,69 +116,93 @@ def Conversation():
     else:
         print("Companion:")
         print(start_resp.get("reply") or start_resp.get("raw_response"))
+
+    def _run_turn(user_text, echo_user=True):
+        user = user_text.strip()
+        if not user:
+            return False
+
+        if echo_user:
+            print(f"\nYou: {user}")
+
+        if user.lower() in ("exit", "quit"):
+            msg = {"type": "perceive", "text": user}
+            resp = agent.handle_message(msg)
+            session_end = datetime.now(timezone.utc)
+            if resp.get("error"):
+                print("Perception error:", resp.get("error"))
+            else:
+                print("Perception:")
+                print(resp.get("reply") or resp.get("raw_response"))
+                exp_result = build_conversation_perception_result(
+                    agent=agent,
+                    session_start=session_start,
+                    session_end=session_end,
+                    perception_response=resp,
+                )
+                save_experiment_log("./results", exp_result)
+            print("Goodbye.")
+            return True
+
+        start = datetime.now(timezone.utc)
+        msg = {"type": "converse", "text": user}
+        resp = agent.handle_message(msg)
+        end = datetime.now(timezone.utc)
+
+        elapsed = (end - start).total_seconds()
+
+        if resp.get("error"):
+            print("Error:", resp.get("error"))
+            return False
+
+        reply = resp.get("reply")
+        raw = resp.get("raw_response")
+
+        print("Companion:")
+        if reply:
+            print(reply)
+        elif raw:
+            print(raw)
+        else:
+            print(json.dumps(resp, ensure_ascii=False, indent=2))
+
+        # append to log file
+        try:
+            entry = {
+                "timestamp": start.isoformat(),
+                "user": user,
+                "reply": reply,
+                "raw_response": raw,
+                "elapsed_seconds": elapsed,
+            }
+            save_conversation_turn("./results", entry)
+        except Exception:
+            pass
+
+        return False
+
     try:
-        with open("tests/test_inputs_positive.json", "r", encoding="utf-8") as f:
-            data = json.load(f)
-            test_inputs = data.get("test_inputs", [])
+        test_inputs = None
+        try:
+            with open("tests/test_inputs_positive_cbt.json", "r", encoding="utf-8") as f:
+                data = json.load(f)
+                test_inputs = data.get("test_inputs", [])
+        except (FileNotFoundError, json.JSONDecodeError, OSError) as exc:
+            print(f"Could not load any JSON file({exc}). Switching to interactive mode.")
 
+        if isinstance(test_inputs, list):
             for item in test_inputs:
-                user = item.get("input", "").strip()
-                test_id = item.get("id", "N/A")
-                print(f"\nYou: {user}")
-
-                if user.lower() in ("exit", "quit"):
-                    msg = {"type": "perceive", "text": user}
-                    resp = agent.handle_message(msg)
-                    session_end = datetime.now(timezone.utc)
-                    if resp.get("error"):
-                        print("Perception error:", resp.get("error"))
-                    else:
-                        print("Perception:")
-                        print(resp.get("reply") or resp.get("raw_response"))
-                        exp_result = build_conversation_perception_result(
-                            agent=agent,
-                            session_start=session_start,
-                            session_end=session_end,
-                            perception_response=resp,
-                        )
-                        save_experiment_log("./results", exp_result)
-                    print("Goodbye.")
+                user = item.get("input", "")
+                _ = item.get("id", "N/A")
+                should_exit = _run_turn(user, echo_user=True)
+                if should_exit:
                     break
-
-                start = datetime.now(timezone.utc)
-                msg = {"type": "converse", "text": user}
-                resp = agent.handle_message(msg)
-                end = datetime.now(timezone.utc)
-
-                elapsed = (end - start).total_seconds()
-
-                if resp.get("error"):
-                    print("Error:", resp.get("error"))
-                    continue
-
-                reply = resp.get("reply")
-                raw = resp.get("raw_response")
-
-                print("Companion:")
-                if reply:
-                    print(reply)
-                elif raw:
-                    print(raw)
-                else:
-                    print(json.dumps(resp, ensure_ascii=False, indent=2))
-
-                # append to log file
-                try:
-                    entry = {
-                        "timestamp": start.isoformat(),
-                        "user": user,
-                        "reply": reply,
-                        "raw_response": raw,
-                        "elapsed_seconds": elapsed,
-                    }
-                    save_conversation_turn("./results", entry)
-                except Exception:
-                    pass
+        else:
+            while True:
+                user = input("\nYou: ")
+                should_exit = _run_turn(user, echo_user=False)
+                if should_exit:
+                    break
 
     except (KeyboardInterrupt, EOFError):
         print("\nExiting conversation.")
