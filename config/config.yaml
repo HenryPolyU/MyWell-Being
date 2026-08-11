@@ -1,4 +1,6 @@
 model_path: ./models/MiniCPM-o-4_5-BNB-Int4
+conversation_model_path: ./models/Qwen3-4B-FP8
+conversation_model_backend: qwen
 max_frames: 30
 max_duration: 300
 interval_seconds: 5

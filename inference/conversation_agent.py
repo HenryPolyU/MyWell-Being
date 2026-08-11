@@ -48,6 +48,7 @@ class ConversationAgent:
         perception_prompt_file: str | None = None,
     ):
         self.model_name_or_path = model_name_or_path or self._resolve_default_model_path()
+        self.model_backend = self._resolve_default_model_backend(self.model_name_or_path)
         self.prompt_file = prompt_file
         self.perception_prompt_file = perception_prompt_file
         self.system_prompt, self.start_message = self._load_prompt(prompt_file)
@@ -93,13 +94,42 @@ class ConversationAgent:
                 import yaml
 
                 payload = yaml.safe_load(default_from_config.read_text(encoding="utf-8")) or {}
+                conversation_model_path = payload.get("conversation_model_path")
+                if isinstance(conversation_model_path, str) and conversation_model_path.strip():
+                    return conversation_model_path.strip()
                 model_path = payload.get("model_path")
                 if isinstance(model_path, str) and model_path.strip():
                     return model_path.strip()
             except Exception:
                 pass
 
-        return "./models/MiniCPM-o-4_5-BNB-Int4"
+        return "./models/Qwen3-4B-INT8-INT4"
+
+    def _resolve_default_model_backend(self, model_name_or_path: str) -> str:
+        from os import getenv
+
+        configured = getenv("CONVERSATION_MODEL_BACKEND")
+        if configured:
+            return configured.strip().lower()
+
+        default_from_config = Path(__file__).resolve().parents[1] / "config" / "config.yaml"
+        if default_from_config.exists():
+            try:
+                import yaml
+
+                payload = yaml.safe_load(default_from_config.read_text(encoding="utf-8")) or {}
+                conversation_model_backend = payload.get("conversation_model_backend")
+                if isinstance(conversation_model_backend, str) and conversation_model_backend.strip():
+                    return conversation_model_backend.strip().lower()
+            except Exception:
+                pass
+
+        model_path_lower = model_name_or_path.lower()
+        if "minicpm" in model_path_lower:
+            return "minicpm"
+        if "qwen" in model_path_lower:
+            return "qwen"
+        return "generic"
 
     def _cuda_available(self) -> bool:
         try:
@@ -265,6 +295,32 @@ class ConversationAgent:
         msgs.append({"role": "user", "content": user_input})
         return msgs
 
+    def _build_chat_template_prompt(
+        self,
+        system_prompt: str,
+        user_input: str,
+        history: list[tuple[str, str]] | None = None,
+    ) -> Optional[str]:
+        if not callable(getattr(self.tokenizer, "apply_chat_template", None)):
+            return None
+
+        messages = self._build_messages(system_prompt, user_input, history)
+        try:
+            return self.tokenizer.apply_chat_template(  # type: ignore[attr-defined]
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+                enable_thinking=False,
+            )
+        except Exception:
+            return None
+
+    def _strip_thinking_block(self, text: str) -> str:
+        cleaned = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE).strip()
+        if cleaned:
+            return cleaned
+        return text.strip()
+
     def _run_model(
         self,
         system_prompt: str,
@@ -300,14 +356,19 @@ class ConversationAgent:
 
             if isinstance(decoded, tuple):
                 decoded = decoded[0]
-            decoded = str(decoded).strip()
+            decoded = self._strip_thinking_block(str(decoded))
         else:
-            prompt = self._build_prompt(user_input, history)
-            if system_prompt != self.system_prompt:
-                prompt = f"{system_prompt}\n\n{prompt}"
+            prompt = self._build_chat_template_prompt(system_prompt, user_input, history)
+            if prompt is None:
+                prompt = self._build_prompt(user_input, history)
+                if system_prompt != self.system_prompt:
+                    prompt = f"{system_prompt}\n\n{prompt}"
 
             inputs = self.tokenizer(prompt, return_tensors="pt")
-            if not hasattr(self.model, "hf_device_map"):
+            model_device = getattr(self.model, "device", None)
+            if model_device is not None:
+                inputs = {key: value.to(model_device) for key, value in inputs.items()}
+            else:
                 inputs = {key: value.to(self.model.device) for key, value in inputs.items()}
             input_ids = inputs["input_ids"]
 
@@ -333,7 +394,9 @@ class ConversationAgent:
 
             output_ids = self.model.generate(**generate_kwargs)
             response_ids = output_ids[0][input_ids.shape[-1] :]
-            decoded = self.tokenizer.decode(response_ids, skip_special_tokens=True).strip()
+            decoded = self._strip_thinking_block(
+                self.tokenizer.decode(response_ids, skip_special_tokens=True)
+            )
 
         if decoded.startswith("Companion:"):
             decoded = decoded[len("Companion:") :].strip()
