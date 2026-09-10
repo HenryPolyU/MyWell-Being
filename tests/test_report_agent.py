@@ -1,0 +1,160 @@
+import json
+
+from inference.report_agent import ReportAgent
+
+
+ACADEMIC_DISTRESS_PERCEPTION = {
+    "scores": {
+        "balance": 35,
+        "resilience": 35,
+        "focus": 65,
+        "energy": 35,
+        "sleep": None,
+        "mood": 35,
+    },
+    "model_response": {
+        "behavioral_summary": "The student appeared tearful and overwhelmed after repeated academic setbacks.",
+        "evidence": [
+            {
+                "evidence_id": "E1",
+                "timestamp": "00:00-00:05",
+                "modality": "video",
+                "observed_behavior": "The student was crying and speaking tearfully while discussing academic setbacks.",
+                "possible_interpretation": "This may indicate the academic situation is placing considerable emotional pressure on the student.",
+                "confidence": "high",
+            },
+            {
+                "evidence_id": "E2",
+                "timestamp": "00:05-00:10",
+                "modality": "audio",
+                "observed_behavior": "The student described feeling discouraged and considering changing majors after repeated setbacks.",
+                "possible_interpretation": "This may reflect a low sense of momentum and reduced confidence in their current path.",
+                "confidence": "high",
+            },
+        ],
+        "pattern_mapping": {
+            "balance": {
+                "level": "low",
+                "supporting_evidence_ids": ["E1", "E2"],
+                "rationale": "Academic setbacks appear to be disrupting the student's sense of balance.",
+            },
+            "resilience": {
+                "level": "low",
+                "supporting_evidence_ids": ["E1", "E2"],
+                "rationale": "The student expresses hopelessness about continuing on the current path after repeated setbacks.",
+            },
+            "focus": {
+                "level": "medium",
+                "supporting_evidence_ids": ["E2"],
+                "rationale": "The student is still discussing the issue thoughtfully, though they are distracted by strain.",
+            },
+            "energy": {
+                "level": "low",
+                "supporting_evidence_ids": ["E1", "E2"],
+                "rationale": "The student appears emotionally depleted and discouraged.",
+            },
+            "sleep": {
+                "level": "unknown",
+                "supporting_evidence_ids": [],
+                "rationale": "No direct evidence about sleep was available in this observation.",
+            },
+            "mood": {
+                "level": "low",
+                "supporting_evidence_ids": ["E1", "E2"],
+                "rationale": "The student described feeling discouraged and tearful after repeated academic setbacks.",
+            },
+        },
+        "audit_flags": [
+            "The analysis is based on a short video clip and may not capture the full context.",
+        ],
+    },
+}
+
+POSITIVE_ENGAGEMENT_PERCEPTION = {
+    "scores": {
+        "focus": 90,
+        "resilience": 90,
+        "mood": 90,
+        "energy": 65,
+        "sleep": 35,
+        "balance": 65,
+    },
+    "model_response": {
+        "behavioral_summary": "The student showed enthusiasm and active participation in the academic topic while also discussing fatigue from late nights.",
+        "evidence": [
+            {
+                "evidence_id": "E1",
+                "timestamp": "00:00-00:08",
+                "modality": "video",
+                "observed_behavior": "The student leaned forward, spoke with energy, and showed sustained interest in the academic material.",
+                "possible_interpretation": "This may indicate strong engagement with the topic.",
+                "confidence": "high",
+            },
+            {
+                "evidence_id": "E2",
+                "timestamp": "00:09-00:15",
+                "modality": "audio",
+                "observed_behavior": "The student mentioned staying up late and feeling tired during the conversation.",
+                "possible_interpretation": "This could be related to fatigue or insufficient rest.",
+                "confidence": "medium",
+            },
+        ],
+        "pattern_mapping": {
+            "focus": {
+                "level": "high",
+                "supporting_evidence_ids": ["E1"],
+                "rationale": "The student stayed engaged and elaborated on the academic topic with sustained attention.",
+            },
+            "resilience": {
+                "level": "high",
+                "supporting_evidence_ids": ["E1"],
+                "rationale": "The student continued participating constructively despite the challenge of the conversation.",
+            },
+            "mood": {
+                "level": "high",
+                "supporting_evidence_ids": ["E1"],
+                "rationale": "The student expressed enthusiasm and clear interest in the topic.",
+            },
+            "energy": {
+                "level": "medium",
+                "supporting_evidence_ids": ["E2"],
+                "rationale": "The student reported late nights and fatigue.",
+            },
+            "sleep": {
+                "level": "low",
+                "supporting_evidence_ids": ["E2"],
+                "rationale": "The student reported inadequate rest from late nights.",
+            },
+        },
+        "audit_flags": [],
+    },
+}
+
+
+def test_report_agent_respects_unknown_and_limitation_contract():
+    report = ReportAgent().generate_report(ACADEMIC_DISTRESS_PERCEPTION)
+    text = json.dumps(report, ensure_ascii=False)
+
+    assert "overall_summary" in report
+    assert "sleep" in str(report.get("well_being_profile", [])) or "sleep" in text
+    assert "not enough information" in text.lower()
+    assert "poor sleep" not in text.lower()
+    assert "short video clip" in text.lower()
+    assert "This may indicate" in text or "may suggest" in text.lower()
+    assert "depression" not in text.lower()
+    assert "anxiety disorder" not in text.lower()
+    assert "overall score" not in text.lower()
+
+
+def test_report_agent_keeps_positive_summary_balanced_and_evidence_based():
+    report = ReportAgent().generate_report(POSITIVE_ENGAGEMENT_PERCEPTION)
+    text = json.dumps(report, ensure_ascii=False).lower()
+
+    assert "overall_summary" in report
+    assert "engagement" in text or "interest" in text or "enthusiasm" in text
+    assert "fatigue" in text or "late nights" in text or "sleep" in text
+    assert "not a problem-focused report" not in text
+    assert "you are anxious" not in text
+    assert "you have depression" not in text
+    assert "best treatment" not in text.lower()
+    assert "overall score" not in text.lower()

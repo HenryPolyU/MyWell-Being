@@ -2,7 +2,13 @@ import os
 import json
 import sys
 import re
+from pathlib import Path
 from datetime import datetime, timezone
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from inference.conversation_agent import ConversationAgent
 
 
@@ -97,10 +103,10 @@ def build_conversation_perception_result(agent, session_start, session_end, perc
 
 def Conversation():
     conversation_prompt_path = os.environ.get(
-        "CONVERSATION_PROMPT_PATH", "./prompts/deep_prompts_cbt.txt"
+        "CONVERSATION_PROMPT_PATH", str(PROJECT_ROOT / "prompts" / "deep_prompts_cbt.txt")
     )
     perception_prompt_path = os.environ.get(
-        "PERCEPTION_PROMPT_PATH", "./prompts/perception_prompts.txt"
+        "PERCEPTION_PROMPT_PATH", str(PROJECT_ROOT / "prompts" / "perception_prompts.txt")
     )
 
     agent = ConversationAgent(
@@ -140,7 +146,7 @@ def Conversation():
                     session_end=session_end,
                     perception_response=resp,
                 )
-                save_experiment_log("./results", exp_result)
+                save_experiment_log(str(PROJECT_ROOT / "results"), exp_result)
             print("Goodbye.")
             return True
 
@@ -175,7 +181,7 @@ def Conversation():
                 "raw_response": raw,
                 "elapsed_seconds": elapsed,
             }
-            save_conversation_turn("./results", entry)
+            save_conversation_turn(str(PROJECT_ROOT / "results"), entry)
         except Exception:
             pass
 
@@ -184,7 +190,7 @@ def Conversation():
     try:
         test_inputs = None
         try:
-            with open("tests/test_inputs_positive_cbt.json", "r", encoding="utf-8") as f:
+            with open(PROJECT_ROOT / "tests" / "test_inputs_positive_cbt.json", "r", encoding="utf-8") as f:
                 data = json.load(f)
                 test_inputs = data.get("test_inputs", [])
         except (FileNotFoundError, json.JSONDecodeError, OSError) as exc:

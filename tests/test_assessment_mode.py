@@ -1,7 +1,14 @@
 import os
+import sys
 import json
+from pathlib import Path
 from datetime import datetime, timezone
-from inference.perception_agent import PerceptionAgent
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from inference.assessment_workflow import run_assessment_pipeline
 
 
 def save_experiment_log(results_dir, exp_result):
@@ -50,37 +57,22 @@ def save_experiment_log(results_dir, exp_result):
 
 
 def assessment():
-    video_path = os.environ.get("VIDEO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/video.mp4")
-    audio_path = os.environ.get("AUDIO_PATH", "./input/Tiffany Ong college is hard but nobody talks about it/audio.m4a")
-    prompt_path = os.environ.get("PROMPT_PATH", "./prompts/perception_prompts.txt")
+    video_path = os.environ.get(
+        "VIDEO_PATH",
+        str(PROJECT_ROOT / "input" / "Tiffany Ong college is hard but nobody talks about it" / "video.mp4"),
+    )
+    audio_path = os.environ.get(
+        "AUDIO_PATH",
+        str(PROJECT_ROOT / "input" / "Tiffany Ong college is hard but nobody talks about it" / "audio.m4a"),
+    )
+    prompt_path = os.environ.get("PROMPT_PATH", str(PROJECT_ROOT / "prompts" / "perception_prompts.txt"))
 
-    agent = PerceptionAgent()
-    message = {
-        "type": "perceive",
-        "video_path": video_path,
-        "audio_path": audio_path,
-        "prompt_path": prompt_path,
-    }
+    result = run_assessment_pipeline(video_path, audio_path, prompt_path)
 
-    resp = agent.handle_message(message)
-    if "result" in resp:
-        result = resp["result"]
-    else:
-        # Build a minimal error result so logging still works
-        now = datetime.now(timezone.utc).isoformat()
-        result = {
-            "config": agent.config,
-            "timing": {
-                "start_time": now,
-                "end_time": now,
-                "elapsed_seconds": 0,
-            },
-            "model_response": {"error": resp.get("error", "unknown error")},
-        }
     result["video_path"] = video_path
     result["audio_path"] = audio_path
 
-    results_dir = "./results"
+    results_dir = str(PROJECT_ROOT / "results")
     save_experiment_log(results_dir, result)
 
     print("Result:")
