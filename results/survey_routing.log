@@ -1348,3 +1348,337 @@ routing:
   "action": "CONTINUE"
 }
 --------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-11T07:50:50.785863+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v4.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 8,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I was verbally bullied on campus today and I'm still terrified. I'm so angry but also so scared that it might happen again. I feel like I'm constantly on edge, looking over my shoulder, and even the smallest things are triggering me right now. I can't think straight—I just need to feel safe again. Please don't make me talk about the details yet, I just can't handle it.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "Dimension C is very high (>=7), so DBT-only stabilization is required before any auxiliary framework.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-11T07:53:52.932935+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_stabilization_first_v4.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 2,
+  "C": 8,
+  "D": 8,
+  "E": 2
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I was verbally bullied on campus today and I'm still terrified. I'm so angry but also so scared that it might happen again. I feel like I'm constantly on edge, looking over my shoulder, and even the smallest things are triggering me right now. I can't think straight—I just need to feel safe again. Please don't make me talk about the details yet, I just can't handle it.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "C_DBT",
+      "weight": 1.0
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle",
+    "time_orientation": "present",
+    "focus": "skills"
+  },
+  "rationale": "Dimension C is very high (>=7), so DBT-only stabilization is required before any auxiliary framework.",
+  "action": "CONTINUE"
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-12T07:22:32.598946+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_ba_mi_act_blend.json
+
+pattern_scores:
+{
+  "A": 4,
+  "B": 8,
+  "C": 2,
+  "D": 4,
+  "E": 8
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "include_past",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+I know I should start applying for graduate jobs, but I keep avoiding the career portal and telling myself that I will do it tomorrow. I am not sure whether I genuinely want this career path or whether I am only following it because it seems safe. When people ask about my plans, I feel guilty and change the subject. I want help taking a few realistic steps, but I also need to understand what kind of work would actually matter to me rather than just forcing myself into another plan.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "B_BA_MI",
+      "weight": 0.7
+    },
+    {
+      "framework": "E_ACT_PPI",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle"
+  },
+  "rationale": "Fallback routing selected B as primary and E as auxiliary based on top dimension scores."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-12T08:31:44.880794+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_act_ipt_blend.json
+
+pattern_scores:
+{
+  "A": 3,
+  "B": 3,
+  "C": 0,
+  "D": 8,
+  "E": 7
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "deep_exploration"
+}
+open_response:
+Since moving into a new hall, I have often felt like I am on the edge of things with my flatmates. I cannot tell whether I should keep joining activities just so I am not alone, or whether I should look for people and communities that actually fit my interests. I do want closer friendships, but I do not know how to say that without seeming needy. I would like to understand what genuine connection means to me and find a small way to start building it.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "D_IPT_SFBT",
+      "weight": 0.7
+    },
+    {
+      "framework": "E_ACT_PPI",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle"
+  },
+  "rationale": "Fallback routing selected D as primary and E as auxiliary based on top dimension scores."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-12T08:34:59.462159+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_ba_mi_act_blend.json
+
+pattern_scores:
+{
+  "A": 2,
+  "B": 7,
+  "C": 0,
+  "D": 3,
+  "E": 8
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+I know I should start applying for graduate jobs, but I keep avoiding the career portal and telling myself that I will do it tomorrow. I am not sure whether I genuinely want this career path or whether I am only following it because it seems safe. When people ask about my plans, I feel guilty and change the subject. I want help taking a few realistic steps, but I also need to understand what kind of work would actually matter to me rather than just forcing myself into another plan.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "E_ACT_PPI",
+      "weight": 0.7
+    },
+    {
+      "framework": "B_BA_MI",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle"
+  },
+  "rationale": "Fallback routing selected E as primary and B as auxiliary based on top dimension scores."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-12T08:56:55.315314+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_cbt_act_blend.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 2,
+  "C": 0,
+  "D": 3,
+  "E": 8
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "moderate",
+  "working_style": "deep_exploration"
+}
+open_response:
+I keep thinking that choosing the wrong internship will ruin my future and prove that I am not capable enough. I have made lists and compared every option, but I still feel stuck because I do not know what I actually want for myself anymore. Part of me wants the secure option my family expects, while another part wants to try work that feels more meaningful. I would like to stop spiralling over every possible mistake and make one decision that feels more like my own.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "E_ACT_PPI",
+      "weight": 0.7
+    },
+    {
+      "framework": "A_CBT",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "moderate"
+  },
+  "rationale": "Fallback routing selected E as primary and A as auxiliary based on top dimension scores."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-12T09:00:01.378867+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_cbt_ipt_blend.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 3,
+  "C": 2,
+  "D": 8,
+  "E": 1
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+My group project has become awkward after two teammates stopped replying in our chat. I immediately assumed they were excluding me because I did not do enough, and now I keep rereading every message to see what I did wrong. I feel hurt and tense, but I also do not want to accuse anyone or make the situation worse. I want to find a calmer way to understand what is happening and figure out how to start an honest conversation with the group.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "D_IPT_SFBT",
+      "weight": 0.7
+    },
+    {
+      "framework": "A_CBT",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle"
+  },
+  "rationale": "Fallback routing selected D as primary and A as auxiliary based on top dimension scores."
+}
+--------------------------------------------------------------------------------
+=== SURVEY ROUTING ===
+timestamp: 2026-08-12T09:12:54.148721+00:00
+result_file: results/survey_routing_result.json
+input_file: ./tests/test_inputs_survey_cbt_ipt_blend.json
+
+pattern_scores:
+{
+  "A": 7,
+  "B": 3,
+  "C": 2,
+  "D": 8,
+  "E": 1
+}
+preference_tuning_input:
+{
+  "structure": "high",
+  "focus": "present_future",
+  "challenge_level": "gentle",
+  "working_style": "skills_action"
+}
+open_response:
+My group project has become awkward after two teammates stopped replying in our chat. I immediately assumed they were excluding me because I did not do enough, and now I keep rereading every message to see what I did wrong. I feel hurt and tense, but I also do not want to accuse anyone or make the situation worse. I want to find a calmer way to understand what is happening and figure out how to start an honest conversation with the group.
+
+routing:
+{
+  "therapy_blend": [
+    {
+      "framework": "D_IPT_SFBT",
+      "weight": 0.7
+    },
+    {
+      "framework": "A_CBT",
+      "weight": 0.3
+    }
+  ],
+  "preference_tuning": {
+    "structure": "high",
+    "challenge_level": "gentle"
+  },
+  "rationale": "Fallback routing selected D as primary and A as auxiliary based on top dimension scores."
+}
+--------------------------------------------------------------------------------

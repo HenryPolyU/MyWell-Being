@@ -1,0 +1,24 @@
+{
+  "version": "survey_inputs_act_ipt_blend_v1",
+  "description": "Scenario-grounded survey inputs for joint ACT/PPI + IPT/SFBT routing.",
+  "test_inputs": [
+    {"id": 1, "input": "2"},
+    {"id": 2, "input": "1"},
+    {"id": 3, "input": "1"},
+    {"id": 4, "input": "2"},
+    {"id": 5, "input": "0"},
+    {"id": 6, "input": "0"},
+    {"id": 7, "input": "4"},
+    {"id": 8, "input": "4"},
+    {"id": 9, "input": "4"},
+    {"id": 10, "input": "3"},
+    {"id": "P1", "input": "1"},
+    {"id": "P2", "input": "1"},
+    {"id": "P3", "input": "1"},
+    {"id": "P4", "input": "2"},
+    {
+      "id": "C1",
+      "input": "Since moving into a new hall, I have often felt like I am on the edge of things with my flatmates. I cannot tell whether I should keep joining activities just so I am not alone, or whether I should look for people and communities that actually fit my interests. I do want closer friendships, but I do not know how to say that without seeming needy. I would like to understand what genuine connection means to me and find a small way to start building it."
+    }
+  ]
+}

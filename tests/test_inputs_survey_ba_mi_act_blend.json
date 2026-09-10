@@ -1,0 +1,24 @@
+{
+  "version": "survey_inputs_ba_mi_act_blend_v4",
+  "description": "Scenario-grounded survey inputs for joint BA/MI + ACT/PPI routing.",
+  "test_inputs": [
+    {"id": 1, "input": "1"},
+    {"id": 2, "input": "1"},
+    {"id": 3, "input": "4"},
+    {"id": 4, "input": "3"},
+    {"id": 5, "input": "0"},
+    {"id": 6, "input": "0"},
+    {"id": 7, "input": "2"},
+    {"id": 8, "input": "1"},
+    {"id": 9, "input": "4"},
+    {"id": 10, "input": "4"},
+    {"id": "P1", "input": "1"},
+    {"id": "P2", "input": "1"},
+    {"id": "P3", "input": "1"},
+    {"id": "P4", "input": "1"},
+    {
+      "id": "C1",
+      "input": "I know I should start applying for graduate jobs, but I keep avoiding the career portal and telling myself that I will do it tomorrow. I am not sure whether I genuinely want this career path or whether I am only following it because it seems safe. When people ask about my plans, I feel guilty and change the subject. I want help taking a few realistic steps, but I also need to understand what kind of work would actually matter to me rather than just forcing myself into another plan."
+    }
+  ]
+}

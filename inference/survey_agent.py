@@ -52,6 +52,13 @@ DEFAULT_SURVEY_PREFERENCES: tuple[tuple[str, str, str], ...] = (
 
 DEFAULT_SURVEY_OPEN_QUESTION = "The one thing I most want to change is:"
 
+DEFAULT_ROUTING_WEIGHTS: dict[str, float] = {
+    "survey": 0.50,
+    "personal_statement": 0.30,
+    "student_choice": 0.10,
+    "preference_fit": 0.10,
+}
+
 # Keep transformer logging quiet in CLI mode.
 hf_logging.set_verbosity_error()
 
@@ -81,6 +88,7 @@ class SurveyAgent:
     ):
         self.questions = tuple(questions or DEFAULT_SURVEY_QUESTIONS)
         self.model_name_or_path = model_name_or_path or self._resolve_default_model_path()
+        self.model_backend = self._resolve_default_model_backend(self.model_name_or_path)
         self.prompt_file = prompt_file
         self.routing_prompt = self._load_routing_prompt(prompt_file)
 
@@ -106,6 +114,21 @@ class SurveyAgent:
         except ImportError:
             return False
 
+    def _get_model_input_device(self):
+        try:
+            import torch
+        except ImportError:
+            return None
+
+        device = getattr(self.model, "device", None)
+        if isinstance(device, torch.device) and device.type != "cpu":
+            return device
+
+        try:
+            return next(self.model.parameters()).device
+        except (AttributeError, StopIteration):
+            return device if isinstance(device, torch.device) else None
+
     def _resolve_default_model_path(self) -> str:
         configured = os.getenv("SURVEY_MODEL_PATH")
         if configured:
@@ -117,13 +140,32 @@ class SurveyAgent:
                 import yaml
 
                 payload = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+                survey_model_path = payload.get("survey_model_path")
+                if isinstance(survey_model_path, str) and survey_model_path.strip():
+                    return survey_model_path.strip()
                 model_path = payload.get("model_path")
                 if isinstance(model_path, str) and model_path.strip():
                     return model_path.strip()
             except Exception:
                 pass
 
-        return "./models/MiniCPM-o-4_5-BNB-Int4"
+        return "./models/Qwen3-4B-FP8"
+
+    def _resolve_default_model_backend(self, model_name_or_path: str) -> str:
+        configured = os.getenv("SURVEY_MODEL_BACKEND")
+        if configured:
+            return configured.strip().lower()
+
+        model_path_lower = model_name_or_path.lower()
+        if "qwen" in model_path_lower:
+            return "qwen"
+        if "minicpm" in model_path_lower:
+            return "minicpm"
+        return "generic"
+
+    def _strip_thinking_block(self, text: str) -> str:
+        cleaned = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE)
+        return cleaned.strip()
 
     def _load_routing_prompt(self, prompt_file: str | None) -> str:
         if prompt_file:
@@ -213,18 +255,20 @@ class SurveyAgent:
                 decoded = self.model.chat(
                     msgs=msgs,
                     tokenizer=self.tokenizer,
+                    enable_thinking=False,
                     max_new_tokens=max_new_tokens,
                 )
             if isinstance(decoded, tuple):
                 decoded = decoded[0]
-            return str(decoded).strip()
+            return self._strip_thinking_block(str(decoded))
 
         inputs = self.tokenizer(
             f"{system_prompt}\n\nUser: {user_input}\nAssistant:",
             return_tensors="pt",
         )
-        if not hasattr(self.model, "hf_device_map"):
-            inputs = {key: value.to(self.model.device) for key, value in inputs.items()}
+        input_device = self._get_model_input_device()
+        if input_device is not None:
+            inputs = {key: value.to(input_device) for key, value in inputs.items()}
 
         generate_kwargs: dict[str, Any] = {
             "input_ids": inputs["input_ids"],
@@ -244,7 +288,7 @@ class SurveyAgent:
 
         output_ids = self.model.generate(**generate_kwargs)
         response_ids = output_ids[0][inputs["input_ids"].shape[-1] :]
-        return self.tokenizer.decode(response_ids, skip_special_tokens=True).strip()
+        return self._strip_thinking_block(self.tokenizer.decode(response_ids, skip_special_tokens=True))
 
     def _detect_safety_risk(self, open_response: str) -> bool:
         normalized = open_response.lower()
@@ -391,6 +435,214 @@ class SurveyAgent:
                 weight = 0.0
             normalized.append({"framework": fw, "weight": weight})
         return normalized
+
+    def _empty_framework_scores(self) -> dict[str, float]:
+        return {framework: 0.0 for framework in self._framework_map().values()}
+
+    def _normalize_framework_scores(self, scores: dict[str, float]) -> dict[str, float]:
+        normalized = self._empty_framework_scores()
+        for framework, raw_score in scores.items():
+            canonical = self._normalize_framework_name(framework)
+            if canonical in normalized:
+                try:
+                    numeric = float(raw_score)
+                except (TypeError, ValueError):
+                    numeric = 0.0
+                normalized[canonical] += max(0.0, numeric)
+
+        total = sum(normalized.values())
+        if total <= 0.0:
+            uniform = 1.0 / len(normalized)
+            return {framework: uniform for framework in normalized}
+        return {framework: value / total for framework, value in normalized.items()}
+
+    def _blend_to_distribution(self, blend: Any) -> dict[str, float]:
+        scores = self._empty_framework_scores()
+        for item in self._normalize_blend(blend):
+            framework = item.get("framework")
+            if framework in scores:
+                scores[framework] += max(0.0, float(item.get("weight", 0.0)))
+        return self._normalize_framework_scores(scores)
+
+    def _survey_distribution(self, profile: dict[str, Any]) -> dict[str, float]:
+        scores = self._empty_framework_scores()
+        pattern_scores = profile.get("pattern_scores", {}) if isinstance(profile, dict) else {}
+        if not isinstance(pattern_scores, dict):
+            return self._normalize_framework_scores(scores)
+
+        framework_map = self._framework_map()
+        for dimension, value in pattern_scores.items():
+            framework = framework_map.get(str(dimension).strip().upper())
+            if framework is None:
+                continue
+            try:
+                numeric = float(value)
+            except (TypeError, ValueError):
+                numeric = 0.0
+            scores[framework] += max(0.0, numeric)
+
+        return self._normalize_framework_scores(scores)
+
+    def _personal_statement_distribution(self, open_response: str) -> dict[str, float]:
+        normalized_text = str(open_response or "").lower()
+        scores = self._empty_framework_scores()
+        keyword_map: dict[str, tuple[str, ...]] = {
+            "A_CBT": (
+                "catastroph",
+                "self-blame",
+                "worry",
+                "overthink",
+                "spiral",
+                "negative thought",
+                "thought loop",
+                "worst-case",
+            ),
+            "B_BA_MI": (
+                "procrast",
+                "avoid",
+                "motivation",
+                "stuck",
+                "start",
+                "routine",
+                "momentum",
+                "discipline",
+            ),
+            "C_DBT": (
+                "out of control",
+                "panic",
+                "impulsive",
+                "explode",
+                "agitated",
+                "snap",
+                "racing",
+                "shaking",
+            ),
+            "D_IPT_SFBT": (
+                "conflict",
+                "relationship",
+                "lonely",
+                "loneliness",
+                "boundary",
+                "communication",
+                "family",
+                "partner",
+            ),
+            "E_ACT_PPI": (
+                "values",
+                "meaning",
+                "direction",
+                "purpose",
+                "identity",
+                "long-term",
+                "fulfilling",
+                "what i want",
+            ),
+        }
+
+        for framework, keywords in keyword_map.items():
+            score = 0.0
+            for keyword in keywords:
+                if keyword in normalized_text:
+                    score += 1.0
+            scores[framework] = score
+
+        return self._normalize_framework_scores(scores)
+
+    def _preference_fit_distribution(self, profile: dict[str, Any]) -> dict[str, float]:
+        preference_text = profile.get("preference_text", {}) if isinstance(profile, dict) else {}
+        scores = self._empty_framework_scores()
+
+        if not isinstance(preference_text, dict):
+            return self._normalize_framework_scores(scores)
+
+        if preference_text.get("structure") == "high":
+            scores["A_CBT"] += 1.0
+            scores["B_BA_MI"] += 1.0
+            scores["C_DBT"] += 1.0
+        else:
+            scores["D_IPT_SFBT"] += 1.0
+            scores["E_ACT_PPI"] += 1.0
+
+        if preference_text.get("focus") == "present_future":
+            scores["A_CBT"] += 1.0
+            scores["B_BA_MI"] += 1.0
+            scores["C_DBT"] += 1.0
+        else:
+            scores["D_IPT_SFBT"] += 1.0
+            scores["E_ACT_PPI"] += 1.0
+
+        if preference_text.get("challenge_level") == "gentle":
+            scores["C_DBT"] += 1.0
+            scores["D_IPT_SFBT"] += 1.0
+        else:
+            scores["A_CBT"] += 1.0
+            scores["B_BA_MI"] += 1.0
+
+        if preference_text.get("working_style") == "skills_action":
+            scores["A_CBT"] += 1.0
+            scores["B_BA_MI"] += 1.0
+            scores["C_DBT"] += 1.0
+        else:
+            scores["D_IPT_SFBT"] += 1.0
+            scores["E_ACT_PPI"] += 1.0
+
+        return self._normalize_framework_scores(scores)
+
+    def _top_two_framework_weights(self, scores: dict[str, float]) -> list[dict[str, Any]]:
+        ordered = sorted(scores.items(), key=lambda item: item[1], reverse=True)
+        if len(ordered) < 2:
+            return [{"framework": "A_CBT", "weight": 1.0}]
+
+        first_framework, first_score = ordered[0]
+        second_framework, second_score = ordered[1]
+        pair_total = first_score + second_score
+        if pair_total <= 0.0:
+            first_weight = 0.5
+            second_weight = 0.5
+        else:
+            first_weight = first_score / pair_total
+            second_weight = second_score / pair_total
+
+        first_weight = round(first_weight, 2)
+        second_weight = round(1.0 - first_weight, 2)
+        return [
+            {"framework": first_framework, "weight": first_weight},
+            {"framework": second_framework, "weight": second_weight},
+        ]
+
+    def _build_weighted_routing_components(
+        self,
+        profile: dict[str, Any],
+        routing_json: dict[str, Any],
+    ) -> dict[str, Any]:
+        survey_scores = self._survey_distribution(profile)
+        personal_scores = self._personal_statement_distribution(str(profile.get("open_response", "")))
+
+        provisional_blend = self._normalize_blend(routing_json.get("therapy_blend"))
+        student_choice_scores = self._blend_to_distribution(provisional_blend)
+        if not provisional_blend:
+            student_choice_scores = survey_scores
+
+        preference_scores = self._preference_fit_distribution(profile)
+
+        merged = self._empty_framework_scores()
+        for framework in merged:
+            merged[framework] = (
+                DEFAULT_ROUTING_WEIGHTS["survey"] * survey_scores[framework]
+                + DEFAULT_ROUTING_WEIGHTS["personal_statement"] * personal_scores[framework]
+                + DEFAULT_ROUTING_WEIGHTS["student_choice"] * student_choice_scores[framework]
+                + DEFAULT_ROUTING_WEIGHTS["preference_fit"] * preference_scores[framework]
+            )
+        merged = self._normalize_framework_scores(merged)
+
+        return {
+            "weights": dict(DEFAULT_ROUTING_WEIGHTS),
+            "survey": survey_scores,
+            "personal_statement": personal_scores,
+            "student_choice": student_choice_scores,
+            "preference_fit": preference_scores,
+            "combined": merged,
+        }
 
     def _apply_hard_routing_rules(self, profile: dict[str, Any], routing_json: dict[str, Any]) -> dict[str, Any]:
         # Rule 1: emergency has absolute priority.
@@ -539,6 +791,33 @@ class SurveyAgent:
             if "preference_tuning" not in normalized:
                 normalized["preference_tuning"] = self._build_preference_tuning_for_output(profile)
 
+        # Apply middle weighted model to harmonize survey, narrative, model suggestion, and preference fit.
+        if action in {"CONTINUE", "USER_SELECTION"}:
+            components = self._build_weighted_routing_components(profile, normalized)
+            combined = components.get("combined", {})
+            if isinstance(combined, dict) and combined:
+                weighted_blend = self._top_two_framework_weights(combined)
+                if action == "CONTINUE" and len(ordered_scores) >= 2:
+                    top_dim, top_score = ordered_scores[0]
+                    second_dim, second_score = ordered_scores[1]
+                    gap = top_score - second_score
+                    if gap <= 1.0 and len(weighted_blend) == 2:
+                        weighted_blend[0]["weight"] = min(0.6, max(0.4, float(weighted_blend[0]["weight"])))
+                        weighted_blend[1]["weight"] = round(1.0 - float(weighted_blend[0]["weight"]), 2)
+                    elif gap > 2.0 and len(weighted_blend) == 2:
+                        weighted_blend[0]["weight"] = max(0.7, float(weighted_blend[0]["weight"]))
+                        weighted_blend[1]["weight"] = round(1.0 - float(weighted_blend[0]["weight"]), 2)
+                normalized["therapy_blend"] = weighted_blend
+
+                if action == "USER_SELECTION":
+                    ordered_combined = sorted(combined.items(), key=lambda item: item[1], reverse=True)
+                    normalized["candidate_options"] = [
+                        {"framework": framework, "score": round(score, 4)}
+                        for framework, score in ordered_combined
+                    ]
+
+            normalized["routing_components"] = components
+
         return normalized
 
     def _load_survey_input_payload(self, input_file: str) -> dict[str, Any]:
@@ -609,6 +888,8 @@ class SurveyAgent:
         return (
             "Student Profile Context (JSON):\n"
             f"{json.dumps(profile, ensure_ascii=False, indent=2)}\n\n"
+            "Middle Routing Weights (JSON):\n"
+            f"{json.dumps(DEFAULT_ROUTING_WEIGHTS, ensure_ascii=False, indent=2)}\n\n"
             "Apply the output rules and return JSON only."
         )
 
@@ -619,6 +900,7 @@ class SurveyAgent:
         scores = profile.get("pattern_scores", {})
         if not isinstance(scores, dict) or not scores:
             return {
+                "action": "CONTINUE",
                 "therapy_blend": [{"framework": "A_CBT", "weight": 1.0}],
                 "preference_tuning": {
                     "structure": profile.get("preference_text", {}).get("structure", "high"),
@@ -645,6 +927,7 @@ class SurveyAgent:
             secondary_weight = 0.2
 
         return {
+            "action": "CONTINUE",
             "therapy_blend": [
                 {"framework": framework_map.get(primary_dim, "A_CBT"), "weight": primary_weight},
                 {"framework": framework_map.get(secondary_dim, "B_BA_MI"), "weight": secondary_weight},
@@ -824,6 +1107,7 @@ __all__ = [
     "DEFAULT_SURVEY_QUESTIONS",
     "DEFAULT_SURVEY_PREFERENCES",
     "DEFAULT_SURVEY_OPEN_QUESTION",
+    "DEFAULT_ROUTING_WEIGHTS",
     "SurveyAgent",
     "SurveyResult",
 ]

@@ -25,6 +25,17 @@ CORE TRIAGE RULES (MUST FOLLOW IN ORDER):
 4. SCORING LOGIC FOR CONTINUE:
   - Clear Lead: if highest score is > 2 points above second-highest, assign primary + auxiliary frameworks.
   - Joint Match: if top-two difference is 0 or 1, output a joint match (for example 0.5/0.5 or 0.6/0.4), using Open-ended Answer and Preferences to set ordering.
+5. WEIGHTED MIDDLE MODEL (MUST APPLY WHEN ACTION IS CONTINUE OR USER_SELECTION):
+  - Build a combined framework score using the following fixed weights:
+    - survey = 0.50
+    - personal_statement = 0.30
+    - student_choice = 0.10
+    - preference_fit = 0.10
+  - survey: use Pattern Scores A-E as the primary quantitative signal.
+  - personal_statement: infer framework fit from the open-ended narrative semantics.
+  - student_choice: use the model's own provisional blend as a weak signal.
+  - preference_fit: adjust with user preference profile (structure, focus, challenge, style).
+  - Normalize the final combined framework scores and use them to set framework ordering and blend proportions.
 
 INPUT DATA:
 - Pattern Scores (0-8) across dimensions A to E.
@@ -42,10 +53,27 @@ OUTPUT FORMAT (JSON ONLY):
     "focus": "skills/exploration"
   },
   "rationale": "string",
-  "action": "CONTINUE/EMERGENCY_REFERRAL/USER_SELECTION"
+  "action": "CONTINUE/EMERGENCY_REFERRAL/USER_SELECTION",
+  "routing_components": {
+    "weights": {
+      "survey": 0.50,
+      "personal_statement": 0.30,
+      "student_choice": 0.10,
+      "preference_fit": 0.10
+    },
+    "combined": {
+      "A_CBT": float,
+      "B_BA_MI": float,
+      "C_DBT": float,
+      "D_IPT_SFBT": float,
+      "E_ACT_PPI": float
+    }
+  }
 }
 
 OUTPUT CONSTRAINTS:
 - If action is "EMERGENCY_REFERRAL" or "USER_SELECTION", omit therapy_blend and preference_tuning.
 - If action is "CONTINUE", include therapy_blend and preference_tuning.
+- If action is "EMERGENCY_REFERRAL", routing_components may be omitted.
+- If action is "CONTINUE" or "USER_SELECTION", include routing_components with the fixed weights.
 """
