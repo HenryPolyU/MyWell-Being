@@ -1,7 +1,8 @@
 """Core inference engine: orchestrates loading, processing and model call."""
-from typing import Optional, Dict, Any
+from typing import Callable, Optional, Dict, Any, Sequence, Tuple
 import json
 import time
+import re
 from datetime import datetime, timezone
 import os
 import yaml
@@ -228,13 +229,91 @@ class PerceptionAgent(InferenceEngine):
     an agent-style interface for a future multi-agent system.
     """
 
-    def __init__(self, config_path: Optional[str] = None, agent_id: str = "perception"):
+    def __init__(
+        self,
+        config_path: Optional[str] = None,
+        agent_id: str = "perception",
+        prompt_file: Optional[str] = None,
+    ):
         super().__init__(config_path=config_path)
         self.agent_id = agent_id
+        self.prompt_file = prompt_file
 
     def perceive(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
         """Run perception on inputs and return the same result shape as `run`."""
         return self.run(video_path, audio_path, prompt_path)
+
+    def _normalize_model_response(self, model_response: Any) -> Optional[Dict[str, Any]]:
+        if not isinstance(model_response, str):
+            return super()._normalize_model_response(model_response)
+
+        text = model_response.strip()
+        if "```" in text:
+            fenced_json = re.search(r"```(?:json)?\s*(\{[\s\S]*\})\s*```", text, flags=re.IGNORECASE)
+            if fenced_json:
+                text = fenced_json.group(1)
+        first_brace = text.find("{")
+        last_brace = text.rfind("}")
+        if first_brace == -1 or last_brace <= first_brace:
+            return None
+
+        json_text = text[first_brace : last_brace + 1]
+        try:
+            parsed = json.loads(json_text)
+        except json.JSONDecodeError:
+            repaired = re.sub(
+                r'([\{,]\s*)>([A-Za-z_][A-Za-z0-9_]*)"\s*:',
+                r'\1"\2":',
+                json_text,
+            )
+            repaired = re.sub(r",\s*,", ",", repaired)
+            repaired = re.sub(r",\s*([}\]])", r"\1", repaired)
+            try:
+                parsed = json.loads(repaired)
+            except json.JSONDecodeError:
+                return None
+        return parsed if isinstance(parsed, dict) else None
+
+    def perceive_conversation(
+        self,
+        conversation: Sequence[Tuple[str, str]],
+        run_model: Callable[..., str],
+    ) -> Dict[str, Any]:
+        """Analyze a completed conversation using the supplied perception prompt."""
+        if not conversation:
+            return {"raw_response": "No conversation content was captured, so there is nothing to perceive."}
+
+        if not self.prompt_file:
+            raise ValueError("PerceptionAgent requires prompt_file for conversation perception")
+        with open(self.prompt_file, "r", encoding="utf-8") as prompt_file:
+            prompt = prompt_file.read().strip()
+        if not prompt:
+            raise ValueError("conversation perception prompt cannot be empty")
+
+        transcript_lines = []
+        for user_text, reply_text in conversation:
+            transcript_lines.append(f"User: {user_text}")
+            transcript_lines.append(f"Companion: {reply_text}")
+        perception_input = (
+            "Perceive this completed conversation. Focus on the user's emotional tone, key themes, helpful moments, "
+            "and practical next-step support.\n\nConversation:\n"
+            + "\n".join(transcript_lines)
+        )
+        raw_response = run_model(
+            prompt,
+            perception_input,
+            history=None,
+            max_new_tokens=1536,
+            do_sample=False,
+        )
+        model_response = self._normalize_model_response(raw_response)
+        result: Dict[str, Any] = {"raw_response": raw_response}
+        if model_response is not None:
+            result["model_response"] = model_response
+            scores = self._score_model_response(model_response)
+            if scores is not None:
+                result["scores"] = scores
+        return result
 
     def handle_message(self, message: Dict[str, Any]) -> Dict[str, Any]:
         """Handle a simple agent message dictionary.

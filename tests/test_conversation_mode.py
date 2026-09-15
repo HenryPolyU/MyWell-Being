@@ -10,6 +10,48 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from inference.conversation_agent import ConversationAgent
+from inference.conversation_workflow import run_conversation_pipeline
+from inference.perception_agent import PerceptionAgent
+from inference.report_agent import ReportAgent
+
+
+def test_perception_result_generates_report():
+    perception_payload = {
+        "evidence": [{
+            "evidence_id": "E1",
+            "observed_behavior": "The user described feeling tired after several late nights.",
+        }],
+        "pattern_mapping": {
+            "energy": {
+                "level": "low",
+                "supporting_evidence_ids": ["E1"],
+                "rationale": "The user reported sustained tiredness.",
+            },
+        },
+        "audit_flags": [],
+    }
+    conversation_agent = ConversationAgent.__new__(ConversationAgent)
+    conversation_agent.history = []
+
+    class StubPerceptionAgent:
+        def perceive_conversation(self, conversation, run_model):
+            return {
+                "raw_response": json.dumps(perception_payload),
+                "model_response": perception_payload,
+                "scores": {"energy": 35},
+            }
+
+    workflow_result = run_conversation_pipeline(
+        conversation_agent=conversation_agent,
+        perception_agent=StubPerceptionAgent(),
+        report_agent=ReportAgent(),
+        message={"type": "perceive"},
+    )
+
+    assert workflow_result["perception_result"]["evidence"][0]["evidence_id"] == "E1"
+    assert "scores" in workflow_result
+    assert "overall_summary" in workflow_result["report"]
+    assert workflow_result["report"]["well_being_profile"][0]["dimension"] == "energy"
 
 
 def _maybe_parse_json_text(value):
@@ -63,7 +105,12 @@ def save_experiment_log(results_dir, exp_result):
             json.dump(exp_result["model_response"], f, ensure_ascii=False, indent=2)
         else:
             f.write(str(exp_result["model_response"]))
-        f.write("\n")
+        f.write("\n\n")
+
+        if "report" in exp_result:
+            f.write("Report:\n")
+            json.dump(exp_result["report"], f, ensure_ascii=False, indent=2)
+            f.write("\n")
         f.write("=" * 80 + "\n\n")
 
 
@@ -98,12 +145,16 @@ def build_conversation_perception_result(agent, session_start, session_end, perc
     if isinstance(scores, dict) and scores:
         exp_result["scores"] = scores
 
+    report = perception_response.get("report")
+    if isinstance(report, dict):
+        exp_result["report"] = report
+
     return exp_result
 
 
 def Conversation():
     conversation_prompt_path = os.environ.get(
-        "CONVERSATION_PROMPT_PATH", str(PROJECT_ROOT / "prompts" / "deep_prompts_cbt.txt")
+        "CONVERSATION_PROMPT_PATH", str(PROJECT_ROOT / "prompts" / "shallow_prompts.txt")
     )
     perception_prompt_path = os.environ.get(
         "PERCEPTION_PROMPT_PATH", str(PROJECT_ROOT / "prompts" / "perception_prompts.txt")
@@ -111,12 +162,24 @@ def Conversation():
 
     agent = ConversationAgent(
         prompt_file=conversation_prompt_path,
-        perception_prompt_file=perception_prompt_path,
     )
+    perception_agent = PerceptionAgent(
+        prompt_file=perception_prompt_path,
+    )
+    report_agent = ReportAgent()
+
+    def run_message(message):
+        return run_conversation_pipeline(
+            conversation_agent=agent,
+            perception_agent=perception_agent,
+            report_agent=report_agent,
+            message=message,
+        )
+
     session_start = datetime.now(timezone.utc)
     print("Conversation agent CLI — type 'exit' to quit")
     # Agent initiates the conversation
-    start_resp = agent.handle_message({"type": "start"})
+    start_resp = run_message({"type": "start"})
     if start_resp.get("error"):
         print("Error starting conversation:", start_resp.get("error"))
     else:
@@ -133,13 +196,17 @@ def Conversation():
 
         if user.lower() in ("exit", "quit"):
             msg = {"type": "perceive", "text": user}
-            resp = agent.handle_message(msg)
+            resp = run_message(msg)
             session_end = datetime.now(timezone.utc)
             if resp.get("error"):
                 print("Perception error:", resp.get("error"))
             else:
                 print("Perception:")
                 print(resp.get("reply") or resp.get("raw_response"))
+                report = resp.get("report")
+                if isinstance(report, dict):
+                    print("Report:")
+                    print(json.dumps(report, ensure_ascii=False, indent=2))
                 exp_result = build_conversation_perception_result(
                     agent=agent,
                     session_start=session_start,
@@ -152,7 +219,7 @@ def Conversation():
 
         start = datetime.now(timezone.utc)
         msg = {"type": "converse", "text": user}
-        resp = agent.handle_message(msg)
+        resp = run_message(msg)
         end = datetime.now(timezone.utc)
 
         elapsed = (end - start).total_seconds()
@@ -190,7 +257,7 @@ def Conversation():
     try:
         test_inputs = None
         try:
-            with open(PROJECT_ROOT / "tests" / "test_inputs_positive_cbt.json", "r", encoding="utf-8") as f:
+            with open(PROJECT_ROOT / "tests" / "test_inputs_positive.json", "r", encoding="utf-8") as f:
                 data = json.load(f)
                 test_inputs = data.get("test_inputs", [])
         except (FileNotFoundError, json.JSONDecodeError, OSError) as exc:

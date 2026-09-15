@@ -3,9 +3,8 @@ import warnings
 import json
 import os
 import re
-from typing import Any, Optional, Dict, TypedDict
+from typing import Any, Optional, Dict
 
-from langgraph.graph import END, START, StateGraph
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging as hf_logging
 from .rubric_scoring import score_all_indicators
@@ -32,29 +31,17 @@ warnings.filterwarnings(
 hf_logging.set_verbosity_error()
 
 
-class ConversationState(TypedDict, total=False):
-    message: Dict[str, Any]
-    reply: str
-    raw_response: str
-    error: str
-    scores: Dict[str, Optional[int]]
-
-
 class ConversationAgent:
     def __init__(
         self,
         model_name_or_path: str | None = None,
         prompt_file: str | None = None,
-        perception_prompt_file: str | None = None,
     ):
         self.model_name_or_path = model_name_or_path or self._resolve_default_model_path()
         self.model_backend = self._resolve_default_model_backend(self.model_name_or_path)
         self.prompt_file = prompt_file
-        self.perception_prompt_file = perception_prompt_file
         self.system_prompt, self.start_message = self._load_prompt(prompt_file)
-        self.perception_prompt = self._load_perception_prompt(perception_prompt_file)
         self.history: list[tuple[str, str]] = []
-        self.max_perception_turns = self._safe_int_env("PERCEPTION_MAX_TURNS", 99)
 
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.model_name_or_path,
@@ -69,7 +56,6 @@ class ConversationAgent:
             use_cache=True,
         )
         self._supports_chat_api = callable(getattr(self.model, "chat", None))
-        self.conversation_graph = self._build_conversation_graph()
 
     def _safe_int_env(self, name: str, default: int) -> int:
         value = os.getenv(name)
@@ -157,22 +143,6 @@ class ConversationAgent:
             "Use short responses and do not echo role labels."
         )
         return default_prompt, None
-
-    def _load_perception_prompt(self, perception_prompt_file: str | None) -> str:
-        if perception_prompt_file:
-            path = Path(perception_prompt_file)
-        else:
-            path = Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
-        if path.exists():
-            text = path.read_text(encoding="utf-8").strip()
-            if text:
-                return text
-
-        return (
-            "You analyze a finished conversation between a user and a supportive companion. "
-            "Provide a brief perception of the user's emotional state, main concerns, helpful signals, "
-            "and suggested next support steps. Keep it concise, practical, and grounded only in the conversation."
-        )
 
     def _extract_json_object_text(self, text: str) -> Optional[str]:
         stripped = text.strip()
@@ -431,92 +401,8 @@ class ConversationAgent:
             temperature=0.7,
         )
 
-    def perceive_conversation(self, max_new_tokens: int = 1536) -> str:
-        if not self.history:
-            return "No conversation content was captured, so there is nothing to perceive."
-
-        history_for_perception = self.history[-self.max_perception_turns :]
-        transcript_lines = []
-        for user_text, reply_text in history_for_perception:
-            transcript_lines.append(f"User: {user_text}")
-            transcript_lines.append(f"Companion: {reply_text}")
-
-        perception_input = (
-            "Perceive this completed conversation. Focus on the user's emotional tone, key themes, helpful moments, "
-            "and practical next-step support.\n\nConversation:\n"
-            + "\n".join(transcript_lines)
-        )
-        return self._run_model(
-            self.perception_prompt,
-            perception_input,
-            history=None,
-            max_new_tokens=max_new_tokens,
-            do_sample=False,
-        )
-
     def get_start_message(self) -> str | None:
         return self.start_message
-
-    def _start_node(self, state: ConversationState) -> dict:
-        msg = state.get("message") or {}
-        if msg.get("type") != "start":
-            return {}
-
-        greeting = self.get_start_message() or "Hey, how are you doing today?"
-        return {"reply": greeting, "raw_response": greeting}
-
-    def _converse_node(self, state: ConversationState) -> dict:
-        msg = state.get("message") or {}
-        if msg.get("type") != "converse":
-            return {}
-
-        user_text = (msg.get("text") or "").strip()
-        if not user_text:
-            return {"error": "Missing 'text' for type='converse'."}
-
-        reply = self.generate_response(user_text, history=self.history)
-        self.history.append((user_text, reply))
-        return {"reply": reply, "raw_response": reply}
-
-    def _perceive_node(self, state: ConversationState) -> dict:
-        msg = state.get("message") or {}
-        if msg.get("type") != "perceive":
-            return {}
-
-        perception = self.perceive_conversation()
-        result = {"reply": perception, "raw_response": perception}
-        scores = self._score_model_response(perception)
-        if scores is not None:
-            result["scores"] = scores
-        return result
-
-    def _build_conversation_graph(self):
-        builder = StateGraph(ConversationState)
-        builder.add_node("start", self._start_node)
-        builder.add_node("converse", self._converse_node)
-        builder.add_node("perceive", self._perceive_node)
-        builder.add_edge(START, "start")
-        builder.add_edge("start", "converse")
-        builder.add_edge("converse", "perceive")
-        builder.add_edge("perceive", END)
-        return builder.compile()
-
-    def handle_message(self, message: dict) -> dict:
-        try:
-            msg = message if isinstance(message, dict) else {}
-            if msg.get("type") not in {"start", "converse", "perceive"}:
-                return {"error": "Unsupported message type. Use 'start', 'converse', or 'perceive'."}
-            return self.conversation_graph.invoke({"message": msg})
-        except Exception as exc:
-            message = str(exc)
-            if "device-side assert triggered" in message:
-                return {
-                    "error": (
-                        "CUDA device-side assert triggered. The GPU context is now invalid for this process. "
-                        "Restart the Python process and rerun with CUDA_LAUNCH_BLOCKING=1 for a precise stack trace."
-                    )
-                }
-            return {"error": message}
 
 
 if __name__ == "__main__":

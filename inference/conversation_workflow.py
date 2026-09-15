@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+from typing import Any, Dict, Optional, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from inference.report_agent import ReportAgent
+
+
+class ConversationState(TypedDict, total=False):
+    conversation_agent: Any
+    perception_agent: Any
+    report_agent: Any
+    message: Dict[str, Any]
+    reply: str
+    raw_response: str
+    error: str
+    scores: Dict[str, Optional[int]]
+    perception_result: Dict[str, Any]
+    report: Dict[str, Any]
+
+
+def _start_node(state: ConversationState) -> ConversationState:
+    message = state.get("message") or {}
+    if message.get("type") != "start":
+        return {}
+
+    conversation_agent = state["conversation_agent"]
+    greeting = conversation_agent.get_start_message() or "Hey, how are you doing today?"
+    return {"reply": greeting, "raw_response": greeting}
+
+
+def _converse_node(state: ConversationState) -> ConversationState:
+    message = state.get("message") or {}
+    if message.get("type") != "converse":
+        return {}
+
+    user_text = (message.get("text") or "").strip()
+    if not user_text:
+        return {"error": "Missing 'text' for type='converse'."}
+
+    conversation_agent = state["conversation_agent"]
+    reply = conversation_agent.generate_response(user_text, history=conversation_agent.history)
+    conversation_agent.history.append((user_text, reply))
+    return {"reply": reply, "raw_response": reply}
+
+
+def _perceive_node(state: ConversationState) -> ConversationState:
+    message = state.get("message") or {}
+    if message.get("type") != "perceive":
+        return {}
+
+    conversation_agent = state["conversation_agent"]
+    perception_agent = state["perception_agent"]
+
+    perception = perception_agent.perceive_conversation(
+        conversation_agent.history,
+        conversation_agent._run_model,
+    )
+    result: ConversationState = {
+        "reply": perception["raw_response"],
+        "raw_response": perception["raw_response"],
+    }
+    perception_result = perception.get("model_response")
+    if isinstance(perception_result, dict):
+        result["perception_result"] = perception_result
+    scores = perception.get("scores")
+    if isinstance(scores, dict):
+        result["scores"] = scores
+    return result
+
+
+def _report_node(state: ConversationState) -> ConversationState:
+    perception_result = state.get("perception_result")
+    if not isinstance(perception_result, dict):
+        return {}
+
+    report_input: Dict[str, Any] = {"model_response": perception_result}
+    scores = state.get("scores")
+    if isinstance(scores, dict):
+        report_input["scores"] = scores
+    return {"report": state["report_agent"].generate_report(report_input)}
+
+
+def build_conversation_graph() -> StateGraph:
+    graph = StateGraph(ConversationState)
+    graph.add_node("start", _start_node)
+    graph.add_node("converse", _converse_node)
+    graph.add_node("perceive", _perceive_node)
+    graph.add_node("report", _report_node)
+    graph.add_edge(START, "start")
+    graph.add_edge("start", "converse")
+    graph.add_edge("converse", "perceive")
+    graph.add_edge("perceive", "report")
+    graph.add_edge("report", END)
+    return graph
+
+
+def run_conversation_pipeline(
+    conversation_agent: Any,
+    perception_agent: Any,
+    report_agent: Any,
+    message: Dict[str, Any],
+) -> Dict[str, Any]:
+    return build_conversation_graph().compile().invoke({
+        "conversation_agent": conversation_agent,
+        "perception_agent": perception_agent,
+        "report_agent": report_agent,
+        "message": message,
+    })

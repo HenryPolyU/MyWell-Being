@@ -128,6 +128,22 @@ class ReportAgent:
                     result.append(message)
         return result
 
+    @staticmethod
+    def _user_facing_text(text: str) -> str:
+        return (
+            text.replace("User states", "You said")
+            .replace("User mentions", "You mentioned")
+            .replace("User expresses", "You expressed")
+            .replace("User reports", "You reported")
+            .replace("User reflects", "You reflected")
+            .replace("User shows", "You showed")
+            .replace("the student", "you")
+            .replace("The user's", "Your")
+            .replace("the user's", "your")
+            .replace("The user", "You")
+            .replace("the user", "you")
+        )
+
     def _build_overall_summary(self, pattern_mapping: Dict[str, Dict[str, Any]], evidence: List[Dict[str, Any]], scores: Dict[str, Any]) -> str:
         leading = []
         for dimension in self.dimension_order:
@@ -148,10 +164,10 @@ class ReportAgent:
             if positive_dims:
                 positive_phrase = ", ".join(positive_dims[:2])
                 return (
-                    f"This may suggest a generally engaged and constructive pattern, especially in {positive_phrase}, "
-                    "while continuing to leave room for reflection on energy and recovery."
+                    f"You shared signs of engagement and strength, especially in {positive_phrase}. "
+                    "It may still be useful to keep noticing your energy and recovery."
                 )
-            return "The session offers limited information for a confident summary, but it indicates a need for careful reflection and context before drawing firm conclusions."
+                return "There is limited information to draw a clear conclusion, so this is best used as a starting point for your own reflection."
 
         main_dim = leading[0]
         main_label = DIMENSION_LABELS.get(main_dim, main_dim)
@@ -159,11 +175,12 @@ class ReportAgent:
         if secondary:
             secondary_label = DIMENSION_LABELS.get(secondary, secondary)
             return (
-                f"This may suggest strain in {main_label} and {secondary_label}, with the strongest signals coming from the evidence available in this interaction. "
-                "The picture is best understood as a snapshot of the student's current experience rather than a diagnosis or a fixed assessment."
+                f"What you shared may point to strain in {main_label} and {secondary_label}. "
+                "This is a snapshot of your current experience, not a diagnosis or a fixed assessment."
             )
         return (
-            f"This may suggest the main pattern is in {main_label}, with the strongest evidence coming from the student's observed behavior and direct statements in this brief interaction."
+            f"What you shared may point to {main_label} as an area worth noticing. "
+            "This reflects only this conversation and is not a diagnosis."
         )
 
     def _build_well_being_profile(self, pattern_mapping: Dict[str, Dict[str, Any]]) -> List[Dict[str, str]]:
@@ -176,7 +193,7 @@ class ReportAgent:
             rationale = str(item.get("rationale") or "").strip()
 
             if status == "unknown":
-                summary = f"There is not enough information in this session to understand {DIMENSION_LABELS.get(dimension, dimension)} with confidence."
+                summary = f"There was not enough information in this conversation to understand your {DIMENSION_LABELS.get(dimension, dimension)} with confidence."
             else:
                 if status == "low":
                     summary = self._low_level_summary(dimension, rationale)
@@ -197,20 +214,20 @@ class ReportAgent:
     def _low_level_summary(self, dimension: str, rationale: str) -> str:
         label = DIMENSION_LABELS.get(dimension, dimension)
         if rationale:
-            return f"The current observations suggest {label} may be under strain. {rationale}"
-        return f"The current observations suggest {label} may be under strain in this short session."
+            return f"Your {label} may be under strain right now. {self._user_facing_text(rationale)}"
+        return f"Your {label} may be under strain based on this conversation."
 
     def _medium_level_summary(self, dimension: str, rationale: str) -> str:
         label = DIMENSION_LABELS.get(dimension, dimension)
         if rationale:
-            return f"The current observations suggest {label} is mixed or variable. {rationale}"
-        return f"The current observations suggest {label} is mixed or variable in this session."
+            return f"Your {label} seems mixed or variable right now. {self._user_facing_text(rationale)}"
+        return f"Your {label} seems mixed or variable in this conversation."
 
     def _high_level_summary(self, dimension: str, rationale: str) -> str:
         label = DIMENSION_LABELS.get(dimension, dimension)
         if rationale:
-            return f"The current observations suggest {label} is relatively stable or strong. {rationale}"
-        return f"The current observations suggest {label} is relatively stable or strong in this session."
+            return f"Your {label} appears to be a strength right now. {self._user_facing_text(rationale)}"
+        return f"Your {label} appears to be a strength in this conversation."
 
     def _reflection_question_for_dimension(self, dimension: str, status: str) -> str:
         if status == "unknown":
@@ -231,50 +248,33 @@ class ReportAgent:
 
     def _build_personal_resources(self, evidence: List[Dict[str, Any]], pattern_mapping: Dict[str, Dict[str, Any]]) -> List[str]:
         resources: List[str] = []
-        seen: set[str] = set()
+        evidence_by_id = {
+            str(item.get("evidence_id")): item
+            for item in evidence
+            if item.get("evidence_id")
+        }
+        used_evidence_ids: set[str] = set()
 
-        for item in evidence:
-            observed = str(item.get("observed_behavior") or "").strip()
-            lower = observed.lower()
-            if not observed:
+        for dimension in self.dimension_order:
+            item = pattern_mapping.get(dimension)
+            if not isinstance(item, dict) or str(item.get("level") or "unknown").lower() != "high":
                 continue
-            positive_signals = (
-                "engaged",
-                "interest",
-                "enthusiastic",
-                "active",
-                "continued",
-                "participated",
-                "articulated",
-                "supported",
-                "expressed",
-                "leaned forward",
-                "constructive",
-                "sustained",
-                "clarity",
-                "reflective",
-                "steady",
-            )
-            if any(token in lower for token in positive_signals):
-                sentence = f"The student showed sustained engagement and clear reflection in the conversation: {observed}"
-                if sentence not in seen:
-                    resources.append(sentence)
-                    seen.add(sentence)
-
-        for dimension, item in pattern_mapping.items():
-            if not isinstance(item, dict):
+            evidence_ids = item.get("supporting_evidence_ids", [])
+            if not isinstance(evidence_ids, list):
                 continue
-            level = str(item.get("level") or "unknown").lower()
-            if level == "high":
-                label = DIMENSION_LABELS.get(dimension, dimension)
-                sentence = f"The student's {label} appears relatively strong in this session based on the available evidence."
-                if sentence not in seen:
-                    resources.append(sentence)
-                    seen.add(sentence)
+            for evidence_id in evidence_ids:
+                evidence_key = str(evidence_id)
+                if evidence_key in used_evidence_ids:
+                    continue
+                observed = str(evidence_by_id.get(evidence_key, {}).get("observed_behavior") or "").strip()
+                if observed:
+                    resources.append(f"A strength you described: {self._user_facing_text(observed)}")
+                    used_evidence_ids.add(evidence_key)
+                    break
 
         if not resources:
-            return ["The available evidence does not show a clearly supported personal resource in this observation."]
-        return resources[:4]
+            return ["This conversation did not include enough information to identify a clear personal strength."]
+        return resources[:3]
 
     def _build_areas_worth_noticing(self, pattern_mapping: Dict[str, Dict[str, Any]]) -> List[str]:
         areas: List[str] = []
@@ -290,9 +290,9 @@ class ReportAgent:
                         continue
                 rationale = str(item.get("rationale") or "").strip()
                 if rationale:
-                    areas.append(f"{label.title()} appears to be an area worth noticing: {rationale}")
+                    areas.append(f"Your {label} may be worth noticing: {self._user_facing_text(rationale)}")
                 else:
-                    areas.append(f"{label.title()} appears to be an area worth noticing in this session.")
+                    areas.append(f"Your {label} may be worth noticing based on this conversation.")
         return areas[:4]
 
     def _build_reflection_questions(self, pattern_mapping: Dict[str, Dict[str, Any]], evidence: List[Dict[str, Any]]) -> List[str]:
@@ -340,7 +340,7 @@ class ReportAgent:
         for flag in audit_flags:
             lowered = flag.lower()
             if "short video clip" in lowered or "short segment" in lowered:
-                limitations.append("This reflection is based on a short video clip, so it may not capture the full context of the student's experience.")
+                limitations.append("This reflection is based on a short video clip, so it may not capture the full context of your experience.")
             elif "missing" in lowered or "not capture" in lowered or "limited" in lowered:
                 limitations.append("The available information is limited, so some parts of the experience may be missing from this report.")
             else:

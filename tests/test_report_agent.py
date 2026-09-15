@@ -140,7 +140,7 @@ def test_report_agent_respects_unknown_and_limitation_contract():
     assert "not enough information" in text.lower()
     assert "poor sleep" not in text.lower()
     assert "short video clip" in text.lower()
-    assert "This may indicate" in text or "may suggest" in text.lower()
+    assert "may point to" in text.lower() or "may be" in text.lower()
     assert "depression" not in text.lower()
     assert "anxiety disorder" not in text.lower()
     assert "overall score" not in text.lower()
@@ -158,3 +158,23 @@ def test_report_agent_keeps_positive_summary_balanced_and_evidence_based():
     assert "you have depression" not in text
     assert "best treatment" not in text.lower()
     assert "overall score" not in text.lower()
+
+
+def test_report_agent_uses_direct_user_facing_language():
+    report = ReportAgent().generate_report(ACADEMIC_DISTRESS_PERCEPTION)
+    text = json.dumps(report, ensure_ascii=False).lower()
+
+    assert "your balance" in text
+    assert "your experience" in text
+    assert "the student's" not in text
+    assert "the student showed" not in text
+
+
+def test_report_agent_personal_resources_are_evidence_grounded():
+    report = ReportAgent().generate_report(POSITIVE_ENGAGEMENT_PERCEPTION)
+    resources = report["personal_resources"]
+
+    assert resources
+    assert all(resource.startswith("A strength you described:") for resource in resources)
+    assert all("appears to be a strength in this conversation" not in resource for resource in resources)
+    assert any("leaned forward" in resource.lower() for resource in resources)
