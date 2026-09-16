@@ -1,0 +1,200 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight, RotateCcw } from "lucide-react";
+import { Button } from "@/components/Button";
+import { DemoStatusPanel } from "@/components/DemoStatusPanel";
+import { MirrorPanel } from "@/components/MirrorPanel";
+import { OceanScene } from "@/components/OceanScene";
+import { ReportVisuals } from "@/components/ReportVisuals";
+import { MirrorReport, fallbackReport } from "@/data/demoReport";
+import { BackendSession, fetchLatestSession } from "@/lib/api-client";
+import { loadReport } from "@/lib/demo-state";
+
+type ConversationReport = {
+  overall_summary?: string;
+  well_being_profile?: Array<{ dimension?: string; status?: string; summary?: string; reflection_question?: string }>;
+  personal_resources?: string[];
+  areas_worth_noticing?: string[];
+  reflection_questions?: string[];
+  optional_next_steps?: string[];
+  limitations?: string[];
+};
+
+export default function ReportPage() {
+  const [report, setReport] = useState<MirrorReport>(fallbackReport);
+  const [sourceLabel, setSourceLabel] = useState("Loading local backend...");
+  const [session, setSession] = useState<BackendSession | null>(null);
+  const [conversationReport, setConversationReport] = useState<ConversationReport | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    const storedConversationReport = window.sessionStorage.getItem("tdg-conversation-report");
+    if (storedConversationReport) {
+      try {
+        setConversationReport(JSON.parse(storedConversationReport) as ConversationReport);
+        setSourceLabel("Conversation report");
+        return () => {
+          active = false;
+        };
+      } catch {
+        window.sessionStorage.removeItem("tdg-conversation-report");
+      }
+    }
+
+    async function loadLatestReport() {
+      try {
+        const result = await fetchLatestSession();
+        if (!active) return;
+
+        if (result.session?.assessmentReport) {
+          setReport(result.session.assessmentReport);
+          setSession(result.session);
+          setSourceLabel("Local backend report");
+        } else {
+          setReport(loadReport());
+          setSession(null);
+          setSourceLabel("Demo fallback: no backend session yet");
+        }
+      } catch {
+        if (!active) return;
+        setReport(loadReport());
+        setSession(null);
+        setSourceLabel("Demo fallback: backend unavailable");
+      }
+    }
+
+    loadLatestReport();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (conversationReport) {
+    return <ConversationReportPage report={conversationReport} />;
+  }
+
+  return (
+    <main className="relative min-h-screen overflow-hidden">
+      <OceanScene tone="report" />
+      <DemoStatusPanel mode={report.suggestedDepth} />
+      <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/">
+        TDG Wellbeing Mirror
+      </Link>
+
+      <section className="mx-auto flex min-h-screen max-w-5xl items-center px-5 py-16">
+        <MirrorPanel className="w-full" emerging>
+          <p className="text-sm font-semibold text-reef">Mirror report</p>
+          <h1 className="mt-3 text-balance text-4xl font-semibold leading-tight text-ink md:text-6xl">
+            Something has surfaced.
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-ink/58">
+            A visual mirror of what your reflection brought forward.
+          </p>
+
+          <ReportVisuals report={report} />
+
+          <details className="mt-5 rounded-[1.2rem] border border-white/46 bg-white/28 px-4 py-3 text-sm text-ink/56">
+            <summary className="cursor-pointer font-semibold text-ink/58">Demo details</summary>
+            <div className="mt-4 grid gap-3 md:grid-cols-4">
+              <MetaItem label="Source" value={sourceLabel} />
+              <MetaItem label="Session id" value={session?.id || "Not saved"} />
+              <MetaItem label="Timestamp" value={formatTimestamp(session?.timestamp)} />
+              <MetaItem
+                label="Safety status"
+                value={session?.safetyStatus?.isRisk ? "Paused" : session ? "Clear" : "Fallback"}
+              />
+            </div>
+            <p className="mt-4 text-xs leading-5 text-ink/45">{report.uncertainty}</p>
+          </details>
+
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Button href="/companion">
+              Continue with Companion <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Button>
+            <Button href="/assessment" variant="ghost">
+              <RotateCcw aria-hidden="true" className="h-4 w-4" /> Start again
+            </Button>
+          </div>
+        </MirrorPanel>
+      </section>
+    </main>
+  );
+}
+
+function ConversationReportPage({ report }: { report: ConversationReport }) {
+  return (
+    <main className="relative min-h-screen overflow-hidden">
+      <OceanScene tone="report" />
+      <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/companion">
+        Back to Companion
+      </Link>
+      <section className="mx-auto flex min-h-screen max-w-5xl items-center px-5 py-16">
+        <MirrorPanel className="w-full" emerging>
+          <p className="text-sm font-semibold text-reef">Conversation report</p>
+          <h1 className="mt-3 text-balance text-4xl font-semibold leading-tight text-ink md:text-6xl">
+            What surfaced in your conversation
+          </h1>
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-ink/66">{report.overall_summary}</p>
+
+          <ReportList title="Strengths you described" items={report.personal_resources} />
+          <ReportList title="Worth noticing" items={report.areas_worth_noticing} />
+          <ReportList title="Possible next steps" items={report.optional_next_steps} />
+
+          {report.well_being_profile && report.well_being_profile.length > 0 && (
+            <section className="mt-7">
+              <h2 className="text-2xl font-semibold text-ink">Your reflection profile</h2>
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                {report.well_being_profile.map((item) => (
+                  <article className="rounded-[1.2rem] border border-white/58 bg-white/48 p-4" key={item.dimension}>
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="font-semibold capitalize text-ink">{item.dimension}</h3>
+                      <span className="rounded-full bg-reef/10 px-2.5 py-1 text-xs font-semibold capitalize text-reef">{item.status}</span>
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-ink/66">{item.summary}</p>
+                    <p className="mt-3 text-sm font-semibold leading-6 text-reef/80">{item.reflection_question}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <ReportList title="Questions to carry forward" items={report.reflection_questions} />
+          <ReportList title="Limitations" items={report.limitations} />
+        </MirrorPanel>
+      </section>
+    </main>
+  );
+}
+
+function ReportList({ title, items }: { title: string; items?: string[] }) {
+  if (!items || items.length === 0) return null;
+  return (
+    <section className="mt-7">
+      <h2 className="text-2xl font-semibold text-ink">{title}</h2>
+      <ul className="mt-3 grid gap-2">
+        {items.map((item, index) => (
+          <li className="rounded-[1.1rem] border border-white/58 bg-white/48 p-4 text-sm leading-6 text-ink/68" key={`${title}-${index}`}>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function MetaItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-[0.68rem] font-semibold uppercase tracking-normal text-ink/42">{label}</p>
+      <p className="mt-1 break-words text-sm font-semibold text-ink/66">{value}</p>
+    </div>
+  );
+}
+
+function formatTimestamp(timestamp?: string) {
+  if (!timestamp) return "Not available";
+  return timestamp.replace("T", " ");
+}

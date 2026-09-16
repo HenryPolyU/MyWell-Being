@@ -1,0 +1,219 @@
+import { AssessmentAnswers } from "@/data/demoAssessment";
+import { CompanionMode } from "@/data/demoCompanion";
+import { MirrorReport } from "@/data/demoReport";
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+const REQUEST_TIMEOUT_MS = 300000;
+
+export type BackendSafetyStatus = {
+  isRisk: boolean;
+  matchedTerms: string[];
+  message: string;
+};
+
+export type BackendHealth = {
+  status: "ok";
+  activeConversationSessions: number;
+};
+
+export type BackendSession = {
+  id: string;
+  sessionType?: string;
+  timestamp: string;
+  userReflection: string;
+  assessmentAnswers: Record<string, string>;
+  observableCues: Record<string, unknown>;
+  assessmentReport: MirrorReport | null;
+  companionMessages: Array<Record<string, unknown>>;
+  companionSessionReports?: Array<Record<string, unknown>>;
+  safetyStatus: BackendSafetyStatus;
+};
+
+export type AssessmentApiResponse = {
+  source: "backend";
+  session: BackendSession;
+  report: MirrorReport;
+  safety: BackendSafetyStatus;
+};
+
+export type LatestSessionApiResponse = {
+  source: "backend";
+  session: BackendSession | null;
+};
+
+export type CompanionApiResponse = {
+  session_id: string;
+  reply: string;
+  raw_response: string;
+};
+
+export type ConversationStartResponse = CompanionApiResponse;
+
+export type ConversationFinishResponse = {
+  session_id: string;
+  reply: string;
+  raw_response: string;
+  perception_result?: Record<string, unknown>;
+  scores?: Record<string, number | null>;
+  report?: Record<string, unknown>;
+};
+
+export type ReflectionTimelineItem = {
+  label: string;
+  type: string;
+  theme: string;
+  tag: string;
+  state?: "complete" | "today" | "future" | string;
+};
+
+export type PatternTrackingItem = {
+  label: string;
+  value: number;
+  note: string;
+};
+
+export type ConversationMapItem = {
+  label: string;
+  value: string;
+};
+
+export type CompanionSessionReport = {
+  timestamp?: string;
+  generatedAt?: string;
+  conversationNumber: number;
+  mode?: string;
+  mainTopic?: string;
+  todaySummary?: string;
+  repeatedThread?: string;
+  newToday?: string;
+  possibleShift?: string;
+  timeline?: ReflectionTimelineItem[];
+  patternTracking?: PatternTrackingItem[];
+  conversationMap?: ConversationMapItem[];
+  earlierPattern?: string[];
+  todaysMovement?: string[];
+  nextReflectionQuestion?: string;
+  smallNextStep: string;
+  suggestedFollowUpPrompt?: string;
+  disclaimer?: string;
+  topic?: string;
+  talkedAbout?: string;
+  possiblePattern?: string;
+  comparisonWithPrevious?: string;
+  whatSeemsToBeChanging?: string;
+  nextReflection?: string;
+  patternTags?: string[];
+};
+
+export type CompanionSessionReportResponse = {
+  source: "backend";
+  report: CompanionSessionReport;
+  session: BackendSession | null;
+};
+
+export type PatternMemory = {
+  source?: "backend" | "demo-fallback";
+  savedReflectionsCount: number;
+  companionConversationCount?: number;
+  repeatedTriggers: string[];
+  possibleEmotionalThemes: string[];
+  possibleCognitiveThemes: string[];
+  possibleBehavioralThemes: string[];
+  possibleGrowthDirection: string;
+  mostRepeatedTheme?: string;
+  currentGrowthDirection?: string;
+  comparisonSummary?: {
+    earlier?: string;
+    today?: string;
+    repeatedResponse?: string;
+    possibleShift?: string;
+    nextGrowthEdge?: string;
+  };
+  summaryText: string;
+  lastUpdated: string;
+  trajectory: Array<{
+    label: string;
+    timestamp: string;
+    cue: string;
+  }>;
+  timeline?: Array<{
+    label: string;
+    timestamp: string;
+    type: string;
+    theme: string;
+    tag: string;
+    change: string;
+  }>;
+  trendSteps?: Array<{
+    label: string;
+    state: string;
+  }>;
+};
+
+export async function fetchHealth(): Promise<BackendHealth> {
+  return backendFetch<BackendHealth>("/health");
+}
+
+export async function submitAssessment(answers: AssessmentAnswers): Promise<AssessmentApiResponse> {
+  return backendFetch<AssessmentApiResponse>("/assessment", {
+    method: "POST",
+    body: JSON.stringify({ answers })
+  });
+}
+
+export async function fetchLatestSession(): Promise<LatestSessionApiResponse> {
+  return backendFetch<LatestSessionApiResponse>("/sessions/latest");
+}
+
+export async function sendCompanionMessage(
+  sessionId: string,
+  message: string,
+  _mode?: CompanionMode,
+  _promptIntent?: string
+): Promise<CompanionApiResponse> {
+  return backendFetch<CompanionApiResponse>("/conversation/message", {
+    method: "POST",
+    body: JSON.stringify({ session_id: sessionId, text: message })
+  });
+}
+
+export async function startConversation(): Promise<ConversationStartResponse> {
+  return backendFetch<ConversationStartResponse>("/conversation/start", {
+    method: "POST",
+  });
+}
+
+export async function finishConversation(sessionId: string): Promise<ConversationFinishResponse> {
+  return backendFetch<ConversationFinishResponse>("/conversation/finish", {
+    method: "POST",
+    body: JSON.stringify({ session_id: sessionId })
+  });
+}
+
+export async function fetchPatternMemory(): Promise<PatternMemory> {
+  return backendFetch<PatternMemory>("/memory/patterns");
+}
+
+async function backendFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init.headers || {})
+      },
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      throw new Error(`Backend request failed: ${response.status}`);
+    }
+
+    return (await response.json()) as T;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}

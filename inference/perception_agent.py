@@ -6,6 +6,7 @@ import re
 from datetime import datetime, timezone
 import os
 import yaml
+from pathlib import Path
 
 from .loader import load_frames, load_audio
 from .processor import resize_frames, ensure_frame_count
@@ -237,7 +238,9 @@ class PerceptionAgent(InferenceEngine):
     ):
         super().__init__(config_path=config_path)
         self.agent_id = agent_id
-        self.prompt_file = prompt_file
+        self.prompt_file = prompt_file or str(
+            Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
+        )
 
     def perceive(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
         """Run perception on inputs and return the same result shape as `run`."""
@@ -303,7 +306,7 @@ class PerceptionAgent(InferenceEngine):
             prompt,
             perception_input,
             history=None,
-            max_new_tokens=1536,
+            max_new_tokens=768,
             do_sample=False,
         )
         model_response = self._normalize_model_response(raw_response)

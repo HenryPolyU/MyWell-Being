@@ -51,7 +51,8 @@ class ConversationAgent:
         self.model = AutoModelForCausalLM.from_pretrained(
             self.model_name_or_path,
             trust_remote_code=True,
-            device_map="auto" if self._cuda_available() else None,
+            device_map={"": 0} if self._cuda_available() else None,
+            low_cpu_mem_usage=False,
             attn_implementation="sdpa",
             use_cache=True,
         )

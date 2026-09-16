@@ -82,15 +82,31 @@ def _report_node(state: ConversationState) -> ConversationState:
     return {"report": state["report_agent"].generate_report(report_input)}
 
 
+def _message_route(state: ConversationState) -> str:
+    message_type = (state.get("message") or {}).get("type")
+    if message_type in {"start", "converse", "perceive"}:
+        return message_type
+    return "invalid"
+
+
 def build_conversation_graph() -> StateGraph:
     graph = StateGraph(ConversationState)
     graph.add_node("start", _start_node)
     graph.add_node("converse", _converse_node)
     graph.add_node("perceive", _perceive_node)
     graph.add_node("report", _report_node)
-    graph.add_edge(START, "start")
-    graph.add_edge("start", "converse")
-    graph.add_edge("converse", "perceive")
+    graph.add_conditional_edges(
+        START,
+        _message_route,
+        {
+            "start": "start",
+            "converse": "converse",
+            "perceive": "perceive",
+            "invalid": END,
+        },
+    )
+    graph.add_edge("start", END)
+    graph.add_edge("converse", END)
     graph.add_edge("perceive", "report")
     graph.add_edge("report", END)
     return graph
