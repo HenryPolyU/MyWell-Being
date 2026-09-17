@@ -9,7 +9,7 @@ import { MirrorPanel } from "@/components/MirrorPanel";
 import { OceanScene } from "@/components/OceanScene";
 import { ReportVisuals } from "@/components/ReportVisuals";
 import { MirrorReport, fallbackReport } from "@/data/demoReport";
-import { BackendSession, fetchLatestSession } from "@/lib/api-client";
+import { BackendSession, fetchLatestConversationReport, fetchLatestSession } from "@/lib/api-client";
 import { loadReport } from "@/lib/demo-state";
 
 type ConversationReport = {
@@ -46,6 +46,13 @@ export default function ReportPage() {
 
     async function loadLatestReport() {
       try {
+        const conversationResult = await fetchLatestConversationReport();
+        if (conversationResult.report) {
+          setConversationReport(conversationResult.report as ConversationReport);
+          setSourceLabel("Conversation report");
+          return;
+        }
+
         const result = await fetchLatestSession();
         if (!active) return;
 

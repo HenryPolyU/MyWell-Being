@@ -15,6 +15,7 @@ class ConversationState(TypedDict, total=False):
     reply: str
     raw_response: str
     error: str
+    perception_raw_response: str
     scores: Dict[str, Optional[int]]
     perception_result: Dict[str, Any]
     report: Dict[str, Any]
@@ -64,6 +65,10 @@ def _perceive_node(state: ConversationState) -> ConversationState:
     perception_result = perception.get("model_response")
     if isinstance(perception_result, dict):
         result["perception_result"] = perception_result
+    else:
+        result["error"] = "Perception output was not valid structured JSON."
+        result["perception_raw_response"] = perception.get("raw_response", "")
+        return result
     scores = perception.get("scores")
     if isinstance(scores, dict):
         result["scores"] = scores

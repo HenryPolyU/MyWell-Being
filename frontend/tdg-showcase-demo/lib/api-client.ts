@@ -58,6 +58,8 @@ export type ConversationFinishResponse = {
   report?: Record<string, unknown>;
 };
 
+export type LatestConversationReportResponse = ConversationFinishResponse;
+
 export type ReflectionTimelineItem = {
   label: string;
   type: string;
@@ -188,6 +190,10 @@ export async function finishConversation(sessionId: string): Promise<Conversatio
     method: "POST",
     body: JSON.stringify({ session_id: sessionId })
   });
+}
+
+export async function fetchLatestConversationReport(): Promise<LatestConversationReportResponse> {
+  return backendFetch<LatestConversationReportResponse>("/conversation/latest-report");
 }
 
 export async function fetchPatternMemory(): Promise<PatternMemory> {

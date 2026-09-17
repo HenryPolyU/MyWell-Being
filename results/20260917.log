@@ -1,0 +1,459 @@
+=== FRONTEND CONVERSATION REPORT ===
+{
+  "session_id": "0d08e802360b441b8e8a151990fcef23",
+  "timing": {
+    "end_time": "2026-09-17T13:11:35.517193+00:00"
+  },
+  "conversation": [
+    {
+      "user": "test",
+      "reply": "Hi there! How are you doing? I'm just a friendly AI here to chat and listen if you want to share anything. What's on your mind?"
+    },
+    {
+      "user": "test",
+      "reply": "Hi there! How are you doing? I'm just a friendly AI here to chat and listen if you want to share anything. What's on your mind?"
+    },
+    {
+      "user": "tset",
+      "reply": "Hi there! It looks like you might have made a small typo. Would you like to share something with me? I'm here to listen and chat whenever you're ready."
+    },
+    {
+      "user": "bye",
+      "reply": "It was a pleasure chatting with you! Feel free to reach out anytime. Take care! 🌟"
+    }
+  ],
+  "perception": null,
+  "scores": {},
+  "report": null
+}
+================================================================================
+
+=== FRONTEND CONVERSATION REPORT ===
+{
+  "session_id": "6dff118ce360422eab130e9442629eee",
+  "timing": {
+    "end_time": "2026-09-17T13:15:51.537090+00:00"
+  },
+  "conversation": [
+    {
+      "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+      "reply": "That’s so nice to hear! It’s encouraging to see you’re finding balance and enjoying your studies. What’s one thing you’ve been really excited about this semester?"
+    },
+    {
+      "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+      "reply": "That sounds like such a meaningful journey. It’s so wonderful that you’re growing and connecting with others. Have you found any new hobbies or interests lately that you’re really into?"
+    },
+    {
+      "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+      "reply": "That’s such a smart and kind approach. Taking time for yourself is so important—good for both your mind and body. What’s something you’re looking forward to this week?"
+    }
+  ],
+  "perception": null,
+  "scores": {},
+  "report": null
+}
+================================================================================
+
+=== FRONTEND CONVERSATION REPORT ===
+{
+  "session_id": "0dfd76bf96014d6898c696e603813151",
+  "timing": {
+    "end_time": "2026-09-17T13:23:08.666616+00:00"
+  },
+  "conversation": [
+    {
+      "user": "I feel grateful for the progress I have made this week.",
+      "reply": "That's so nice to hear. It must feel really satisfying to see how far you've come. What's been the most rewarding part of your progress?"
+    },
+    {
+      "user": "I enjoyed spending time with friends and feel supported.",
+      "reply": "That sounds like a beautiful way to feel. Being surrounded by friends and feeling supported can make all the difference. Have you found any particular moments this week that stood out as especially meaningful?"
+    },
+    {
+      "user": "I am proud of how I managed my responsibilities and kept a positive balance.",
+      "reply": "That’s a great thing to be proud of. Balancing responsibilities while staying positive shows a lot of strength and self-awareness. What’s something you’re looking forward to doing next that aligns with that sense of balance?"
+    }
+  ],
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2023-10-15"
+    },
+    "behavioral_summary": "The user expresses gratitude and pride in their progress, showing a positive emotional tone and a balanced approach to responsibilities.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:05",
+        "modality": "text",
+        "observed_behavior": "User says, 'I feel grateful for the progress I have made this week.'",
+        "possible_interpretation": "Expression of gratitude and recognition of personal achievement.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:05-00:10",
+        "modality": "text",
+        "observed_behavior": "User says, 'I enjoyed spending time with friends and feel supported.'",
+        "possible_interpretation": "Positive emotional state and social connection.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:10-00:15",
+        "modality": "text",
+        "observed_behavior": "User says, 'I am proud of how I managed my responsibilities and kept a positive balance.'",
+        "possible_interpretation": "Acknowledgment of responsibility management and emotional balance.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "balance",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User acknowledges personal progress and maintains a positive balance in managing responsibilities."
+      },
+      {
+        "indicator": "resilience",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User reflects on past challenges and demonstrates a positive outlook, indicating resilience."
+      },
+      {
+        "indicator": "focus",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User maintains a coherent narrative about their progress and achievements."
+      },
+      {
+        "indicator": "energy",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "rationale": "User expresses gratitude and positivity, suggesting adequate energy levels."
+      },
+      {
+        "indicator": "sleep",
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct cues about sleep were observed in the conversation."
+      },
+      {
+        "indicator": "mood",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "rationale": "User consistently expresses gratitude, positivity, and satisfaction with their progress."
+      }
+    ],
+    "audit_flags": [
+      "Limited evidence about sleep was available for assessment."
+    ]
+  },
+  "scores": {
+    "balance": 100,
+    "resilience": 79,
+    "focus": 79,
+    "energy": 100,
+    "sleep": null,
+    "mood": 100
+  },
+  "report": {
+    "overall_summary": "What you shared may point to strain in resilience and focus. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "high",
+        "summary": "Your balance appears to be a strength right now. User acknowledges personal progress and maintains a positive balance in managing responsibilities.",
+        "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+      },
+      {
+        "dimension": "resilience",
+        "status": "medium",
+        "summary": "Your resilience seems mixed or variable right now. You reflected on past challenges and demonstrates a positive outlook, indicating resilience.",
+        "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+      },
+      {
+        "dimension": "focus",
+        "status": "medium",
+        "summary": "Your focus seems mixed or variable right now. User maintains a coherent narrative about their progress and achievements.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      },
+      {
+        "dimension": "energy",
+        "status": "high",
+        "summary": "Your energy appears to be a strength right now. You expressed gratitude and positivity, suggesting adequate energy levels.",
+        "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      },
+      {
+        "dimension": "sleep",
+        "status": "unknown",
+        "summary": "There was not enough information in this conversation to understand your sleep with confidence.",
+        "reflection_question": "What information would help you understand your sleep pattern more clearly?"
+      },
+      {
+        "dimension": "mood",
+        "status": "high",
+        "summary": "Your mood appears to be a strength right now. User consistently expresses gratitude, positivity, and satisfaction with their progress.",
+        "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+      }
+    ],
+    "personal_resources": [
+      "A strength you described: User says, 'I feel grateful for the progress I have made this week.'",
+      "A strength you described: User says, 'I enjoyed spending time with friends and feel supported.'",
+      "A strength you described: User says, 'I am proud of how I managed my responsibilities and kept a positive balance.'"
+    ],
+    "areas_worth_noticing": [
+      "Your resilience may be worth noticing: You reflected on past challenges and demonstrates a positive outlook, indicating resilience.",
+      "Your focus may be worth noticing: User maintains a coherent narrative about their progress and achievements."
+    ],
+    "reflection_questions": [
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What information would help you understand your sleep pattern more clearly?"
+    ],
+    "optional_next_steps": [
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on."
+    ],
+    "limitations": [
+      "The available information is limited, so some parts of the experience may be missing from this report.",
+      "Some dimensions remain unknown because there was not enough direct evidence in the session."
+    ]
+  }
+}
+================================================================================
+
+=== FRONTEND CONVERSATION REPORT ===
+{
+  "session_id": "2f663fb248ba4e9fbc9bfa5775d5804f",
+  "timing": {
+    "end_time": "2026-09-17T13:28:55.243701+00:00"
+  },
+  "conversation": [
+    {
+      "user": "I feel tired all the time lately. Even though I sleep enough, I still feel exhausted after classes and can't focus on my assignments.",
+      "reply": "That sounds really tough. It must be so draining to feel like you're not getting the rest you need, even when you're sleeping. Would you like to talk more about how this has been affecting your day?"
+    },
+    {
+      "user": "University life is going by so fast. I feel like I haven't achieved anything meaningful yet, and I'm worried that time is slipping away without me making the most of it.",
+      "reply": "It’s so common to feel that way when you’re juggling so much. You’re not alone in feeling like time is moving quickly, and it’s okay to feel concerned about what’s ahead. Have you found anything that brings you a sense of small progress or joy lately?"
+    },
+    {
+      "user": "I want to rest more, but whenever I try to relax, I feel guilty because there are so many things I should be doing for my future.",
+      "reply": "It’s so hard to balance wanting to rest and feeling like you have to keep going. That inner tension must feel really heavy. Is there one thing, even small, that you’ve been meaning to do but haven’t quite gotten around to?"
+    }
+  ],
+  "perception": null,
+  "scores": {},
+  "report": null
+}
+================================================================================
+
+=== FRONTEND CONVERSATION REPORT ===
+{
+  "session_id": "16047741d88243688393c2365347d89b",
+  "timing": {
+    "end_time": "2026-09-17T13:37:17.811223+00:00"
+  },
+  "conversation": [
+    {
+      "user": "I feel tired all the time lately. Even though I sleep enough, I still feel exhausted after classes and can't focus on my assignments.",
+      "reply": "That sounds really tough. It’s so hard to feel drained even when you’re getting enough rest. Have you noticed any other changes lately, like changes in your mood or appetite?"
+    },
+    {
+      "user": "University life is going by so fast. I feel like I haven't achieved anything meaningful yet, and I'm worried that time is slipping away without me making the most of it.",
+      "reply": "It’s easy to feel like time is moving too quickly, especially when you’re juggling so many things. That sense of worry is completely normal — it’s a sign that you care about growing and making an impact. Would you like to talk more about what feels most important to you right now?"
+    },
+    {
+      "user": "I want to rest more, but whenever I try to relax, I feel guilty because there are so many things I should be doing for my future.",
+      "reply": "It’s so hard to balance wanting to rest and feeling like you have to keep going. That guilt must feel really heavy. Sometimes, even small moments of rest can be important for keeping your energy up. Would you like to share something that brings you peace or joy, even if it’s just for a little while?"
+    }
+  ],
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2023-10-15"
+    },
+    "behavioral_summary": "The user expresses feelings of exhaustion, concern about time passing, and guilt over resting. The companion provides empathetic support and encourages reflection on what brings peace.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:10",
+        "modality": "text",
+        "observed_behavior": "User mentions feeling tired all the time and exhausted after classes.",
+        "possible_interpretation": "Indicates low energy and difficulty maintaining focus.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:15-00:25",
+        "modality": "text",
+        "observed_behavior": "User expresses worry about time slipping away and not achieving meaningful goals.",
+        "possible_interpretation": "Suggests concerns about future and potential feelings of inadequacy.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:30-00:40",
+        "modality": "text",
+        "observed_behavior": "User feels guilty about resting due to responsibilities.",
+        "possible_interpretation": "Indicates internal conflict between self-care and productivity.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:45-00:55",
+        "modality": "text",
+        "observed_behavior": "Companion acknowledges the user's feelings and encourages reflection on what brings peace.",
+        "possible_interpretation": "Shows supportive and empathetic engagement.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "energy",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User reports persistent tiredness and difficulty focusing, along with guilt over resting."
+      },
+      {
+        "indicator": "mood",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2"
+        ],
+        "rationale": "User expresses worry about time passing and not achieving meaningful goals."
+      },
+      {
+        "indicator": "focus",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1"
+        ],
+        "rationale": "User reports difficulty focusing on assignments despite sleeping enough."
+      },
+      {
+        "indicator": "resilience",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E4"
+        ],
+        "rationale": "Companion shows empathy and supports the user in reflecting on self-care."
+      },
+      {
+        "indicator": "balance",
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "Not enough evidence to determine the user's ability to manage academic and emotional demands."
+      },
+      {
+        "indicator": "sleep",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1"
+        ],
+        "rationale": "User reports sleeping enough but still feeling exhausted."
+      }
+    ],
+    "audit_flags": [
+      "Uncertainty about the user's overall balance due to limited evidence."
+    ]
+  },
+  "perception_raw_response": null,
+  "scores": {
+    "energy": 49,
+    "mood": 72,
+    "focus": 46,
+    "resilience": 76,
+    "balance": null,
+    "sleep": 76
+  },
+  "report": {
+    "overall_summary": "What you shared may point to strain in resilience and focus. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "unknown",
+        "summary": "There was not enough information in this conversation to understand your balance with confidence.",
+        "reflection_question": "What information would help you understand your balance pattern more clearly?"
+      },
+      {
+        "dimension": "resilience",
+        "status": "medium",
+        "summary": "Your resilience seems mixed or variable right now. Companion shows empathy and supports you in reflecting on self-care.",
+        "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+      },
+      {
+        "dimension": "focus",
+        "status": "low",
+        "summary": "Your focus may be under strain right now. You reported difficulty focusing on assignments despite sleeping enough.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      },
+      {
+        "dimension": "energy",
+        "status": "low",
+        "summary": "Your energy may be under strain right now. You reported persistent tiredness and difficulty focusing, along with guilt over resting.",
+        "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      },
+      {
+        "dimension": "sleep",
+        "status": "medium",
+        "summary": "Your sleep seems mixed or variable right now. You reported sleeping enough but still feeling exhausted.",
+        "reflection_question": "How has your rest or nighttime routine been affecting how you feel during the day?"
+      },
+      {
+        "dimension": "mood",
+        "status": "medium",
+        "summary": "Your mood seems mixed or variable right now. You expressed worry about time passing and not achieving meaningful goals.",
+        "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+      }
+    ],
+    "personal_resources": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "areas_worth_noticing": [
+      "Your resilience may be worth noticing: Companion shows empathy and supports you in reflecting on self-care.",
+      "Your focus may be worth noticing: You reported difficulty focusing on assignments despite sleeping enough.",
+      "Your energy may be worth noticing: You reported persistent tiredness and difficulty focusing, along with guilt over resting.",
+      "Your sleep may be worth noticing: You reported sleeping enough but still feeling exhausted."
+    ],
+    "reflection_questions": [
+      "What information would help you understand your balance pattern more clearly?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "optional_next_steps": [
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus.",
+      "Consider paying attention to the situations, routines, or conversations that most affect your mood and stress levels."
+    ],
+    "limitations": [
+      "The available information is limited, so some parts of the experience may be missing from this report.",
+      "Some dimensions remain unknown because there was not enough direct evidence in the session."
+    ]
+  }
+}
+================================================================================
+
