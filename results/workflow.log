@@ -1,0 +1,92 @@
+2026-09-20 10:36:28,403 | INFO | pipeline-step-test
+2026-09-20 10:36:49,950 | INFO | pipeline-step-test
+2026-09-20 10:53:04,159 | INFO | pipeline-step-test
+2026-09-21 10:00:17,364 | INFO | assessment request received
+2026-09-21 10:00:17,368 | INFO | assessment payload keys=['situation', 'feeling', 'meaning', 'response', 'selfQuestion', 'freeReflection']
+2026-09-21 10:00:17,379 | INFO | starting assessment workflow
+2026-09-21 10:03:17,660 | INFO | assessment workflow completed with keys=['audit_flags', 'evidence', 'pattern_mapping', 'perception_result', 'report', 'scores', 'text_answers', 'text_run_model']
+2026-09-21 10:03:17,662 | INFO | assessment session saved: session_id=c9d63bb12d4140d2a5c309fcab38a28b
+2026-09-21 10:04:27,424 | INFO | conversation start requested
+2026-09-21 10:04:27,429 | INFO | created new conversation session 606bb335008348af97abdd737666af4d
+2026-09-21 10:04:27,442 | INFO | conversation start result keys=['conversation_agent', 'message', 'perception_agent', 'raw_response', 'reply', 'report_agent']
+2026-09-21 10:04:47,898 | INFO | conversation message received for session=606bb335008348af97abdd737666af4d
+2026-09-21 10:05:01,094 | INFO | conversation message processed for session=606bb335008348af97abdd737666af4d
+2026-09-21 10:05:14,439 | INFO | conversation message received for session=606bb335008348af97abdd737666af4d
+2026-09-21 10:05:28,738 | INFO | conversation message processed for session=606bb335008348af97abdd737666af4d
+2026-09-21 10:05:41,129 | INFO | conversation message received for session=606bb335008348af97abdd737666af4d
+2026-09-21 10:05:54,335 | INFO | conversation message processed for session=606bb335008348af97abdd737666af4d
+2026-09-21 10:05:57,205 | INFO | conversation finish requested for session=606bb335008348af97abdd737666af4d
+2026-09-21 10:08:42,393 | INFO | conversation session closed and saved: 606bb335008348af97abdd737666af4d
+2026-09-21 10:13:35,838 | INFO | pipeline-step-test
+2026-09-21 10:27:32,585 | INFO | assessment request received
+2026-09-21 10:27:32,589 | INFO | assessment payload keys=['situation', 'feeling', 'meaning', 'response', 'selfQuestion', 'freeReflection']
+2026-09-21 10:27:32,608 | INFO | starting assessment workflow
+2026-09-21 10:32:17,930 | INFO | assessment workflow completed with keys=['audit_flags', 'evidence', 'pattern_mapping', 'perception_result', 'report', 'scores', 'text_answers', 'text_run_model']
+2026-09-21 10:32:17,930 | INFO | assessment session saved: session_id=8dfec057466049938194e4b1c2002004
+2026-09-21 10:37:38,817 | INFO | pipeline-step-test
+2026-09-21 10:38:55,741 | INFO | assessment request received
+2026-09-21 10:38:55,742 | INFO | assessment payload keys=['situation', 'feeling', 'meaning', 'response', 'selfQuestion', 'freeReflection']
+2026-09-21 10:38:55,742 | INFO | starting assessment workflow
+2026-09-21 10:42:07,000 | INFO | assessment workflow completed with keys=['audit_flags', 'evidence', 'pattern_mapping', 'perception_result', 'report', 'scores', 'text_answers', 'text_run_model']
+2026-09-21 10:42:07,002 | INFO | assessment session saved: session_id=9c11082e45444e6ea23ef33e997797ed
+2026-09-21 10:55:42,586 | INFO | assessment request received
+2026-09-21 10:55:42,604 | INFO | assessment payload keys=['situation', 'feeling', 'meaning', 'response', 'selfQuestion', 'freeReflection']
+2026-09-21 10:55:42,690 | INFO | starting assessment workflow
+2026-09-21 10:59:03,233 | INFO | assessment workflow completed with keys=['audit_flags', 'evidence', 'pattern_mapping', 'perception_result', 'report', 'scores', 'text_answers', 'text_run_model']
+2026-09-21 10:59:03,235 | INFO | assessment session saved: session_id=3329d40a1e324e6ab075204fc87afcd9
+2026-09-21 11:21:49,894 | INFO | conversation start requested
+2026-09-21 11:21:49,915 | INFO | created new conversation session 1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:21:49,987 | INFO | conversation start result keys=['conversation_agent', 'message', 'perception_agent', 'raw_response', 'reply', 'report_agent']
+2026-09-21 11:25:45,292 | INFO | conversation message received for session=1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:25:59,631 | INFO | conversation message processed for session=1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:26:10,094 | INFO | conversation message received for session=1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:26:24,343 | INFO | conversation message processed for session=1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:26:37,825 | INFO | conversation message received for session=1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:26:52,066 | INFO | conversation message processed for session=1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:26:54,972 | INFO | conversation finish requested for session=1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:29:48,178 | INFO | conversation session closed and saved: 1c233e1e7f344ab7aa864f8df4667173
+2026-09-21 11:37:46,575 | INFO | pipeline-step-test
+2026-09-21 11:41:58,089 | INFO | pipeline-step-test
+2026-09-21 11:42:44,611 | INFO | conversation start requested
+2026-09-21 11:42:44,615 | INFO | created new conversation session 2694388d2d774870b7d488392497153d
+2026-09-21 11:42:44,629 | INFO | conversation start result keys=['conversation_agent', 'message', 'perception_agent', 'raw_response', 'reply', 'report_agent']
+2026-09-21 11:42:58,942 | INFO | conversation start requested
+2026-09-21 11:42:58,943 | INFO | reusing existing conversation session 2694388d2d774870b7d488392497153d
+2026-09-21 11:42:58,950 | INFO | conversation start result keys=['conversation_agent', 'message', 'perception_agent', 'raw_response', 'reply', 'report_agent']
+2026-09-21 11:44:12,009 | INFO | conversation start requested
+2026-09-21 11:44:12,009 | INFO | reusing existing conversation session 2694388d2d774870b7d488392497153d
+2026-09-21 11:44:12,018 | INFO | conversation start result keys=['conversation_agent', 'message', 'perception_agent', 'raw_response', 'reply', 'report_agent']
+2026-09-21 11:44:34,580 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:44:44,293 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:44:44,296 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:44:56,137 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:44:56,144 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:08,392 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:08,398 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:20,806 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:20,812 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:33,922 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:33,927 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:49,477 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:49,483 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:45:52,213 | INFO | conversation start requested
+2026-09-21 11:45:52,213 | INFO | reusing existing conversation session 2694388d2d774870b7d488392497153d
+2026-09-21 11:45:52,262 | INFO | conversation start result keys=['conversation_agent', 'message', 'perception_agent', 'raw_response', 'reply', 'report_agent']
+2026-09-21 11:46:07,065 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:46:17,720 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:46:17,726 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:46:41,199 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:46:41,289 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:46:41,294 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:46:59,061 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:46:59,068 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:47:16,941 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:49:26,035 | INFO | conversation message received for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:49:44,376 | INFO | conversation message processed for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:51:17,333 | INFO | conversation finish requested for session=2694388d2d774870b7d488392497153d
+2026-09-21 11:54:35,270 | INFO | conversation session closed and saved: 2694388d2d774870b7d488392497153d
+2026-09-21 11:54:52,903 | INFO | assessment request received
+2026-09-21 11:54:52,906 | INFO | assessment payload keys=['situation', 'feeling', 'meaning', 'response', 'selfQuestion', 'freeReflection']
+2026-09-21 11:54:52,906 | INFO | starting assessment workflow
+2026-09-21 11:57:18,760 | INFO | assessment workflow completed with keys=['audit_flags', 'evidence', 'pattern_mapping', 'perception_result', 'report', 'scores', 'text_answers', 'text_run_model']
+2026-09-21 11:57:18,763 | INFO | assessment session saved: session_id=44eee6222df74d169329d94a35e5f36f

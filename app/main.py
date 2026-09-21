@@ -1,5 +1,6 @@
 """FastAPI entrypoint for the live conversation workflow."""
 
+import logging
 from threading import Lock
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -16,11 +17,37 @@ from inference.conversation_agent import ConversationAgent
 from inference.conversation_workflow import run_conversation_pipeline
 from inference.perception_agent import PerceptionAgent
 from inference.report_agent import ReportAgent
+from inference.assessment_workflow import run_text_assessment_pipeline
+
+def _configure_logger() -> logging.Logger:
+    results_dir = Path(__file__).resolve().parents[1] / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+
+    logger = logging.getLogger("mywellbeing")
+    logger.setLevel(logging.INFO)
+    logger.propagate = True
+
+    if not logger.handlers:
+        formatter = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
+
+        stream_handler = logging.StreamHandler()
+        stream_handler.setFormatter(formatter)
+        logger.addHandler(stream_handler)
+
+        file_handler = logging.FileHandler(results_dir / "workflow.log", encoding="utf-8")
+        file_handler.setFormatter(formatter)
+        logger.addHandler(file_handler)
+
+    return logger
+
+
+logger = _configure_logger()
 
 sessions: dict[str, dict[str, Any]] = {}
 conversation_start_lock = Lock()
 conversation_agent: ConversationAgent | None = None
 latest_conversation_result: dict[str, Any] | None = None
+latest_assessment_session: dict[str, Any] | None = None
 
 
 @asynccontextmanager
@@ -48,6 +75,19 @@ class ConversationMessageRequest(BaseModel):
 
 class ConversationFinishRequest(BaseModel):
     session_id: str
+
+
+class AssessmentAnswersRequest(BaseModel):
+    situation: str = ""
+    feeling: str = ""
+    meaning: str = ""
+    response: str = ""
+    selfQuestion: str = ""
+    freeReflection: str = ""
+
+
+class AssessmentRequest(BaseModel):
+    answers: AssessmentAnswersRequest
 
 
 def _get_session(session_id: str) -> dict[str, Any]:
@@ -82,6 +122,16 @@ def _public_result(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _write_daily_result_snapshot(label: str, payload: dict[str, Any]) -> None:
+    results_dir = Path(__file__).resolve().parents[1] / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    log_path = results_dir / f"{datetime.now(timezone.utc):%Y%m%d}.log"
+    with log_path.open("a", encoding="utf-8") as log_file:
+        log_file.write(f"=== {label} ===\n")
+        json.dump(payload, log_file, ensure_ascii=False, indent=2)
+        log_file.write("\n" + "=" * 80 + "\n\n")
+
+
 def _save_conversation_result(
     session_id: str,
     session: dict[str, Any],
@@ -91,8 +141,13 @@ def _save_conversation_result(
     results_dir.mkdir(parents=True, exist_ok=True)
     log_path = results_dir / f"{datetime.now(timezone.utc):%Y%m%d}.log"
     conversation_agent = session["conversation_agent"]
+    perception_result = result.get("perception_result")
+    perception_payload = ReportAgent._extract_perception_payload(
+        {"model_response": perception_result}
+    )
     entry = {
         "session_id": session_id,
+        "session_type": "conversation",
         "timing": {
             "end_time": datetime.now(timezone.utc).isoformat(),
         },
@@ -100,13 +155,16 @@ def _save_conversation_result(
             {"user": user_text, "reply": reply_text}
             for user_text, reply_text in conversation_agent.history
         ],
-        "perception": result.get("perception_result"),
+        "perception_result": perception_result,
         "perception_raw_response": result.get("perception_raw_response"),
         "scores": result.get("scores", {}),
+        "evidence": perception_payload.get("evidence", []),
+        "pattern_mapping": perception_payload.get("pattern_mapping", {}),
+        "audit_flags": perception_payload.get("audit_flags", []),
         "report": result.get("report"),
     }
     with log_path.open("a", encoding="utf-8") as log_file:
-        log_file.write("=== FRONTEND CONVERSATION REPORT ===\n")
+        log_file.write("=== CONVERSATION RESULT ===\n")
         json.dump(entry, log_file, ensure_ascii=False, indent=2)
         log_file.write("\n" + "=" * 80 + "\n\n")
 
@@ -136,16 +194,17 @@ def _load_latest_saved_conversation_result() -> dict[str, Any] | None:
     if not log_path.exists():
         return None
 
-    marker = "=== FRONTEND CONVERSATION REPORT ===\n"
-    blocks = log_path.read_text(encoding="utf-8").split(marker)
-    for block in reversed(blocks[1:]):
-        payload, _, _ = block.partition("\n================================================================================\n")
-        try:
-            result = json.loads(payload)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(result, dict) and isinstance(result.get("report"), dict):
-            return result
+    text = log_path.read_text(encoding="utf-8")
+    for marker in ("=== CONVERSATION RESULT ===\n", "=== FRONTEND CONVERSATION REPORT ===\n"):
+        blocks = text.split(marker)
+        for block in reversed(blocks[1:]):
+            payload, _, _ = block.partition("\n================================================================================\n")
+            try:
+                result = json.loads(payload)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(result, dict) and isinstance(result.get("report"), dict):
+                return result
     return None
 
 
@@ -162,14 +221,79 @@ def latest_conversation_report() -> dict[str, Any]:
     return result
 
 
+@app.post("/assessment")
+def submit_assessment(request: AssessmentRequest) -> dict[str, Any]:
+    global latest_assessment_session
+
+    logger.info("assessment request received")
+
+    if conversation_agent is None:
+        logger.warning("assessment rejected because text model is still loading")
+        raise HTTPException(status_code=503, detail="Text model is still loading")
+
+    answers = request.answers.model_dump()
+    logger.info("assessment payload keys=%s", list(answers.keys()))
+    if not any(value.strip() for value in answers.values()):
+        logger.warning("assessment rejected because all fields were empty")
+        raise HTTPException(status_code=422, detail="At least one assessment answer is required")
+
+    logger.info("starting assessment workflow")
+    workflow_result = run_text_assessment_pipeline(answers, conversation_agent._run_model)
+    logger.info("assessment workflow completed with keys=%s", sorted(workflow_result.keys()))
+    backend_report = workflow_result["report"]
+    session = {
+        "id": uuid4().hex,
+        "sessionType": "text_assessment",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "userReflection": " ".join(value.strip() for value in answers.values() if value.strip()),
+        "assessmentAnswers": answers,
+        "observableCues": {"modality": "text"},
+        "assessmentReport": backend_report,
+        "companionMessages": [],
+        "safetyStatus": {"isRisk": False, "matchedTerms": [], "message": "No safety flag detected."},
+    }
+    latest_assessment_session = session
+    logger.info("assessment session saved: session_id=%s", session["id"])
+    daily_snapshot = {
+        "source": "backend",
+        "session": session,
+        "report": backend_report,
+        "safety": session["safetyStatus"],
+    }
+    assessment_log_snapshot = {
+        "source": "backend",
+        "session_id": session["id"],
+        "session_type": session["sessionType"],
+        "timestamp": session["timestamp"],
+        "answers": answers,
+        "perception_result": workflow_result.get("perception_result"),
+        "scores": workflow_result.get("scores", {}),
+        "evidence": workflow_result.get("evidence", []),
+        "pattern_mapping": workflow_result.get("pattern_mapping", {}),
+        "audit_flags": workflow_result.get("audit_flags", []),
+        "report": backend_report,
+        "safety": session["safetyStatus"],
+    }
+    _write_daily_result_snapshot("ASSESSMENT RESULT", assessment_log_snapshot)
+    return daily_snapshot
+
+
+@app.get("/sessions/latest")
+def latest_session() -> dict[str, Any]:
+    return {"source": "backend", "session": latest_assessment_session}
+
+
 @app.post("/conversation/start")
 def start_conversation() -> dict[str, Any]:
+    logger.info("conversation start requested")
     if conversation_agent is None:
+        logger.warning("conversation start rejected because model is still loading")
         raise HTTPException(status_code=503, detail="Conversation model is still loading")
 
     with conversation_start_lock:
         if sessions:
             session_id, session = next(iter(sessions.items()))
+            logger.info("reusing existing conversation session %s", session_id)
         else:
             conversation_agent.history.clear()
             session = {
@@ -179,27 +303,35 @@ def start_conversation() -> dict[str, Any]:
             }
             session_id = uuid4().hex
             sessions[session_id] = session
+            logger.info("created new conversation session %s", session_id)
 
-        return {"session_id": session_id, **_public_result(_run(session, {"type": "start"}))}
+        result = _run(session, {"type": "start"})
+        logger.info("conversation start result keys=%s", sorted(result.keys()))
+        return {"session_id": session_id, **_public_result(result)}
 
 
 @app.post("/conversation/message")
 def conversation_message(request: ConversationMessageRequest) -> dict[str, Any]:
+    logger.info("conversation message received for session=%s", request.session_id)
     session = _get_session(request.session_id)
     result = _run(session, {"type": "converse", "text": request.text})
     if result.get("error"):
+        logger.warning("conversation message failed for session=%s: %s", request.session_id, result["error"])
         raise HTTPException(status_code=400, detail=result["error"])
     public_result = _public_result(result)
     _save_conversation_turn(request.session_id, request.text, public_result)
+    logger.info("conversation message processed for session=%s", request.session_id)
     return {"session_id": request.session_id, **public_result}
 
 
 @app.post("/conversation/finish")
 def finish_conversation(request: ConversationFinishRequest) -> dict[str, Any]:
     global latest_conversation_result
+    logger.info("conversation finish requested for session=%s", request.session_id)
     session = _get_session(request.session_id)
     result = _run(session, {"type": "perceive"})
     if result.get("error"):
+        logger.warning("conversation finish failed for session=%s: %s", request.session_id, result["error"])
         _save_conversation_result(request.session_id, session, _public_result(result))
         raise HTTPException(status_code=400, detail=result["error"])
     public_result = _public_result(result)
@@ -209,4 +341,5 @@ def finish_conversation(request: ConversationFinishRequest) -> dict[str, Any]:
         **public_result,
     }
     sessions.pop(request.session_id, None)
+    logger.info("conversation session closed and saved: %s", request.session_id)
     return {"session_id": request.session_id, **public_result}

@@ -3,13 +3,13 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, FileText, Mic, Sparkles, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileText, LoaderCircle, Mic, Sparkles, Video } from "lucide-react";
 import { Button } from "@/components/Button";
 import { MirrorPanel } from "@/components/MirrorPanel";
 import { SurfaceRipples } from "@/components/SurfaceRipples";
 import { AssessmentAnswers, assessmentQuestions, sampleStudentReflection } from "@/data/demoAssessment";
 import { submitAssessment } from "@/lib/api-client";
-import { blankAnswers, buildAndSaveReport, saveAssessmentAnswers, saveReport } from "@/lib/demo-state";
+import { blankAnswers, buildAndSaveReport, saveAssessmentAnswers } from "@/lib/demo-state";
 import { cx } from "@/lib/utils";
 
 type Modality = "video" | "voice" | "text";
@@ -79,10 +79,11 @@ export function AssessmentStepper() {
     try {
       const result = await submitAssessment(nextAnswers);
       saveAssessmentAnswers(nextAnswers);
-      saveReport(result.report);
+      window.sessionStorage.setItem("tdg-last-report-kind", "assessment");
       setFallbackNotice("Using local backend.");
     } catch {
       buildAndSaveReport(nextAnswers);
+      window.sessionStorage.setItem("tdg-last-report-kind", "assessment");
       setFallbackNotice("Fallback mode.");
     }
     window.setTimeout(() => router.push("/report"), 520);
@@ -100,6 +101,15 @@ export function AssessmentStepper() {
 
   return (
     <section className="relative mx-auto min-h-[calc(100vh-8rem)] max-w-5xl px-5 py-12">
+      {finishing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#edf8f7] px-5" role="status" aria-live="polite">
+          <div className="flex max-w-sm flex-col items-center rounded-[1.5rem] border border-reef/18 bg-white px-8 py-7 text-center shadow-[0_24px_90px_rgba(17,67,83,0.24)]">
+            <LoaderCircle aria-hidden="true" className="h-10 w-10 animate-spin text-reef" />
+            <p className="mt-4 text-lg font-semibold text-ink">Generating your report</p>
+            <p className="mt-2 text-sm leading-6 text-ink/56">Your reflection is being analyzed. This may take a moment.</p>
+          </div>
+        </div>
+      )}
       <SurfaceRipples className="absolute inset-0" intensity="clear" pulseKey={ripple} />
       <div className="relative">
         <div className="mx-auto mb-8 max-w-3xl text-center">
@@ -218,8 +228,10 @@ export function AssessmentStepper() {
                   <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Back
                 </Button>
                 <Button disabled={finishing} onClick={next}>
-                  {step === visibleQuestions.length - 1 ? "Generate report" : "Next"}
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  {step === visibleQuestions.length - 1 ? (
+                    finishing ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> Generating...</> : "Generate report"
+                  ) : "Next"}
+                  {step < visibleQuestions.length - 1 && <ArrowRight aria-hidden="true" className="h-4 w-4" />}
                 </Button>
               </div>
             </>

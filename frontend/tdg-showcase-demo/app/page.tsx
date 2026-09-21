@@ -1,9 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight, FileText, MessageCircle } from "lucide-react";
 import { DemoStatusPanel } from "@/components/DemoStatusPanel";
 import { OceanScene } from "@/components/OceanScene";
 
 const doors = [
+  {
+    href: "/assessment",
+    title: "Start an Assessment",
+    subtitle: "Choose video, voice, or text for a guided reflection.",
+    icon: FileText
+  },
   {
     href: "/companion",
     title: "Continue with Companion",

@@ -178,3 +178,20 @@ def test_report_agent_personal_resources_are_evidence_grounded():
     assert all(resource.startswith("A strength you described:") for resource in resources)
     assert all("appears to be a strength in this conversation" not in resource for resource in resources)
     assert any("leaned forward" in resource.lower() for resource in resources)
+
+
+def test_report_agent_handles_unknown_only_pattern_mapping():
+    report = ReportAgent().generate_report(
+        {
+            "model_response": {
+                "evidence": [],
+                "pattern_mapping": {
+                    "balance": {"level": "unknown", "rationale": "No direct evidence."},
+                    "resilience": {"level": "unknown", "rationale": "No direct evidence."},
+                },
+                "audit_flags": ["Limited text evidence."],
+            }
+        }
+    )
+
+    assert "limited information" in report["overall_summary"].lower()

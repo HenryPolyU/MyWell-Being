@@ -1,6 +1,5 @@
 import { AssessmentAnswers } from "@/data/demoAssessment";
 import { CompanionMode } from "@/data/demoCompanion";
-import { MirrorReport } from "@/data/demoReport";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
 const REQUEST_TIMEOUT_MS = 300000;
@@ -23,16 +22,31 @@ export type BackendSession = {
   userReflection: string;
   assessmentAnswers: Record<string, string>;
   observableCues: Record<string, unknown>;
-  assessmentReport: MirrorReport | null;
+  assessmentReport: BackendReport | null;
   companionMessages: Array<Record<string, unknown>>;
   companionSessionReports?: Array<Record<string, unknown>>;
   safetyStatus: BackendSafetyStatus;
 };
 
+export type BackendReport = {
+  overall_summary?: string;
+  well_being_profile?: Array<{
+    dimension?: string;
+    status?: string;
+    summary?: string;
+    reflection_question?: string;
+  }>;
+  personal_resources?: string[];
+  areas_worth_noticing?: string[];
+  reflection_questions?: string[];
+  optional_next_steps?: string[];
+  limitations?: string[];
+};
+
 export type AssessmentApiResponse = {
   source: "backend";
   session: BackendSession;
-  report: MirrorReport;
+  report: BackendReport;
   safety: BackendSafetyStatus;
 };
 

@@ -13,7 +13,6 @@ from .processor import resize_frames, ensure_frame_count
 from .rubric_scoring import score_all_indicators
 from .validator import validate_response
 
-
 class InferenceEngine:
     def __init__(self, config_path: Optional[str] = None):
         cfg_path = config_path or os.path.join(os.getcwd(), "config", "config.yaml")
@@ -246,6 +245,36 @@ class PerceptionAgent(InferenceEngine):
         """Run perception on inputs and return the same result shape as `run`."""
         return self.run(video_path, audio_path, prompt_path)
 
+    def perceive_text(
+        self,
+        answers: Dict[str, Any],
+        run_model: Callable[..., str],
+    ) -> Dict[str, Any]:
+        """Run Qwen text perception for a text-only assessment."""
+        prompt_path = self.prompt_file
+        with open(prompt_path, "r", encoding="utf-8") as prompt_file:
+            prompt = prompt_file.read().strip()
+        assessment_text = "\n".join(
+            f"{field}: {value.strip()}"
+            for field, value in answers.items()
+            if isinstance(value, str) and value.strip()
+        )
+        raw_response = run_model(
+            prompt,
+            "Perceive this completed written assessment.\n\n" + assessment_text,
+            history=None,
+            max_new_tokens=2048,
+            do_sample=False,
+        )
+        model_response = self._normalize_model_response(raw_response)
+        result: Dict[str, Any] = {"raw_response": raw_response}
+        if model_response is not None:
+            result["model_response"] = model_response
+            scores = self._score_model_response(model_response)
+            if scores is not None:
+                result["scores"] = scores
+        return result
+
     def _normalize_model_response(self, model_response: Any) -> Optional[Dict[str, Any]]:
         if not isinstance(model_response, str):
             return super()._normalize_model_response(model_response)
@@ -306,7 +335,7 @@ class PerceptionAgent(InferenceEngine):
             prompt,
             perception_input,
             history=None,
-            max_new_tokens=768,
+            max_new_tokens=2048,
             do_sample=False,
         )
         model_response = self._normalize_model_response(raw_response)

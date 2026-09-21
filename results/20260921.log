@@ -1,0 +1,2178 @@
+=== ASSESSMENT RESULT ===
+{
+  "source": "backend",
+  "session": {
+    "id": "c9d63bb12d4140d2a5c309fcab38a28b",
+    "sessionType": "text_assessment",
+    "timestamp": "2026-09-21T02:03:17.662158+00:00",
+    "userReflection": "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close. I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done. I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain. I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward. I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day. This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project.",
+    "assessmentAnswers": {
+      "situation": "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close.",
+      "feeling": "I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done.",
+      "meaning": "I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain.",
+      "response": "I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward.",
+      "selfQuestion": "I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day.",
+      "freeReflection": "This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project."
+    },
+    "observableCues": {
+      "modality": "text"
+    },
+    "assessmentReport": {
+      "overall_summary": "There is limited information to draw a clear conclusion, so this is best used as a starting point for your own reflection.",
+      "well_being_profile": [],
+      "personal_resources": [
+        "This conversation did not include enough information to identify a clear personal strength."
+      ],
+      "areas_worth_noticing": [],
+      "reflection_questions": [
+        "What part of this experience feels most meaningful or difficult to make sense of?",
+        "Which patterns felt most noticeable to you during this conversation?"
+      ],
+      "optional_next_steps": [
+        "Use this reflection to notice what feels supportive, what feels heavy, and what patterns you want to check in your own experience."
+      ],
+      "limitations": [
+        "This reflection is limited to the information available in this session."
+      ]
+    },
+    "companionMessages": [],
+    "safetyStatus": {
+      "isRisk": false,
+      "matchedTerms": [],
+      "message": "No safety flag detected."
+    }
+  },
+  "report": {
+    "status": "ok",
+    "heard": "There is limited information to draw a clear conclusion, so this is best used as a starting point for your own reflection.",
+    "repeating": "No clear repeating pattern was identified from this reflection.",
+    "nextStep": "Use this reflection to notice what feels supportive, what feels heavy, and what patterns you want to check in your own experience.",
+    "uncertainty": "This reflection is limited to the information available in this session.",
+    "suggestedDepth": "Shallow",
+    "summary": "There is limited information to draw a clear conclusion, so this is best used as a starting point for your own reflection.",
+    "observableCues": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "possibleEmotionalPatterns": [],
+    "possibleCognitivePatterns": [
+      "What part of this experience feels most meaningful or difficult to make sense of?",
+      "Which patterns felt most noticeable to you during this conversation?"
+    ],
+    "possibleBehavioralPatterns": [
+      "Use this reflection to notice what feels supportive, what feels heavy, and what patterns you want to check in your own experience."
+    ],
+    "reflectionQuestions": [
+      "What part of this experience feels most meaningful or difficult to make sense of?",
+      "Which patterns felt most noticeable to you during this conversation?"
+    ],
+    "supportiveFeedback": "Treat this as a reflection prompt, not a diagnosis or fixed conclusion.",
+    "disclaimer": "This report is based on self-reported text and does not include video or audio cues."
+  },
+  "safety": {
+    "isRisk": false,
+    "matchedTerms": [],
+    "message": "No safety flag detected."
+  }
+}
+================================================================================
+
+=== FRONTEND CONVERSATION REPORT ===
+{
+  "session_id": "606bb335008348af97abdd737666af4d",
+  "timing": {
+    "end_time": "2026-09-21T02:08:42.392729+00:00"
+  },
+  "conversation": [
+    {
+      "user": "I feel tired all the time lately. Even though I sleep enough, I still feel exhausted after classes and can't focus on my assignments.",
+      "reply": "That sounds really tough. It’s so hard to feel like you’re not getting the rest you need, even when you’re sleeping. Have you noticed any other changes lately, like changes in your mood or appetite?"
+    },
+    {
+      "user": "University life is going by so fast. I feel like I haven't achieved anything meaningful yet, and I'm worried that time is slipping away without me making the most of it.",
+      "reply": "It’s true that time moves quickly, and it’s easy to feel like you’re not catching up. That sense of worry is completely normal, especially when you’re juggling so much. Would you like to talk more about what’s been occupying your time lately?"
+    },
+    {
+      "user": "I want to rest more, but whenever I try to relax, I feel guilty because there are so many things I should be doing for my future.",
+      "reply": "It’s so hard to balance feeling like you need to rest and also needing to keep moving forward. That internal struggle must feel really heavy. Is there one thing that feels most important right now — something that gives you a little bit of peace or clarity?"
+    }
+  ],
+  "perception": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2023-10-15"
+    },
+    "behavioral_summary": "The user expresses feelings of exhaustion, concern about time management, and guilt over resting. The companion provides empathetic support and encourages reflection on priorities.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:10",
+        "modality": "text",
+        "observed_behavior": "User mentions feeling tired all the time and exhausted after classes.",
+        "possible_interpretation": "Indicates low energy and difficulty maintaining focus.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:15-00:25",
+        "modality": "text",
+        "observed_behavior": "User expresses worry about time slipping away and not achieving meaningful goals.",
+        "possible_interpretation": "Suggests low mood and potential anxiety about future outcomes.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:30-00:40",
+        "modality": "text",
+        "observed_behavior": "User feels guilty about resting due to concerns about future responsibilities.",
+        "possible_interpretation": "Indicates internal conflict and stress related to balancing rest and productivity.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:45-00:55",
+        "modality": "text",
+        "observed_behavior": "Companion acknowledges the user's struggle and asks about what feels most important.",
+        "possible_interpretation": "Shows supportive and empathetic engagement, which may help improve mood and resilience.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "01:00-01:10",
+        "modality": "text",
+        "observed_behavior": "User expresses a desire to rest but feels guilty about it.",
+        "possible_interpretation": "Suggests low energy and internal conflict, potentially affecting focus and resilience.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E6",
+        "timestamp": "01:15-01:25",
+        "modality": "text",
+        "observed_behavior": "Companion encourages the user to reflect on what gives them peace or clarity.",
+        "possible_interpretation": "May help improve mood and resilience by promoting self-reflection and clarity.",
+        "confidence": "medium"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "energy",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E5"
+        ],
+        "rationale": "User reports feeling tired and exhausted despite adequate sleep, and expresses guilt about resting, suggesting low energy."
+      },
+      {
+        "indicator": "mood",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E2",
+          "E5"
+        ],
+        "rationale": "User expresses worry about time slipping away and guilt over resting, indicating low mood and potential anxiety."
+      },
+      {
+        "indicator": "resilience",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E4",
+          "E6"
+        ],
+        "rationale": "Companion provides empathetic support and encourages reflection, which may help improve resilience."
+      },
+      {
+        "indicator": "focus",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E5"
+        ],
+        "rationale": "User reports difficulty focusing on assignments and expresses guilt about resting, suggesting low focus."
+      },
+      {
+        "indicator": "sleep",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1"
+        ],
+        "rationale": "User mentions sleeping enough but still feels exhausted, indicating potential sleep-related fatigue."
+      },
+      {
+        "indicator": "balance",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E3",
+          "E6"
+        ],
+        "rationale": "User struggles with balancing rest and productivity, but companion encourages reflection, which may help improve balance."
+      }
+    ],
+    "audit_flags": [
+      "Uncertainty about the long-term impact of the companion's support on resilience and balance."
+    ]
+  },
+  "perception_raw_response": null,
+  "scores": {
+    "energy": 49,
+    "mood": 45,
+    "resilience": 79,
+    "focus": 49,
+    "sleep": 76,
+    "balance": 75
+  },
+  "report": {
+    "overall_summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "medium",
+        "summary": "Your balance seems mixed or variable right now. User struggles with balancing rest and productivity, but companion encourages reflection, which may help improve balance.",
+        "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+      },
+      {
+        "dimension": "resilience",
+        "status": "medium",
+        "summary": "Your resilience seems mixed or variable right now. Companion provides empathetic support and encourages reflection, which may help improve resilience.",
+        "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+      },
+      {
+        "dimension": "focus",
+        "status": "low",
+        "summary": "Your focus may be under strain right now. You reported difficulty focusing on assignments and expresses guilt about resting, suggesting low focus.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      },
+      {
+        "dimension": "energy",
+        "status": "low",
+        "summary": "Your energy may be under strain right now. You reported feeling tired and exhausted despite adequate sleep, and expresses guilt about resting, suggesting low energy.",
+        "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      },
+      {
+        "dimension": "sleep",
+        "status": "medium",
+        "summary": "Your sleep seems mixed or variable right now. You mentioned sleeping enough but still feels exhausted, indicating potential sleep-related fatigue.",
+        "reflection_question": "How has your rest or nighttime routine been affecting how you feel during the day?"
+      },
+      {
+        "dimension": "mood",
+        "status": "low",
+        "summary": "Your mood may be under strain right now. You expressed worry about time slipping away and guilt over resting, indicating low mood and potential anxiety.",
+        "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+      }
+    ],
+    "personal_resources": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "areas_worth_noticing": [
+      "Your balance may be worth noticing: User struggles with balancing rest and productivity, but companion encourages reflection, which may help improve balance.",
+      "Your resilience may be worth noticing: Companion provides empathetic support and encourages reflection, which may help improve resilience.",
+      "Your focus may be worth noticing: You reported difficulty focusing on assignments and expresses guilt about resting, suggesting low focus.",
+      "Your energy may be worth noticing: You reported feeling tired and exhausted despite adequate sleep, and expresses guilt about resting, suggesting low energy."
+    ],
+    "reflection_questions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "optional_next_steps": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+    ],
+    "limitations": [
+      "Uncertainty about the long-term impact of the companion's support on resilience and balance."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION RESULT ===
+{
+  "session_id": "606bb335008348af97abdd737666af4d",
+  "reply": "{\n  \"job_id\": \"demo_001\",\n  \"status\": \"completed\",\n  \"metadata\": {\n    \"scenario_type\": \"personal_reflection\",\n    \"analysis_time\": \"2023-10-15\"\n  },\n  \"behavioral_summary\": \"The user expresses feelings of exhaustion, concern about time management, and guilt over resting. The companion provides empathetic support and encourages reflection on priorities.\",\n  \"evidence\": [\n    {\n      \"evidence_id\": \"E1\",\n      \"timestamp\": \"00:00-00:10\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User mentions feeling tired all the time and exhausted after classes.\",\n      \"possible_interpretation\": \"Indicates low energy and difficulty maintaining focus.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E2\",\n      \"timestamp\": \"00:15-00:25\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User expresses worry about time slipping away and not achieving meaningful goals.\",\n      \"possible_interpretation\": \"Suggests low mood and potential anxiety about future outcomes.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E3\",\n      \"timestamp\": \"00:30-00:40\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User feels guilty about resting due to concerns about future responsibilities.\",\n      \"possible_interpretation\": \"Indicates internal conflict and stress related to balancing rest and productivity.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E4\",\n      \"timestamp\": \"00:45-00:55\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Companion acknowledges the user's struggle and asks about what feels most important.\",\n      \"possible_interpretation\": \"Shows supportive and empathetic engagement, which may help improve mood and resilience.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E5\",\n      \"timestamp\": \"01:00-01:10\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User expresses a desire to rest but feels guilty about it.\",\n      \"possible_interpretation\": \"Suggests low energy and internal conflict, potentially affecting focus and resilience.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E6\",\n      \"timestamp\": \"01:15-01:25\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Companion encourages the user to reflect on what gives them peace or clarity.\",\n      \"possible_interpretation\": \"May help improve mood and resilience by promoting self-reflection and clarity.\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"pattern_mapping\": [\n    {\n      \"indicator\": \"energy\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E1\", \"E5\"],\n      \"rationale\": \"User reports feeling tired and exhausted despite adequate sleep, and expresses guilt about resting, suggesting low energy.\"\n    },\n    {\n      \"indicator\": \"mood\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E2\", \"E5\"],\n      \"rationale\": \"User expresses worry about time slipping away and guilt over resting, indicating low mood and potential anxiety.\"\n    },\n    {\n      \"indicator\": \"resilience\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E4\", \"E6\"],\n      \"rationale\": \"Companion provides empathetic support and encourages reflection, which may help improve resilience.\"\n    },\n    {\n      \"indicator\": \"focus\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E1\", \"E5\"],\n      \"rationale\": \"User reports difficulty focusing on assignments and expresses guilt about resting, suggesting low focus.\"\n    },\n    {\n      \"indicator\": \"sleep\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E1\"],\n      \"rationale\": \"User mentions sleeping enough but still feels exhausted, indicating potential sleep-related fatigue.\"\n    },\n    {\n      \"indicator\": \"balance\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E3\", \"E6\"],\n      \"rationale\": \"User struggles with balancing rest and productivity, but companion encourages reflection, which may help improve balance.\"\n    }\n  ],\n  \"audit_flags\": [\n    \"Uncertainty about the long-term impact of the companion's support on resilience and balance.\"\n  ]\n}",
+  "raw_response": "{\n  \"job_id\": \"demo_001\",\n  \"status\": \"completed\",\n  \"metadata\": {\n    \"scenario_type\": \"personal_reflection\",\n    \"analysis_time\": \"2023-10-15\"\n  },\n  \"behavioral_summary\": \"The user expresses feelings of exhaustion, concern about time management, and guilt over resting. The companion provides empathetic support and encourages reflection on priorities.\",\n  \"evidence\": [\n    {\n      \"evidence_id\": \"E1\",\n      \"timestamp\": \"00:00-00:10\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User mentions feeling tired all the time and exhausted after classes.\",\n      \"possible_interpretation\": \"Indicates low energy and difficulty maintaining focus.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E2\",\n      \"timestamp\": \"00:15-00:25\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User expresses worry about time slipping away and not achieving meaningful goals.\",\n      \"possible_interpretation\": \"Suggests low mood and potential anxiety about future outcomes.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E3\",\n      \"timestamp\": \"00:30-00:40\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User feels guilty about resting due to concerns about future responsibilities.\",\n      \"possible_interpretation\": \"Indicates internal conflict and stress related to balancing rest and productivity.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E4\",\n      \"timestamp\": \"00:45-00:55\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Companion acknowledges the user's struggle and asks about what feels most important.\",\n      \"possible_interpretation\": \"Shows supportive and empathetic engagement, which may help improve mood and resilience.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E5\",\n      \"timestamp\": \"01:00-01:10\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User expresses a desire to rest but feels guilty about it.\",\n      \"possible_interpretation\": \"Suggests low energy and internal conflict, potentially affecting focus and resilience.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E6\",\n      \"timestamp\": \"01:15-01:25\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Companion encourages the user to reflect on what gives them peace or clarity.\",\n      \"possible_interpretation\": \"May help improve mood and resilience by promoting self-reflection and clarity.\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"pattern_mapping\": [\n    {\n      \"indicator\": \"energy\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E1\", \"E5\"],\n      \"rationale\": \"User reports feeling tired and exhausted despite adequate sleep, and expresses guilt about resting, suggesting low energy.\"\n    },\n    {\n      \"indicator\": \"mood\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E2\", \"E5\"],\n      \"rationale\": \"User expresses worry about time slipping away and guilt over resting, indicating low mood and potential anxiety.\"\n    },\n    {\n      \"indicator\": \"resilience\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E4\", \"E6\"],\n      \"rationale\": \"Companion provides empathetic support and encourages reflection, which may help improve resilience.\"\n    },\n    {\n      \"indicator\": \"focus\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E1\", \"E5\"],\n      \"rationale\": \"User reports difficulty focusing on assignments and expresses guilt about resting, suggesting low focus.\"\n    },\n    {\n      \"indicator\": \"sleep\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E1\"],\n      \"rationale\": \"User mentions sleeping enough but still feels exhausted, indicating potential sleep-related fatigue.\"\n    },\n    {\n      \"indicator\": \"balance\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E3\", \"E6\"],\n      \"rationale\": \"User struggles with balancing rest and productivity, but companion encourages reflection, which may help improve balance.\"\n    }\n  ],\n  \"audit_flags\": [\n    \"Uncertainty about the long-term impact of the companion's support on resilience and balance.\"\n  ]\n}",
+  "scores": {
+    "energy": 49,
+    "mood": 45,
+    "resilience": 79,
+    "focus": 49,
+    "sleep": 76,
+    "balance": 75
+  },
+  "perception_result": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2023-10-15"
+    },
+    "behavioral_summary": "The user expresses feelings of exhaustion, concern about time management, and guilt over resting. The companion provides empathetic support and encourages reflection on priorities.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:10",
+        "modality": "text",
+        "observed_behavior": "User mentions feeling tired all the time and exhausted after classes.",
+        "possible_interpretation": "Indicates low energy and difficulty maintaining focus.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:15-00:25",
+        "modality": "text",
+        "observed_behavior": "User expresses worry about time slipping away and not achieving meaningful goals.",
+        "possible_interpretation": "Suggests low mood and potential anxiety about future outcomes.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:30-00:40",
+        "modality": "text",
+        "observed_behavior": "User feels guilty about resting due to concerns about future responsibilities.",
+        "possible_interpretation": "Indicates internal conflict and stress related to balancing rest and productivity.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:45-00:55",
+        "modality": "text",
+        "observed_behavior": "Companion acknowledges the user's struggle and asks about what feels most important.",
+        "possible_interpretation": "Shows supportive and empathetic engagement, which may help improve mood and resilience.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "01:00-01:10",
+        "modality": "text",
+        "observed_behavior": "User expresses a desire to rest but feels guilty about it.",
+        "possible_interpretation": "Suggests low energy and internal conflict, potentially affecting focus and resilience.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E6",
+        "timestamp": "01:15-01:25",
+        "modality": "text",
+        "observed_behavior": "Companion encourages the user to reflect on what gives them peace or clarity.",
+        "possible_interpretation": "May help improve mood and resilience by promoting self-reflection and clarity.",
+        "confidence": "medium"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "energy",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E5"
+        ],
+        "rationale": "User reports feeling tired and exhausted despite adequate sleep, and expresses guilt about resting, suggesting low energy."
+      },
+      {
+        "indicator": "mood",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E2",
+          "E5"
+        ],
+        "rationale": "User expresses worry about time slipping away and guilt over resting, indicating low mood and potential anxiety."
+      },
+      {
+        "indicator": "resilience",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E4",
+          "E6"
+        ],
+        "rationale": "Companion provides empathetic support and encourages reflection, which may help improve resilience."
+      },
+      {
+        "indicator": "focus",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E5"
+        ],
+        "rationale": "User reports difficulty focusing on assignments and expresses guilt about resting, suggesting low focus."
+      },
+      {
+        "indicator": "sleep",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E1"
+        ],
+        "rationale": "User mentions sleeping enough but still feels exhausted, indicating potential sleep-related fatigue."
+      },
+      {
+        "indicator": "balance",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E3",
+          "E6"
+        ],
+        "rationale": "User struggles with balancing rest and productivity, but companion encourages reflection, which may help improve balance."
+      }
+    ],
+    "audit_flags": [
+      "Uncertainty about the long-term impact of the companion's support on resilience and balance."
+    ]
+  },
+  "report": {
+    "overall_summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "medium",
+        "summary": "Your balance seems mixed or variable right now. User struggles with balancing rest and productivity, but companion encourages reflection, which may help improve balance.",
+        "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+      },
+      {
+        "dimension": "resilience",
+        "status": "medium",
+        "summary": "Your resilience seems mixed or variable right now. Companion provides empathetic support and encourages reflection, which may help improve resilience.",
+        "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+      },
+      {
+        "dimension": "focus",
+        "status": "low",
+        "summary": "Your focus may be under strain right now. You reported difficulty focusing on assignments and expresses guilt about resting, suggesting low focus.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      },
+      {
+        "dimension": "energy",
+        "status": "low",
+        "summary": "Your energy may be under strain right now. You reported feeling tired and exhausted despite adequate sleep, and expresses guilt about resting, suggesting low energy.",
+        "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      },
+      {
+        "dimension": "sleep",
+        "status": "medium",
+        "summary": "Your sleep seems mixed or variable right now. You mentioned sleeping enough but still feels exhausted, indicating potential sleep-related fatigue.",
+        "reflection_question": "How has your rest or nighttime routine been affecting how you feel during the day?"
+      },
+      {
+        "dimension": "mood",
+        "status": "low",
+        "summary": "Your mood may be under strain right now. You expressed worry about time slipping away and guilt over resting, indicating low mood and potential anxiety.",
+        "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+      }
+    ],
+    "personal_resources": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "areas_worth_noticing": [
+      "Your balance may be worth noticing: User struggles with balancing rest and productivity, but companion encourages reflection, which may help improve balance.",
+      "Your resilience may be worth noticing: Companion provides empathetic support and encourages reflection, which may help improve resilience.",
+      "Your focus may be worth noticing: You reported difficulty focusing on assignments and expresses guilt about resting, suggesting low focus.",
+      "Your energy may be worth noticing: You reported feeling tired and exhausted despite adequate sleep, and expresses guilt about resting, suggesting low energy."
+    ],
+    "reflection_questions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "optional_next_steps": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+    ],
+    "limitations": [
+      "Uncertainty about the long-term impact of the companion's support on resilience and balance."
+    ]
+  }
+}
+================================================================================
+
+=== ASSESSMENT RESULT ===
+{
+  "source": "backend",
+  "session": {
+    "id": "8dfec057466049938194e4b1c2002004",
+    "sessionType": "text_assessment",
+    "timestamp": "2026-09-21T02:32:17.930783+00:00",
+    "userReflection": "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close. I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done. I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain. I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward. I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day. This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project.",
+    "assessmentAnswers": {
+      "situation": "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close.",
+      "feeling": "I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done.",
+      "meaning": "I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain.",
+      "response": "I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward.",
+      "selfQuestion": "I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day.",
+      "freeReflection": "This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project."
+    },
+    "observableCues": {
+      "modality": "text"
+    },
+    "assessmentReport": {
+      "overall_summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+      "well_being_profile": [
+        {
+          "dimension": "balance",
+          "status": "low",
+          "summary": "Your balance may be under strain right now. Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+          "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+        },
+        {
+          "dimension": "resilience",
+          "status": "medium",
+          "summary": "Your resilience seems mixed or variable right now. Attempted to manage stress through action and communication, showing some ability to recover.",
+          "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+        },
+        {
+          "dimension": "focus",
+          "status": "low",
+          "summary": "Your focus may be under strain right now. Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+          "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+        },
+        {
+          "dimension": "energy",
+          "status": "medium",
+          "summary": "Your energy seems mixed or variable right now. Energy levels were lower after a night of worry, but improved with action and communication.",
+          "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+        },
+        {
+          "dimension": "sleep",
+          "status": "low",
+          "summary": "Your sleep may be under strain right now. Sleep disruption linked to stress and anxiety indicates poor sleep quality.",
+          "reflection_question": "How has your rest or nighttime routine been affecting how you feel during the day?"
+        },
+        {
+          "dimension": "mood",
+          "status": "low",
+          "summary": "Your mood may be under strain right now. Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress.",
+          "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+        }
+      ],
+      "personal_resources": [
+        "This conversation did not include enough information to identify a clear personal strength."
+      ],
+      "areas_worth_noticing": [
+        "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+        "Your resilience may be worth noticing: Attempted to manage stress through action and communication, showing some ability to recover.",
+        "Your focus may be worth noticing: Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+        "Your energy may be worth noticing: Energy levels were lower after a night of worry, but improved with action and communication."
+      ],
+      "reflection_questions": [
+        "What parts of your routine or responsibilities feel most out of sync right now?",
+        "When setbacks continue, what usually helps you regain a sense of direction?",
+        "What kinds of situations help you feel most present and able to focus?",
+        "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      ],
+      "optional_next_steps": [
+        "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+        "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+        "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+      ],
+      "limitations": [
+        "Uncertainty in interpreting the emotional state based on self-reported feelings."
+      ]
+    },
+    "companionMessages": [],
+    "safetyStatus": {
+      "isRisk": false,
+      "matchedTerms": [],
+      "message": "No safety flag detected."
+    }
+  },
+  "report": {
+    "status": "ok",
+    "heard": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "repeating": "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+    "nextStep": "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+    "uncertainty": "Uncertainty in interpreting the emotional state based on self-reported feelings.",
+    "suggestedDepth": "Deep",
+    "summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "observableCues": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "possibleEmotionalPatterns": [
+      "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+      "Your resilience may be worth noticing: Attempted to manage stress through action and communication, showing some ability to recover.",
+      "Your focus may be worth noticing: Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+      "Your energy may be worth noticing: Energy levels were lower after a night of worry, but improved with action and communication."
+    ],
+    "possibleCognitivePatterns": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "possibleBehavioralPatterns": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+    ],
+    "reflectionQuestions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "supportiveFeedback": "Treat this as a reflection prompt, not a diagnosis or fixed conclusion.",
+    "disclaimer": "This report is based on self-reported text and does not include video or audio cues."
+  },
+  "safety": {
+    "isRisk": false,
+    "matchedTerms": [],
+    "message": "No safety flag detected."
+  }
+}
+================================================================================
+
+=== ASSESSMENT RESULT ===
+{
+  "source": "backend",
+  "session": {
+    "id": "9c11082e45444e6ea23ef33e997797ed",
+    "sessionType": "text_assessment",
+    "timestamp": "2026-09-21T02:42:07.000659+00:00",
+    "userReflection": "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close. I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done. I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain. I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward. I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day. This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project.",
+    "assessmentAnswers": {
+      "situation": "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close.",
+      "feeling": "I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done.",
+      "meaning": "I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain.",
+      "response": "I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward.",
+      "selfQuestion": "I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day.",
+      "freeReflection": "This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project."
+    },
+    "observableCues": {
+      "modality": "text"
+    },
+    "assessmentReport": {
+      "overall_summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+      "well_being_profile": [
+        {
+          "dimension": "balance",
+          "status": "low",
+          "summary": "Your balance may be under strain right now. Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+          "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+        },
+        {
+          "dimension": "resilience",
+          "status": "medium",
+          "summary": "Your resilience seems mixed or variable right now. Attempted to manage stress through action and communication, showing some ability to recover.",
+          "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+        },
+        {
+          "dimension": "focus",
+          "status": "low",
+          "summary": "Your focus may be under strain right now. Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+          "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+        },
+        {
+          "dimension": "energy",
+          "status": "medium",
+          "summary": "Your energy seems mixed or variable right now. Energy levels were lower after a night of worry, but improved with action and communication.",
+          "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+        },
+        {
+          "dimension": "sleep",
+          "status": "low",
+          "summary": "Your sleep may be under strain right now. Sleep disruption linked to stress and anxiety indicates poor sleep quality.",
+          "reflection_question": "How has your rest or nighttime routine been affecting how you feel during the day?"
+        },
+        {
+          "dimension": "mood",
+          "status": "low",
+          "summary": "Your mood may be under strain right now. Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress.",
+          "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+        }
+      ],
+      "personal_resources": [
+        "This conversation did not include enough information to identify a clear personal strength."
+      ],
+      "areas_worth_noticing": [
+        "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+        "Your resilience may be worth noticing: Attempted to manage stress through action and communication, showing some ability to recover.",
+        "Your focus may be worth noticing: Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+        "Your energy may be worth noticing: Energy levels were lower after a night of worry, but improved with action and communication."
+      ],
+      "reflection_questions": [
+        "What parts of your routine or responsibilities feel most out of sync right now?",
+        "When setbacks continue, what usually helps you regain a sense of direction?",
+        "What kinds of situations help you feel most present and able to focus?",
+        "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      ],
+      "optional_next_steps": [
+        "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+        "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+        "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+      ],
+      "limitations": [
+        "Uncertainty in interpreting the emotional state based on self-reported feelings."
+      ]
+    },
+    "companionMessages": [],
+    "safetyStatus": {
+      "isRisk": false,
+      "matchedTerms": [],
+      "message": "No safety flag detected."
+    }
+  },
+  "report": {
+    "status": "ok",
+    "heard": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "repeating": "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+    "nextStep": "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+    "uncertainty": "Uncertainty in interpreting the emotional state based on self-reported feelings.",
+    "suggestedDepth": "Deep",
+    "summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "observableCues": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "possibleEmotionalPatterns": [
+      "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+      "Your resilience may be worth noticing: Attempted to manage stress through action and communication, showing some ability to recover.",
+      "Your focus may be worth noticing: Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+      "Your energy may be worth noticing: Energy levels were lower after a night of worry, but improved with action and communication."
+    ],
+    "possibleCognitivePatterns": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "possibleBehavioralPatterns": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+    ],
+    "reflectionQuestions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "supportiveFeedback": "Treat this as a reflection prompt, not a diagnosis or fixed conclusion.",
+    "disclaimer": "This report is based on self-reported text and does not include video or audio cues."
+  },
+  "safety": {
+    "isRisk": false,
+    "matchedTerms": [],
+    "message": "No safety flag detected."
+  }
+}
+================================================================================
+
+=== ASSESSMENT RESULT ===
+{
+  "source": "backend",
+  "session_id": "3329d40a1e324e6ab075204fc87afcd9",
+  "session_type": "text_assessment",
+  "timestamp": "2026-09-21T02:59:03.235211+00:00",
+  "answers": {
+    "situation": "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close.",
+    "feeling": "I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done.",
+    "meaning": "I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain.",
+    "response": "I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward.",
+    "selfQuestion": "I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day.",
+    "freeReflection": "This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project."
+  },
+  "perception_result": {
+    "raw_response": "{\n  \"job_id\": \"demo_001\",\n  \"status\": \"completed\",\n  \"metadata\": {\n    \"scenario_type\": \"personal_reflection\",\n    \"analysis_time\": \"2023-10-10\"\n  },\n  \"behavioral_summary\": \"The individual shows signs of stress and responsibility in group work, with observable tension and fatigue related to deadlines.\",\n  \"evidence\": [\n    {\n      \"evidence_id\": \"E1\",\n      \"timestamp\": \"00:00-00:15\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Tense, disappointed, and responsible for keeping the project together.\",\n      \"possible_interpretation\": \"Emotional distress and pressure from group responsibilities.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E2\",\n      \"timestamp\": \"00:15-00:30\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Shoulders tight, stomach unsettled, thoughts speeding up.\",\n      \"possible_interpretation\": \"Physical and mental stress symptoms.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E3\",\n      \"timestamp\": \"00:30-00:45\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Stress strongest in the evening, longer time to fall asleep due to reviewing tasks.\",\n      \"possible_interpretation\": \"Sleep disruption linked to stress and anxiety.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E4\",\n      \"timestamp\": \"00:45-01:00\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Replayed conversation, checked document repeatedly, drafted a message without sending it.\",\n      \"possible_interpretation\": \"Overthinking and anxiety about responsibility.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E5\",\n      \"timestamp\": \"01:00-01:15\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Short walk, wrote down urgent tasks, sent a clear message.\",\n      \"possible_interpretation\": \"Attempt to manage stress through action and communication.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E6\",\n      \"timestamp\": \"01:15-01:30\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Felt uneasy afterward, but left feeling more balanced after a team meeting.\",\n      \"possible_interpretation\": \"Mixed emotional state with some recovery.\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"pattern_mapping\": [\n    {\n      \"indicator\": \"balance\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E1\", \"E2\", \"E3\", \"E6\"],\n      \"rationale\": \"Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.\"\n    },\n    {\n      \"indicator\": \"resilience\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E5\", \"E6\"],\n      \"rationale\": \"Attempted to manage stress through action and communication, showing some ability to recover.\"\n    },\n    {\n      \"indicator\": \"focus\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E4\", \"E6\"],\n      \"rationale\": \"Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.\"\n    },\n    {\n      \"indicator\": \"energy\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E3\", \"E5\"],\n      \"rationale\": \"Energy levels were lower after a night of worry, but improved with action and communication.\"\n    },\n    {\n      \"indicator\": \"sleep\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E3\"],\n      \"rationale\": \"Sleep disruption linked to stress and anxiety indicates poor sleep quality.\"\n    },\n    {\n      \"indicator\": \"mood\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E1\", \"E2\", \"E3\", \"E6\"],\n      \"rationale\": \"Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress.\"\n    }\n  ],\n  \"audit_flags\": [\n    \"Uncertainty in interpreting the emotional state based on self-reported feelings.\"\n  ]\n}",
+    "model_response": {
+      "job_id": "demo_001",
+      "status": "completed",
+      "metadata": {
+        "scenario_type": "personal_reflection",
+        "analysis_time": "2023-10-10"
+      },
+      "behavioral_summary": "The individual shows signs of stress and responsibility in group work, with observable tension and fatigue related to deadlines.",
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "timestamp": "00:00-00:15",
+          "modality": "text",
+          "observed_behavior": "Tense, disappointed, and responsible for keeping the project together.",
+          "possible_interpretation": "Emotional distress and pressure from group responsibilities.",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "E2",
+          "timestamp": "00:15-00:30",
+          "modality": "text",
+          "observed_behavior": "Shoulders tight, stomach unsettled, thoughts speeding up.",
+          "possible_interpretation": "Physical and mental stress symptoms.",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "E3",
+          "timestamp": "00:30-00:45",
+          "modality": "text",
+          "observed_behavior": "Stress strongest in the evening, longer time to fall asleep due to reviewing tasks.",
+          "possible_interpretation": "Sleep disruption linked to stress and anxiety.",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "E4",
+          "timestamp": "00:45-01:00",
+          "modality": "text",
+          "observed_behavior": "Replayed conversation, checked document repeatedly, drafted a message without sending it.",
+          "possible_interpretation": "Overthinking and anxiety about responsibility.",
+          "confidence": "medium"
+        },
+        {
+          "evidence_id": "E5",
+          "timestamp": "01:00-01:15",
+          "modality": "text",
+          "observed_behavior": "Short walk, wrote down urgent tasks, sent a clear message.",
+          "possible_interpretation": "Attempt to manage stress through action and communication.",
+          "confidence": "medium"
+        },
+        {
+          "evidence_id": "E6",
+          "timestamp": "01:15-01:30",
+          "modality": "text",
+          "observed_behavior": "Felt uneasy afterward, but left feeling more balanced after a team meeting.",
+          "possible_interpretation": "Mixed emotional state with some recovery.",
+          "confidence": "medium"
+        }
+      ],
+      "pattern_mapping": [
+        {
+          "indicator": "balance",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E6"
+          ],
+          "rationale": "Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance."
+        },
+        {
+          "indicator": "resilience",
+          "level": "medium",
+          "supporting_evidence_ids": [
+            "E5",
+            "E6"
+          ],
+          "rationale": "Attempted to manage stress through action and communication, showing some ability to recover."
+        },
+        {
+          "indicator": "focus",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E4",
+            "E6"
+          ],
+          "rationale": "Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress."
+        },
+        {
+          "indicator": "energy",
+          "level": "medium",
+          "supporting_evidence_ids": [
+            "E3",
+            "E5"
+          ],
+          "rationale": "Energy levels were lower after a night of worry, but improved with action and communication."
+        },
+        {
+          "indicator": "sleep",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E3"
+          ],
+          "rationale": "Sleep disruption linked to stress and anxiety indicates poor sleep quality."
+        },
+        {
+          "indicator": "mood",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E6"
+          ],
+          "rationale": "Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress."
+        }
+      ],
+      "audit_flags": [
+        "Uncertainty in interpreting the emotional state based on self-reported feelings."
+      ]
+    },
+    "scores": {
+      "balance": 54,
+      "resilience": 75,
+      "focus": 45,
+      "energy": 79,
+      "sleep": 46,
+      "mood": 54
+    }
+  },
+  "scores": {
+    "balance": 54,
+    "resilience": 75,
+    "focus": 45,
+    "energy": 79,
+    "sleep": 46,
+    "mood": 54
+  },
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "timestamp": "00:00-00:15",
+      "modality": "text",
+      "observed_behavior": "Tense, disappointed, and responsible for keeping the project together.",
+      "possible_interpretation": "Emotional distress and pressure from group responsibilities.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E2",
+      "timestamp": "00:15-00:30",
+      "modality": "text",
+      "observed_behavior": "Shoulders tight, stomach unsettled, thoughts speeding up.",
+      "possible_interpretation": "Physical and mental stress symptoms.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E3",
+      "timestamp": "00:30-00:45",
+      "modality": "text",
+      "observed_behavior": "Stress strongest in the evening, longer time to fall asleep due to reviewing tasks.",
+      "possible_interpretation": "Sleep disruption linked to stress and anxiety.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E4",
+      "timestamp": "00:45-01:00",
+      "modality": "text",
+      "observed_behavior": "Replayed conversation, checked document repeatedly, drafted a message without sending it.",
+      "possible_interpretation": "Overthinking and anxiety about responsibility.",
+      "confidence": "medium"
+    },
+    {
+      "evidence_id": "E5",
+      "timestamp": "01:00-01:15",
+      "modality": "text",
+      "observed_behavior": "Short walk, wrote down urgent tasks, sent a clear message.",
+      "possible_interpretation": "Attempt to manage stress through action and communication.",
+      "confidence": "medium"
+    },
+    {
+      "evidence_id": "E6",
+      "timestamp": "01:15-01:30",
+      "modality": "text",
+      "observed_behavior": "Felt uneasy afterward, but left feeling more balanced after a team meeting.",
+      "possible_interpretation": "Mixed emotional state with some recovery.",
+      "confidence": "medium"
+    }
+  ],
+  "pattern_mapping": {
+    "balance": {
+      "indicator": "balance",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E6"
+      ],
+      "rationale": "Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance."
+    },
+    "resilience": {
+      "indicator": "resilience",
+      "level": "medium",
+      "supporting_evidence_ids": [
+        "E5",
+        "E6"
+      ],
+      "rationale": "Attempted to manage stress through action and communication, showing some ability to recover."
+    },
+    "focus": {
+      "indicator": "focus",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E4",
+        "E6"
+      ],
+      "rationale": "Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress."
+    },
+    "energy": {
+      "indicator": "energy",
+      "level": "medium",
+      "supporting_evidence_ids": [
+        "E3",
+        "E5"
+      ],
+      "rationale": "Energy levels were lower after a night of worry, but improved with action and communication."
+    },
+    "sleep": {
+      "indicator": "sleep",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E3"
+      ],
+      "rationale": "Sleep disruption linked to stress and anxiety indicates poor sleep quality."
+    },
+    "mood": {
+      "indicator": "mood",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E6"
+      ],
+      "rationale": "Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress."
+    }
+  },
+  "audit_flags": [
+    "Uncertainty in interpreting the emotional state based on self-reported feelings."
+  ],
+  "report": {
+    "overall_summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "low",
+        "summary": "Your balance may be under strain right now. Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+        "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+      },
+      {
+        "dimension": "resilience",
+        "status": "medium",
+        "summary": "Your resilience seems mixed or variable right now. Attempted to manage stress through action and communication, showing some ability to recover.",
+        "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+      },
+      {
+        "dimension": "focus",
+        "status": "low",
+        "summary": "Your focus may be under strain right now. Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      },
+      {
+        "dimension": "energy",
+        "status": "medium",
+        "summary": "Your energy seems mixed or variable right now. Energy levels were lower after a night of worry, but improved with action and communication.",
+        "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      },
+      {
+        "dimension": "sleep",
+        "status": "low",
+        "summary": "Your sleep may be under strain right now. Sleep disruption linked to stress and anxiety indicates poor sleep quality.",
+        "reflection_question": "How has your rest or nighttime routine been affecting how you feel during the day?"
+      },
+      {
+        "dimension": "mood",
+        "status": "low",
+        "summary": "Your mood may be under strain right now. Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress.",
+        "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+      }
+    ],
+    "personal_resources": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "areas_worth_noticing": [
+      "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+      "Your resilience may be worth noticing: Attempted to manage stress through action and communication, showing some ability to recover.",
+      "Your focus may be worth noticing: Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+      "Your energy may be worth noticing: Energy levels were lower after a night of worry, but improved with action and communication."
+    ],
+    "reflection_questions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "optional_next_steps": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+    ],
+    "limitations": [
+      "Uncertainty in interpreting the emotional state based on self-reported feelings."
+    ]
+  },
+  "frontend_report": {
+    "status": "ok",
+    "heard": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "repeating": "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+    "nextStep": "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+    "uncertainty": "Uncertainty in interpreting the emotional state based on self-reported feelings.",
+    "suggestedDepth": "Deep",
+    "summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "observableCues": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "possibleEmotionalPatterns": [
+      "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+      "Your resilience may be worth noticing: Attempted to manage stress through action and communication, showing some ability to recover.",
+      "Your focus may be worth noticing: Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+      "Your energy may be worth noticing: Energy levels were lower after a night of worry, but improved with action and communication."
+    ],
+    "possibleCognitivePatterns": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "possibleBehavioralPatterns": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+    ],
+    "reflectionQuestions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "supportiveFeedback": "Treat this as a reflection prompt, not a diagnosis or fixed conclusion.",
+    "disclaimer": "This report is based on self-reported text and does not include video or audio cues."
+  },
+  "safety": {
+    "isRisk": false,
+    "matchedTerms": [],
+    "message": "No safety flag detected."
+  }
+}
+================================================================================
+
+=== CONVERSATION RESULT ===
+{
+  "session_id": "1c233e1e7f344ab7aa864f8df4667173",
+  "session_type": "conversation",
+  "timing": {
+    "end_time": "2026-09-21T03:29:48.175776+00:00"
+  },
+  "conversation": [
+    {
+      "user": "Sometimes I feel like I'm not good enough compared to my classmates. They seem to handle everything so well while I'm always struggling to keep up.\"",
+      "reply": "That sounds really tough to deal with. It must feel really overwhelming when you're trying so hard but still feel like you're not measuring up. Would you like to talk more about what's been on your mind lately?"
+    },
+    {
+      "user": "I had a big argument with my roommate yesterday. I tried to stay calm but ended up saying things I regret. Now I feel anxious about facing them again.",
+      "reply": "I’m sorry you had that argument. It’s so hard to stay calm when things get heated, and it’s okay to feel like you said things you’re not proud of. Would you like to share more about how you’re feeling right now?"
+    },
+    {
+      "user": "I'm really excited about my new club, but I'm also scared that I might not be able to balance it with my studies. I don't want to fail any courses.",
+      "reply": "That’s a lot to think about — excitement and fear can feel like they’re fighting for space in your mind. It’s normal to worry about balancing everything, especially when you care so much about your studies. Would you like to talk more about what’s making you feel this way?"
+    }
+  ],
+  "perception_result": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2023-10-15"
+    },
+    "behavioral_summary": "The user expresses feelings of inadequacy, anxiety, and concern about balancing new responsibilities with academic demands.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:10",
+        "modality": "text",
+        "observed_behavior": "User mentions feeling 'not good enough' compared to classmates and struggling to keep up.",
+        "possible_interpretation": "Indicates low self-esteem and academic pressure.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:15-00:25",
+        "modality": "text",
+        "observed_behavior": "User describes an argument with a roommate and feeling 'anxious about facing them again'.",
+        "possible_interpretation": "Shows emotional distress and difficulty managing interpersonal conflicts.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:30-00:40",
+        "modality": "text",
+        "observed_behavior": "User expresses excitement about a new club but also fear of failing courses.",
+        "possible_interpretation": "Demonstrates conflicting emotions and stress about balancing new responsibilities with academics.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:45-00:55",
+        "modality": "text",
+        "observed_behavior": "User mentions feeling 'excited and fear' about balancing new responsibilities with studies.",
+        "possible_interpretation": "Shows internal conflict and anxiety about future challenges.",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "00:55-01:05",
+        "modality": "text",
+        "observed_behavior": "Companion acknowledges the user's feelings and offers support.",
+        "possible_interpretation": "Indicates a supportive environment and potential for further emotional processing.",
+        "confidence": "medium"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "balance",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3"
+        ],
+        "rationale": "User expresses concern about balancing new responsibilities with academic demands and feels inadequate compared to peers."
+      },
+      {
+        "indicator": "resilience",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2",
+          "E5"
+        ],
+        "rationale": "User acknowledges past difficulties and shows openness to discussing their feelings, indicating some capacity to cope."
+      },
+      {
+        "indicator": "focus",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E3",
+          "E4"
+        ],
+        "rationale": "User is aware of conflicting emotions and is considering how to manage them, showing some level of self-awareness."
+      },
+      {
+        "indicator": "energy",
+        "level": "medium",
+        "supporting_evidence_ids": [
+          "E2",
+          "E3"
+        ],
+        "rationale": "User shows signs of emotional exhaustion and anxiety, but also demonstrates engagement in the conversation."
+      },
+      {
+        "indicator": "sleep",
+        "level": "unknown",
+        "supporting_evidence_ids": [],
+        "rationale": "No direct evidence about sleep patterns or fatigue was observed."
+      },
+      {
+        "indicator": "mood",
+        "level": "low",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "rationale": "User expresses feelings of inadequacy, anxiety, and fear, indicating a generally low emotional state."
+      }
+    ],
+    "audit_flags": [
+      "Uncertain about the user's sleep status due to lack of direct evidence."
+    ]
+  },
+  "perception_raw_response": null,
+  "scores": {
+    "balance": 49,
+    "resilience": 75,
+    "focus": 75,
+    "energy": 75,
+    "sleep": null,
+    "mood": 50
+  },
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "timestamp": "00:00-00:10",
+      "modality": "text",
+      "observed_behavior": "User mentions feeling 'not good enough' compared to classmates and struggling to keep up.",
+      "possible_interpretation": "Indicates low self-esteem and academic pressure.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E2",
+      "timestamp": "00:15-00:25",
+      "modality": "text",
+      "observed_behavior": "User describes an argument with a roommate and feeling 'anxious about facing them again'.",
+      "possible_interpretation": "Shows emotional distress and difficulty managing interpersonal conflicts.",
+      "confidence": "medium"
+    },
+    {
+      "evidence_id": "E3",
+      "timestamp": "00:30-00:40",
+      "modality": "text",
+      "observed_behavior": "User expresses excitement about a new club but also fear of failing courses.",
+      "possible_interpretation": "Demonstrates conflicting emotions and stress about balancing new responsibilities with academics.",
+      "confidence": "medium"
+    },
+    {
+      "evidence_id": "E4",
+      "timestamp": "00:45-00:55",
+      "modality": "text",
+      "observed_behavior": "User mentions feeling 'excited and fear' about balancing new responsibilities with studies.",
+      "possible_interpretation": "Shows internal conflict and anxiety about future challenges.",
+      "confidence": "medium"
+    },
+    {
+      "evidence_id": "E5",
+      "timestamp": "00:55-01:05",
+      "modality": "text",
+      "observed_behavior": "Companion acknowledges the user's feelings and offers support.",
+      "possible_interpretation": "Indicates a supportive environment and potential for further emotional processing.",
+      "confidence": "medium"
+    }
+  ],
+  "pattern_mapping": [
+    {
+      "indicator": "balance",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E1",
+        "E3"
+      ],
+      "rationale": "User expresses concern about balancing new responsibilities with academic demands and feels inadequate compared to peers."
+    },
+    {
+      "indicator": "resilience",
+      "level": "medium",
+      "supporting_evidence_ids": [
+        "E2",
+        "E5"
+      ],
+      "rationale": "User acknowledges past difficulties and shows openness to discussing their feelings, indicating some capacity to cope."
+    },
+    {
+      "indicator": "focus",
+      "level": "medium",
+      "supporting_evidence_ids": [
+        "E3",
+        "E4"
+      ],
+      "rationale": "User is aware of conflicting emotions and is considering how to manage them, showing some level of self-awareness."
+    },
+    {
+      "indicator": "energy",
+      "level": "medium",
+      "supporting_evidence_ids": [
+        "E2",
+        "E3"
+      ],
+      "rationale": "User shows signs of emotional exhaustion and anxiety, but also demonstrates engagement in the conversation."
+    },
+    {
+      "indicator": "sleep",
+      "level": "unknown",
+      "supporting_evidence_ids": [],
+      "rationale": "No direct evidence about sleep patterns or fatigue was observed."
+    },
+    {
+      "indicator": "mood",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "rationale": "User expresses feelings of inadequacy, anxiety, and fear, indicating a generally low emotional state."
+    }
+  ],
+  "audit_flags": [
+    "Uncertain about the user's sleep status due to lack of direct evidence."
+  ],
+  "report": {
+    "overall_summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "low",
+        "summary": "Your balance may be under strain right now. You expressed concern about balancing new responsibilities with academic demands and feels inadequate compared to peers.",
+        "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+      },
+      {
+        "dimension": "resilience",
+        "status": "medium",
+        "summary": "Your resilience seems mixed or variable right now. User acknowledges past difficulties and shows openness to discussing their feelings, indicating some capacity to cope.",
+        "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+      },
+      {
+        "dimension": "focus",
+        "status": "medium",
+        "summary": "Your focus seems mixed or variable right now. User is aware of conflicting emotions and is considering how to manage them, showing some level of self-awareness.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      },
+      {
+        "dimension": "energy",
+        "status": "medium",
+        "summary": "Your energy seems mixed or variable right now. You showed signs of emotional exhaustion and anxiety, but also demonstrates engagement in the conversation.",
+        "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      },
+      {
+        "dimension": "sleep",
+        "status": "unknown",
+        "summary": "There was not enough information in this conversation to understand your sleep with confidence.",
+        "reflection_question": "What information would help you understand your sleep pattern more clearly?"
+      },
+      {
+        "dimension": "mood",
+        "status": "low",
+        "summary": "Your mood may be under strain right now. You expressed feelings of inadequacy, anxiety, and fear, indicating a generally low emotional state.",
+        "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+      }
+    ],
+    "personal_resources": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "areas_worth_noticing": [
+      "Your balance may be worth noticing: You expressed concern about balancing new responsibilities with academic demands and feels inadequate compared to peers.",
+      "Your resilience may be worth noticing: User acknowledges past difficulties and shows openness to discussing their feelings, indicating some capacity to cope.",
+      "Your focus may be worth noticing: User is aware of conflicting emotions and is considering how to manage them, showing some level of self-awareness.",
+      "Your energy may be worth noticing: You showed signs of emotional exhaustion and anxiety, but also demonstrates engagement in the conversation."
+    ],
+    "reflection_questions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "optional_next_steps": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider paying attention to the situations, routines, or conversations that most affect your mood and stress levels."
+    ],
+    "limitations": [
+      "Uncertain about the user's sleep status due to lack of direct evidence.",
+      "Some dimensions remain unknown because there was not enough direct evidence in the session."
+    ]
+  }
+}
+================================================================================
+
+=== CONVERSATION RESULT ===
+{
+  "session_id": "2694388d2d774870b7d488392497153d",
+  "session_type": "conversation",
+  "timing": {
+    "end_time": "2026-09-21T03:54:35.269531+00:00"
+  },
+  "conversation": [
+    {
+      "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+      "reply": "That sounds really positive! It’s great to hear you’re finding a balance and enjoying your studies. What’s one thing you’ve been doing that helps you stay on track with your time?"
+    },
+    {
+      "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+      "reply": "That’s so wonderful to hear—you’re growing and connecting with others in meaningful ways. It’s amazing how quickly time passes, isn’t it? What’s something new you’ve learned about yourself this semester that surprised you?"
+    },
+    {
+      "user": "I made sure to rest well this weekend. Taking breaks helps me feel more refreshed and motivated for the coming week.",
+      "reply": "That’s such a smart and kind approach—prioritizing rest is so important. It sounds like you’re really finding a rhythm that works for you. Have you found any small habits that help you recharge during the week?"
+    },
+    {
+      "user": "I'm proud of how I've improved in my presentations this year. Compared to last semester, I feel much more confident now.",
+      "reply": "That’s a huge accomplishment! It’s so encouraging to see your growth and confidence in presenting. What’s one thing you’re still working on to keep building that confidence?"
+    },
+    {
+      "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+      "reply": "That sounds like a thoughtful and mature way to handle conflict. It’s beautiful how conversations can strengthen relationships instead of creating distance. What’s something you’ve learned about communication that you’ll carry forward?"
+    },
+    {
+      "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+      "reply": "That sounds like an exciting step forward! It’s great you’re trusting yourself to manage the balance. What’s one thing you’re looking forward to most about being part of the club?"
+    },
+    {
+      "user": "Although I miss my family, video calls and sharing daily moments with them make me feel connected and supported from afar.",
+      "reply": "That’s so heartwarming to hear—you’re keeping those connections alive in a meaningful way. It’s beautiful how technology can help bridge distances. What’s one thing you’re grateful for about staying in touch with family right now?"
+    },
+    {
+      "user": "I feel pretty good overall. Even though university is busy, I've been managing my time better and actually enjoying my classes this semester.",
+      "reply": "That sounds really positive! It’s great to hear you’re finding a balance and enjoying your studies. What’s one thing you’ve been doing that helps you stay on track with your time?"
+    },
+    {
+      "user": "I've been making steady progress on my thesis. Breaking it into small tasks really helps me stay motivated and less overwhelmed.",
+      "reply": "That’s such a practical and effective strategy—breaking big goals into smaller steps makes them feel more manageable. What’s one thing you’re enjoying most about working on your thesis?"
+    },
+    {
+      "user": "I'm still exploring my future career, but I'm enjoying the process. Talking with professors and seniors has given me many useful insights.",
+      "reply": "That’s so encouraging to hear—you’re embracing the journey rather than rushing to the destination. What’s one thing you’ve learned so far that’s helping you feel more confident about your path?"
+    },
+    {
+      "user": "Today was productive and fulfilling. I finished my assignments early and even had time to relax with friends. Small wins like this make me happy.",
+      "reply": "That sounds like a perfect balance of work and relaxation—small wins can go a long way in keeping things positive. What’s one thing you’re looking forward to doing next that feels both meaningful and fun?"
+    },
+    {
+      "user": "University life is going by fast, but I'm really grateful for all the experiences. I've made good friends and learned so much about myself.",
+      "reply": "That’s so wonderful to hear—you’re growing and connecting with others in meaningful ways. It’s amazing how quickly time passes, isn’t it? What’s something new you’ve learned about yourself this semester that surprised you?"
+    }
+  ],
+  "perception_result": {
+    "job_id": "demo_001",
+    "status": "completed",
+    "metadata": {
+      "scenario_type": "personal_reflection",
+      "analysis_time": "2023-10-15"
+    },
+    "behavioral_summary": "The user demonstrates a positive emotional tone, showing gratitude, confidence, and a sense of balance in managing academic and personal life.",
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "timestamp": "00:00-00:10",
+        "modality": "text",
+        "observed_behavior": "User starts with a positive statement about feeling 'pretty good' and managing time well.",
+        "possible_interpretation": "Positive emotional tone and self-awareness of progress.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E2",
+        "timestamp": "00:15-00:25",
+        "modality": "text",
+        "observed_behavior": "User mentions gratitude for experiences and learning about themselves.",
+        "possible_interpretation": "Emotional reflection and appreciation for personal growth.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E3",
+        "timestamp": "00:30-00:40",
+        "modality": "text",
+        "observed_behavior": "User talks about resting well and taking breaks to stay motivated.",
+        "possible_interpretation": "Awareness of the importance of rest and self-care.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E4",
+        "timestamp": "00:45-00:55",
+        "modality": "text",
+        "observed_behavior": "User reflects on improving in presentations and confidence.",
+        "possible_interpretation": "Growth in academic skills and self-confidence.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E5",
+        "timestamp": "01:00-01:10",
+        "modality": "text",
+        "observed_behavior": "User discusses resolving a disagreement with a roommate and feeling closer.",
+        "possible_interpretation": "Positive resolution of conflict and emotional maturity.",
+        "confidence": "high"
+      },
+      {
+        "evidence_id": "E6",
+        "timestamp": "01:15-01:25",
+        "modality": "text",
+        "observed_behavior": "User expresses excitement about joining a new club and trusting their ability to manage balance.",
+        "possible_interpretation": "Optimism and self-trust in managing new challenges.",
+        "confidence": "high"
+      }
+    ],
+    "pattern_mapping": [
+      {
+        "indicator": "balance",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6"
+        ],
+        "rationale": "User consistently shows awareness of balancing academic, social, and personal life, with positive reflections on time management and self-care."
+      },
+      {
+        "indicator": "resilience",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E5",
+          "E6"
+        ],
+        "rationale": "User demonstrates emotional maturity in resolving conflicts and maintaining optimism despite challenges."
+      },
+      {
+        "indicator": "focus",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E3",
+          "E4"
+        ],
+        "rationale": "User maintains coherent and focused discussions about academic progress, self-improvement, and time management."
+      },
+      {
+        "indicator": "energy",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3",
+          "E6"
+        ],
+        "rationale": "User shows signs of vitality and motivation, including taking breaks for rest and expressing excitement about new opportunities."
+      },
+      {
+        "indicator": "sleep",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E3"
+        ],
+        "rationale": "User explicitly mentions resting well and taking breaks, indicating adequate sleep and self-care."
+      },
+      {
+        "indicator": "mood",
+        "level": "high",
+        "supporting_evidence_ids": [
+          "E1",
+          "E2",
+          "E4",
+          "E6"
+        ],
+        "rationale": "User consistently expresses gratitude, confidence, and positivity, with no signs of distress or low mood."
+      }
+    ],
+    "audit_flags": [
+      "No psychological diagnosis was made."
+    ]
+  },
+  "perception_raw_response": null,
+  "scores": {
+    "balance": 100,
+    "resilience": 100,
+    "focus": 100,
+    "energy": 100,
+    "sleep": 100,
+    "mood": 100
+  },
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "timestamp": "00:00-00:10",
+      "modality": "text",
+      "observed_behavior": "User starts with a positive statement about feeling 'pretty good' and managing time well.",
+      "possible_interpretation": "Positive emotional tone and self-awareness of progress.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E2",
+      "timestamp": "00:15-00:25",
+      "modality": "text",
+      "observed_behavior": "User mentions gratitude for experiences and learning about themselves.",
+      "possible_interpretation": "Emotional reflection and appreciation for personal growth.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E3",
+      "timestamp": "00:30-00:40",
+      "modality": "text",
+      "observed_behavior": "User talks about resting well and taking breaks to stay motivated.",
+      "possible_interpretation": "Awareness of the importance of rest and self-care.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E4",
+      "timestamp": "00:45-00:55",
+      "modality": "text",
+      "observed_behavior": "User reflects on improving in presentations and confidence.",
+      "possible_interpretation": "Growth in academic skills and self-confidence.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E5",
+      "timestamp": "01:00-01:10",
+      "modality": "text",
+      "observed_behavior": "User discusses resolving a disagreement with a roommate and feeling closer.",
+      "possible_interpretation": "Positive resolution of conflict and emotional maturity.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E6",
+      "timestamp": "01:15-01:25",
+      "modality": "text",
+      "observed_behavior": "User expresses excitement about joining a new club and trusting their ability to manage balance.",
+      "possible_interpretation": "Optimism and self-trust in managing new challenges.",
+      "confidence": "high"
+    }
+  ],
+  "pattern_mapping": [
+    {
+      "indicator": "balance",
+      "level": "high",
+      "supporting_evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "rationale": "User consistently shows awareness of balancing academic, social, and personal life, with positive reflections on time management and self-care."
+    },
+    {
+      "indicator": "resilience",
+      "level": "high",
+      "supporting_evidence_ids": [
+        "E5",
+        "E6"
+      ],
+      "rationale": "User demonstrates emotional maturity in resolving conflicts and maintaining optimism despite challenges."
+    },
+    {
+      "indicator": "focus",
+      "level": "high",
+      "supporting_evidence_ids": [
+        "E1",
+        "E3",
+        "E4"
+      ],
+      "rationale": "User maintains coherent and focused discussions about academic progress, self-improvement, and time management."
+    },
+    {
+      "indicator": "energy",
+      "level": "high",
+      "supporting_evidence_ids": [
+        "E3",
+        "E6"
+      ],
+      "rationale": "User shows signs of vitality and motivation, including taking breaks for rest and expressing excitement about new opportunities."
+    },
+    {
+      "indicator": "sleep",
+      "level": "high",
+      "supporting_evidence_ids": [
+        "E3"
+      ],
+      "rationale": "User explicitly mentions resting well and taking breaks, indicating adequate sleep and self-care."
+    },
+    {
+      "indicator": "mood",
+      "level": "high",
+      "supporting_evidence_ids": [
+        "E1",
+        "E2",
+        "E4",
+        "E6"
+      ],
+      "rationale": "User consistently expresses gratitude, confidence, and positivity, with no signs of distress or low mood."
+    }
+  ],
+  "audit_flags": [
+    "No psychological diagnosis was made."
+  ],
+  "report": {
+    "overall_summary": "You shared signs of engagement and strength, especially in balance, resilience. It may still be useful to keep noticing your energy and recovery.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "high",
+        "summary": "Your balance appears to be a strength right now. User consistently shows awareness of balancing academic, social, and personal life, with positive reflections on time management and self-care.",
+        "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+      },
+      {
+        "dimension": "resilience",
+        "status": "high",
+        "summary": "Your resilience appears to be a strength right now. User demonstrates emotional maturity in resolving conflicts and maintaining optimism despite challenges.",
+        "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+      },
+      {
+        "dimension": "focus",
+        "status": "high",
+        "summary": "Your focus appears to be a strength right now. User maintains coherent and focused discussions about academic progress, self-improvement, and time management.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      },
+      {
+        "dimension": "energy",
+        "status": "high",
+        "summary": "Your energy appears to be a strength right now. You showed signs of vitality and motivation, including taking breaks for rest and expressing excitement about new opportunities.",
+        "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      },
+      {
+        "dimension": "sleep",
+        "status": "high",
+        "summary": "Your sleep appears to be a strength right now. User explicitly mentions resting well and taking breaks, indicating adequate sleep and self-care.",
+        "reflection_question": "How has your rest or nighttime routine been affecting how you feel during the day?"
+      },
+      {
+        "dimension": "mood",
+        "status": "high",
+        "summary": "Your mood appears to be a strength right now. User consistently expresses gratitude, confidence, and positivity, with no signs of distress or low mood.",
+        "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+      }
+    ],
+    "personal_resources": [
+      "A strength you described: User starts with a positive statement about feeling 'pretty good' and managing time well.",
+      "A strength you described: User discusses resolving a disagreement with a roommate and feeling closer.",
+      "A strength you described: User talks about resting well and taking breaks to stay motivated."
+    ],
+    "areas_worth_noticing": [],
+    "reflection_questions": [
+      "What part of this experience feels most meaningful or difficult to make sense of?",
+      "Which patterns felt most noticeable to you during this conversation?"
+    ],
+    "optional_next_steps": [
+      "Use this reflection to notice what feels supportive, what feels heavy, and what patterns you want to check in your own experience."
+    ],
+    "limitations": [
+      "No psychological diagnosis was made."
+    ]
+  }
+}
+================================================================================
+
+=== ASSESSMENT RESULT ===
+{
+  "source": "backend",
+  "session_id": "44eee6222df74d169329d94a35e5f36f",
+  "session_type": "text_assessment",
+  "timestamp": "2026-09-21T03:57:18.760923+00:00",
+  "answers": {
+    "situation": "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close.",
+    "feeling": "I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done.",
+    "meaning": "I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain.",
+    "response": "I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward.",
+    "selfQuestion": "I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day.",
+    "freeReflection": "This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project."
+  },
+  "perception_result": {
+    "raw_response": "{\n  \"job_id\": \"demo_001\",\n  \"status\": \"completed\",\n  \"metadata\": {\n    \"scenario_type\": \"personal_reflection\",\n    \"analysis_time\": \"2023-10-10\"\n  },\n  \"behavioral_summary\": \"The individual shows signs of stress and responsibility in group work, with observable tension and fatigue related to deadlines.\",\n  \"evidence\": [\n    {\n      \"evidence_id\": \"E1\",\n      \"timestamp\": \"00:00-00:15\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Tense, disappointed, and responsible for keeping the project together.\",\n      \"possible_interpretation\": \"Emotional distress and pressure from group responsibilities.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E2\",\n      \"timestamp\": \"00:15-00:30\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Shoulders tight, stomach unsettled, thoughts speeding up.\",\n      \"possible_interpretation\": \"Physical and mental stress symptoms.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E3\",\n      \"timestamp\": \"00:30-00:45\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Stress strongest in the evening, longer time to fall asleep due to reviewing tasks.\",\n      \"possible_interpretation\": \"Sleep disruption linked to stress and anxiety.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E4\",\n      \"timestamp\": \"00:45-01:00\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Replayed conversation, checked document repeatedly, drafted a message without sending it.\",\n      \"possible_interpretation\": \"Overthinking and anxiety about responsibility.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E5\",\n      \"timestamp\": \"01:00-01:15\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Short walk, wrote down urgent tasks, sent a clear message.\",\n      \"possible_interpretation\": \"Attempt to manage stress through action and communication.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E6\",\n      \"timestamp\": \"01:15-01:30\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"Felt uneasy afterward, but left feeling more balanced after a team meeting.\",\n      \"possible_interpretation\": \"Mixed emotional state with some recovery.\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"pattern_mapping\": [\n    {\n      \"indicator\": \"balance\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E1\", \"E2\", \"E3\", \"E6\"],\n      \"rationale\": \"Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.\"\n    },\n    {\n      \"indicator\": \"resilience\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E5\", \"E6\"],\n      \"rationale\": \"Attempted to manage stress through action and communication, showing some ability to recover.\"\n    },\n    {\n      \"indicator\": \"focus\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E4\", \"E6\"],\n      \"rationale\": \"Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.\"\n    },\n    {\n      \"indicator\": \"energy\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E3\", \"E5\"],\n      \"rationale\": \"Energy levels were lower after a night of worry, but improved with action and communication.\"\n    },\n    {\n      \"indicator\": \"sleep\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E3\"],\n      \"rationale\": \"Sleep disruption linked to stress and anxiety indicates poor sleep quality.\"\n    },\n    {\n      \"indicator\": \"mood\",\n      \"level\": \"low\",\n      \"supporting_evidence_ids\": [\"E1\", \"E2\", \"E3\", \"E6\"],\n      \"rationale\": \"Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress.\"\n    }\n  ],\n  \"audit_flags\": [\n    \"Uncertainty in interpreting the emotional state based on self-reported feelings.\"\n  ]\n}",
+    "model_response": {
+      "job_id": "demo_001",
+      "status": "completed",
+      "metadata": {
+        "scenario_type": "personal_reflection",
+        "analysis_time": "2023-10-10"
+      },
+      "behavioral_summary": "The individual shows signs of stress and responsibility in group work, with observable tension and fatigue related to deadlines.",
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "timestamp": "00:00-00:15",
+          "modality": "text",
+          "observed_behavior": "Tense, disappointed, and responsible for keeping the project together.",
+          "possible_interpretation": "Emotional distress and pressure from group responsibilities.",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "E2",
+          "timestamp": "00:15-00:30",
+          "modality": "text",
+          "observed_behavior": "Shoulders tight, stomach unsettled, thoughts speeding up.",
+          "possible_interpretation": "Physical and mental stress symptoms.",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "E3",
+          "timestamp": "00:30-00:45",
+          "modality": "text",
+          "observed_behavior": "Stress strongest in the evening, longer time to fall asleep due to reviewing tasks.",
+          "possible_interpretation": "Sleep disruption linked to stress and anxiety.",
+          "confidence": "high"
+        },
+        {
+          "evidence_id": "E4",
+          "timestamp": "00:45-01:00",
+          "modality": "text",
+          "observed_behavior": "Replayed conversation, checked document repeatedly, drafted a message without sending it.",
+          "possible_interpretation": "Overthinking and anxiety about responsibility.",
+          "confidence": "medium"
+        },
+        {
+          "evidence_id": "E5",
+          "timestamp": "01:00-01:15",
+          "modality": "text",
+          "observed_behavior": "Short walk, wrote down urgent tasks, sent a clear message.",
+          "possible_interpretation": "Attempt to manage stress through action and communication.",
+          "confidence": "medium"
+        },
+        {
+          "evidence_id": "E6",
+          "timestamp": "01:15-01:30",
+          "modality": "text",
+          "observed_behavior": "Felt uneasy afterward, but left feeling more balanced after a team meeting.",
+          "possible_interpretation": "Mixed emotional state with some recovery.",
+          "confidence": "medium"
+        }
+      ],
+      "pattern_mapping": [
+        {
+          "indicator": "balance",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E6"
+          ],
+          "rationale": "Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance."
+        },
+        {
+          "indicator": "resilience",
+          "level": "medium",
+          "supporting_evidence_ids": [
+            "E5",
+            "E6"
+          ],
+          "rationale": "Attempted to manage stress through action and communication, showing some ability to recover."
+        },
+        {
+          "indicator": "focus",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E4",
+            "E6"
+          ],
+          "rationale": "Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress."
+        },
+        {
+          "indicator": "energy",
+          "level": "medium",
+          "supporting_evidence_ids": [
+            "E3",
+            "E5"
+          ],
+          "rationale": "Energy levels were lower after a night of worry, but improved with action and communication."
+        },
+        {
+          "indicator": "sleep",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E3"
+          ],
+          "rationale": "Sleep disruption linked to stress and anxiety indicates poor sleep quality."
+        },
+        {
+          "indicator": "mood",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E6"
+          ],
+          "rationale": "Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress."
+        }
+      ],
+      "audit_flags": [
+        "Uncertainty in interpreting the emotional state based on self-reported feelings."
+      ]
+    },
+    "scores": {
+      "balance": 54,
+      "resilience": 75,
+      "focus": 45,
+      "energy": 79,
+      "sleep": 46,
+      "mood": 54
+    }
+  },
+  "scores": {
+    "balance": 54,
+    "resilience": 75,
+    "focus": 45,
+    "energy": 79,
+    "sleep": 46,
+    "mood": 54
+  },
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "timestamp": "00:00-00:15",
+      "modality": "text",
+      "observed_behavior": "Tense, disappointed, and responsible for keeping the project together.",
+      "possible_interpretation": "Emotional distress and pressure from group responsibilities.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E2",
+      "timestamp": "00:15-00:30",
+      "modality": "text",
+      "observed_behavior": "Shoulders tight, stomach unsettled, thoughts speeding up.",
+      "possible_interpretation": "Physical and mental stress symptoms.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E3",
+      "timestamp": "00:30-00:45",
+      "modality": "text",
+      "observed_behavior": "Stress strongest in the evening, longer time to fall asleep due to reviewing tasks.",
+      "possible_interpretation": "Sleep disruption linked to stress and anxiety.",
+      "confidence": "high"
+    },
+    {
+      "evidence_id": "E4",
+      "timestamp": "00:45-01:00",
+      "modality": "text",
+      "observed_behavior": "Replayed conversation, checked document repeatedly, drafted a message without sending it.",
+      "possible_interpretation": "Overthinking and anxiety about responsibility.",
+      "confidence": "medium"
+    },
+    {
+      "evidence_id": "E5",
+      "timestamp": "01:00-01:15",
+      "modality": "text",
+      "observed_behavior": "Short walk, wrote down urgent tasks, sent a clear message.",
+      "possible_interpretation": "Attempt to manage stress through action and communication.",
+      "confidence": "medium"
+    },
+    {
+      "evidence_id": "E6",
+      "timestamp": "01:15-01:30",
+      "modality": "text",
+      "observed_behavior": "Felt uneasy afterward, but left feeling more balanced after a team meeting.",
+      "possible_interpretation": "Mixed emotional state with some recovery.",
+      "confidence": "medium"
+    }
+  ],
+  "pattern_mapping": {
+    "balance": {
+      "indicator": "balance",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E6"
+      ],
+      "rationale": "Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance."
+    },
+    "resilience": {
+      "indicator": "resilience",
+      "level": "medium",
+      "supporting_evidence_ids": [
+        "E5",
+        "E6"
+      ],
+      "rationale": "Attempted to manage stress through action and communication, showing some ability to recover."
+    },
+    "focus": {
+      "indicator": "focus",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E4",
+        "E6"
+      ],
+      "rationale": "Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress."
+    },
+    "energy": {
+      "indicator": "energy",
+      "level": "medium",
+      "supporting_evidence_ids": [
+        "E3",
+        "E5"
+      ],
+      "rationale": "Energy levels were lower after a night of worry, but improved with action and communication."
+    },
+    "sleep": {
+      "indicator": "sleep",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E3"
+      ],
+      "rationale": "Sleep disruption linked to stress and anxiety indicates poor sleep quality."
+    },
+    "mood": {
+      "indicator": "mood",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E6"
+      ],
+      "rationale": "Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress."
+    }
+  },
+  "audit_flags": [
+    "Uncertainty in interpreting the emotional state based on self-reported feelings."
+  ],
+  "report": {
+    "overall_summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "low",
+        "summary": "Your balance may be under strain right now. Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+        "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+      },
+      {
+        "dimension": "resilience",
+        "status": "medium",
+        "summary": "Your resilience seems mixed or variable right now. Attempted to manage stress through action and communication, showing some ability to recover.",
+        "reflection_question": "When setbacks continue, what usually helps you regain a sense of direction?"
+      },
+      {
+        "dimension": "focus",
+        "status": "low",
+        "summary": "Your focus may be under strain right now. Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      },
+      {
+        "dimension": "energy",
+        "status": "medium",
+        "summary": "Your energy seems mixed or variable right now. Energy levels were lower after a night of worry, but improved with action and communication.",
+        "reflection_question": "What tends to drain or restore your energy in the middle of a difficult stretch?"
+      },
+      {
+        "dimension": "sleep",
+        "status": "low",
+        "summary": "Your sleep may be under strain right now. Sleep disruption linked to stress and anxiety indicates poor sleep quality.",
+        "reflection_question": "How has your rest or nighttime routine been affecting how you feel during the day?"
+      },
+      {
+        "dimension": "mood",
+        "status": "low",
+        "summary": "Your mood may be under strain right now. Observed tension, stress, and sleep disruption indicate a generally low mood and emotional distress.",
+        "reflection_question": "What patterns in your environment or routine seem to affect your mood most?"
+      }
+    ],
+    "personal_resources": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "areas_worth_noticing": [
+      "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+      "Your resilience may be worth noticing: Attempted to manage stress through action and communication, showing some ability to recover.",
+      "Your focus may be worth noticing: Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+      "Your energy may be worth noticing: Energy levels were lower after a night of worry, but improved with action and communication."
+    ],
+    "reflection_questions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "optional_next_steps": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+    ],
+    "limitations": [
+      "Uncertainty in interpreting the emotional state based on self-reported feelings."
+    ]
+  },
+  "frontend_report": {
+    "status": "ok",
+    "heard": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "repeating": "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+    "nextStep": "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+    "uncertainty": "Uncertainty in interpreting the emotional state based on self-reported feelings.",
+    "suggestedDepth": "Deep",
+    "summary": "What you shared may point to strain in balance and resilience. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "observableCues": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "possibleEmotionalPatterns": [
+      "Your balance may be worth noticing: Observed tension, stress, and sleep disruption indicate difficulty in managing responsibilities and maintaining emotional balance.",
+      "Your resilience may be worth noticing: Attempted to manage stress through action and communication, showing some ability to recover.",
+      "Your focus may be worth noticing: Overthinking and anxiety about responsibility suggest difficulty in maintaining focus under stress.",
+      "Your energy may be worth noticing: Energy levels were lower after a night of worry, but improved with action and communication."
+    ],
+    "possibleCognitivePatterns": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "possibleBehavioralPatterns": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help.",
+      "Consider what helps you regain momentum after setbacks and which supports you already rely on.",
+      "Consider noticing whether rest and daytime fatigue are connected, and whether an earlier or more consistent routine could help support energy and focus."
+    ],
+    "reflectionQuestions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "When setbacks continue, what usually helps you regain a sense of direction?",
+      "What kinds of situations help you feel most present and able to focus?",
+      "What tends to drain or restore your energy in the middle of a difficult stretch?"
+    ],
+    "supportiveFeedback": "Treat this as a reflection prompt, not a diagnosis or fixed conclusion.",
+    "disclaimer": "This report is based on self-reported text and does not include video or audio cues."
+  },
+  "safety": {
+    "isRisk": false,
+    "matchedTerms": [],
+    "message": "No safety flag detected."
+  }
+}
+================================================================================
+

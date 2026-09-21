@@ -74,15 +74,15 @@ export const fallbackAssessmentAnswers: AssessmentAnswers = {
 
 export const sampleStudentReflection: AssessmentAnswers = {
   situation:
-    "During a group project meeting, two teammates had not finished their parts and the deadline felt close.",
+    "During a group project meeting last week, two teammates had not finished their parts and the deadline was four days away. I ended up reorganizing the task list, taking one unfinished section, and checking the shared document several times that night. This has happened twice this semester when deadlines get close.",
   feeling:
-    "I felt stressed, disappointed, and responsible for keeping the project together.",
+    "I felt tense, disappointed, and responsible for keeping the project together. My shoulders were tight, my stomach felt unsettled, and I noticed my thoughts speeding up. The stress was strongest in the evening, and for the next two nights I took longer to fall asleep because I kept reviewing what still needed to be done.",
   meaning:
-    "I told myself that if I did not step in, the work would fall apart and people might blame me.",
+    "I told myself that if I did not step in, the work would fall apart and people might blame me. Part of me equated being a good teammate with preventing every problem, so asking others to take responsibility felt risky. At the same time, I know the project was not entirely mine and that my prediction about being blamed was not certain.",
   response:
-    "I became quiet in the meeting, then replayed the conversation afterward and drafted a message without sending it.",
+    "I became quiet in the meeting instead of saying that the workload felt uneven. Afterward I replayed the conversation, checked the document repeatedly, and drafted a message without sending it. I eventually took a short walk, wrote down the three tasks that were actually urgent, and sent a clear message asking each person to confirm one deadline. That helped me focus, although I still felt uneasy afterward.",
   selfQuestion:
-    "I want to understand why responsibility and fairness affect me so strongly in group work.",
+    "I want to understand why responsibility and fairness affect me so strongly in group work, why I avoid speaking up until I am overloaded, and how to tell the difference between being helpful and taking over. I also want to learn how to recover after a stressful deadline instead of carrying the tension into my sleep and the next day.",
   freeReflection:
-    "I want to respond clearly without feeling like I have to carry the whole project."
+    "This pattern affects my concentration: I can focus on the assignment, but I lose focus when I start monitoring everyone else's progress. My energy is usually okay in the morning and lower after a night of worry. I sleep about seven hours when deadlines are normal, but closer to five or six during deadline weeks. A recent exception was a team meeting where I stated my concern early; the conversation stayed calm, the workload became clearer, and I left feeling more balanced. I want to practice that earlier, direct response without feeling like I have to carry the whole project."
 };

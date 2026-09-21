@@ -9,32 +9,25 @@ import { MirrorPanel } from "@/components/MirrorPanel";
 import { OceanScene } from "@/components/OceanScene";
 import { ReportVisuals } from "@/components/ReportVisuals";
 import { MirrorReport, fallbackReport } from "@/data/demoReport";
-import { BackendSession, fetchLatestConversationReport, fetchLatestSession } from "@/lib/api-client";
+import { BackendReport, BackendSession, fetchLatestConversationReport, fetchLatestSession } from "@/lib/api-client";
 import { loadReport } from "@/lib/demo-state";
-
-type ConversationReport = {
-  overall_summary?: string;
-  well_being_profile?: Array<{ dimension?: string; status?: string; summary?: string; reflection_question?: string }>;
-  personal_resources?: string[];
-  areas_worth_noticing?: string[];
-  reflection_questions?: string[];
-  optional_next_steps?: string[];
-  limitations?: string[];
-};
 
 export default function ReportPage() {
   const [report, setReport] = useState<MirrorReport>(fallbackReport);
   const [sourceLabel, setSourceLabel] = useState("Loading local backend...");
   const [session, setSession] = useState<BackendSession | null>(null);
-  const [conversationReport, setConversationReport] = useState<ConversationReport | null>(null);
+  const [conversationReport, setConversationReport] = useState<BackendReport | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    const storedConversationReport = window.sessionStorage.getItem("tdg-conversation-report");
+    const reportKind = window.sessionStorage.getItem("tdg-last-report-kind");
+    const storedConversationReport = reportKind === "assessment"
+      ? null
+      : window.sessionStorage.getItem("tdg-conversation-report");
     if (storedConversationReport) {
       try {
-        setConversationReport(JSON.parse(storedConversationReport) as ConversationReport);
+        setConversationReport(JSON.parse(storedConversationReport) as BackendReport);
         setSourceLabel("Conversation report");
         return () => {
           active = false;
@@ -46,9 +39,24 @@ export default function ReportPage() {
 
     async function loadLatestReport() {
       try {
+        if (reportKind === "assessment") {
+          const result = await fetchLatestSession();
+          if (!active) return;
+
+          if (result.session?.assessmentReport) {
+            setConversationReport(result.session.assessmentReport);
+            setSourceLabel("Local backend assessment report");
+          } else {
+            setReport(loadReport());
+            setSession(null);
+            setSourceLabel("Demo fallback: no backend session yet");
+          }
+          return;
+        }
+
         const conversationResult = await fetchLatestConversationReport();
         if (conversationResult.report) {
-          setConversationReport(conversationResult.report as ConversationReport);
+          setConversationReport(conversationResult.report as BackendReport);
           setSourceLabel("Conversation report");
           return;
         }
@@ -57,8 +65,7 @@ export default function ReportPage() {
         if (!active) return;
 
         if (result.session?.assessmentReport) {
-          setReport(result.session.assessmentReport);
-          setSession(result.session);
+          setConversationReport(result.session.assessmentReport);
           setSourceLabel("Local backend report");
         } else {
           setReport(loadReport());
@@ -88,7 +95,7 @@ export default function ReportPage() {
       <OceanScene tone="report" />
       <DemoStatusPanel mode={report.suggestedDepth} />
       <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/">
-        TDG Wellbeing Mirror
+        Back to TDG Wellbeing Mirror
       </Link>
 
       <section className="mx-auto flex min-h-screen max-w-5xl items-center px-5 py-16">
@@ -131,18 +138,18 @@ export default function ReportPage() {
   );
 }
 
-function ConversationReportPage({ report }: { report: ConversationReport }) {
+function ConversationReportPage({ report }: { report: BackendReport }) {
   return (
     <main className="relative min-h-screen overflow-hidden">
       <OceanScene tone="report" />
-      <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/companion">
-        Back to Companion
+      <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/">
+        Back to TDG Wellbeing Mirror
       </Link>
       <section className="mx-auto flex min-h-screen max-w-5xl items-center px-5 py-16">
         <MirrorPanel className="w-full" emerging>
-          <p className="text-sm font-semibold text-reef">Conversation report</p>
+          <p className="text-sm font-semibold text-reef">Reflection report</p>
           <h1 className="mt-3 text-balance text-4xl font-semibold leading-tight text-ink md:text-6xl">
-            What surfaced in your conversation
+            What your reflection brought forward
           </h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-ink/66">{report.overall_summary}</p>
 

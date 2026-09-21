@@ -167,7 +167,7 @@ class ReportAgent:
                     f"You shared signs of engagement and strength, especially in {positive_phrase}. "
                     "It may still be useful to keep noticing your energy and recovery."
                 )
-                return "There is limited information to draw a clear conclusion, so this is best used as a starting point for your own reflection."
+            return "There is limited information to draw a clear conclusion, so this is best used as a starting point for your own reflection."
 
         main_dim = leading[0]
         main_label = DIMENSION_LABELS.get(main_dim, main_dim)

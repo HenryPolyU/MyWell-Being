@@ -57,7 +57,7 @@ export default function MemoryPage() {
       <OceanScene tone="deep" />
       <DemoStatusPanel mode="Deep" variant="dark" />
       <Link className="fixed left-5 top-5 z-10 rounded-full border border-sky-100/18 bg-white/8 px-4 py-2 text-sm font-semibold text-sky-50/72 shadow-soft backdrop-blur transition hover:bg-white/12" href="/">
-        TDG Wellbeing Mirror
+        Back to TDG Wellbeing Mirror
       </Link>
       <section className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-5 py-16">
         <div className="mx-auto max-w-2xl text-center">

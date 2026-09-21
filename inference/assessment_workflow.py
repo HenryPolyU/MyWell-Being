@@ -12,6 +12,8 @@ class AssessmentState(TypedDict, total=False):
     video_path: str
     audio_path: str
     prompt_path: str
+    text_answers: Dict[str, Any]
+    text_run_model: Any
     perception_result: Dict[str, Any]
     scores: Dict[str, Any]
     evidence: List[Dict[str, Any]]
@@ -21,6 +23,20 @@ class AssessmentState(TypedDict, total=False):
 
 
 def _perceive_node(state: AssessmentState) -> AssessmentState:
+    text_answers = state.get("text_answers")
+    if isinstance(text_answers, dict):
+        text_run_model = state.get("text_run_model")
+        if not callable(text_run_model):
+            raise ValueError("text assessment requires a Qwen text model runner")
+        perception_result = PerceptionAgent().perceive_text(text_answers, text_run_model)
+        state["perception_result"] = perception_result
+        state["scores"] = perception_result.get("scores", {})
+        payload = ReportAgent._extract_perception_payload(perception_result)
+        state["evidence"] = payload.get("evidence", []) if isinstance(payload.get("evidence", []), list) else []
+        state["pattern_mapping"] = ReportAgent._extract_pattern_mapping(perception_result)
+        state["audit_flags"] = payload.get("audit_flags", []) if isinstance(payload.get("audit_flags", []), list) else []
+        return state
+
     video_path = state.get("video_path")
     audio_path = state.get("audio_path")
     prompt_path = state.get("prompt_path")
@@ -64,3 +80,8 @@ def run_assessment_pipeline(video_path: str, audio_path: str, prompt_path: str) 
         "audio_path": audio_path,
         "prompt_path": prompt_path,
     })
+
+
+def run_text_assessment_pipeline(answers: Dict[str, Any], run_model: Any) -> Dict[str, Any]:
+    graph = build_assessment_graph().compile()
+    return graph.invoke({"text_answers": answers, "text_run_model": run_model})

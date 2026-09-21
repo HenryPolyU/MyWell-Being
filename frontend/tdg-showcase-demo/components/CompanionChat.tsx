@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FileText, Mic, Send, Square, X } from "lucide-react";
+import { FileText, LoaderCircle, Mic, Send, Sparkles, Square, X } from "lucide-react";
 import {
   ChatMessage,
   CompanionPrompt,
@@ -18,6 +18,7 @@ import {
   sendCompanionMessage,
   startConversation
 } from "@/lib/api-client";
+import { positiveCompanionSample } from "@/data/companionSample";
 import { cx } from "@/lib/utils";
 
 const shallowIntentOrder = ["small_step", "reaction_map", "alternative_view"];
@@ -38,6 +39,8 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
   const [sessionReport, setSessionReport] = useState<CompanionSessionReport | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
+  const [sampleLoading, setSampleLoading] = useState(false);
+  const [sampleIndex, setSampleIndex] = useState(0);
   const [conversationFinished, setConversationFinished] = useState(false);
   const startRequestRef = useRef<ReturnType<typeof startConversation> | null>(null);
 
@@ -71,7 +74,6 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
   async function send(content: string, promptIntent?: string) {
     const trimmed = content.trim();
     if (!trimmed || sending || !sessionId || conversationFinished) return;
-    const turnCount = messages.length;
     setSending(true);
     setMessages((current) => [...current, { role: "user", content: trimmed }]);
     setDraft("");
@@ -99,6 +101,32 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
     send(prompt.message, prompt.intent);
   }
 
+  async function loadSampleConversation() {
+    if (!sessionId || sending || sampleLoading || conversationFinished || sampleIndex >= positiveCompanionSample.length) return;
+    const sampleMessage = positiveCompanionSample[sampleIndex];
+    setSampleLoading(true);
+    setFallbackNotice(`Loading sample ${sampleIndex + 1} of ${positiveCompanionSample.length}...`);
+    try {
+      setMessages((current) => [...current, { role: "user", content: sampleMessage }]);
+      const result = await sendCompanionMessage(sessionId, sampleMessage, mode, "sample_reflection");
+      setMessages((current) => [
+        ...current,
+        {
+          role: "companion",
+          content: shortenResponse(result.reply),
+          meta: { source: "backend", mode }
+        }
+      ]);
+      const nextIndex = sampleIndex + 1;
+      setSampleIndex(nextIndex);
+      setFallbackNotice(nextIndex >= positiveCompanionSample.length ? "Sample conversation complete." : `Sample ${nextIndex} loaded.`);
+    } catch {
+      setFallbackNotice("Sample could not be loaded. Please try again.");
+    } finally {
+      setSampleLoading(false);
+    }
+  }
+
   async function generateSessionReport() {
     if (reportLoading) return;
     setReportLoading(true);
@@ -107,6 +135,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
       const result = await finishConversation(sessionId);
       if (result.report && typeof window !== "undefined") {
         window.sessionStorage.setItem("tdg-conversation-report", JSON.stringify(result.report));
+        window.sessionStorage.setItem("tdg-last-report-kind", "conversation");
       }
       setSessionReport(result.report as CompanionSessionReport);
       setReportOpen(true);
@@ -138,7 +167,16 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
   }
 
   return (
-    <section className={cx("rounded-[2rem] border p-4 shadow-[0_24px_80px_rgba(14,54,72,0.16)] backdrop-blur-2xl md:p-5", mode === "Deep" ? "border-sky-200/20 bg-[#071f34]/82 text-sky-50" : "border-white/55 bg-white/66 text-ink")}>
+    <section className={cx("relative rounded-[2rem] border p-4 shadow-[0_24px_80px_rgba(14,54,72,0.16)] backdrop-blur-2xl md:p-5", mode === "Deep" ? "border-sky-200/20 bg-[#071f34]/82 text-sky-50" : "border-white/55 bg-white/66 text-ink")}>
+      {reportLoading && (
+        <div className={cx("absolute inset-0 z-30 flex items-center justify-center rounded-[2rem] px-5", mode === "Deep" ? "bg-[#071f34]" : "bg-[#edf8f7]")} role="status" aria-live="polite">
+          <div className={cx("flex max-w-sm flex-col items-center rounded-[1.5rem] border px-8 py-7 text-center", mode === "Deep" ? "border-sky-100/20 bg-[#0b2d45] shadow-[0_24px_90px_rgba(4,25,42,0.4)]" : "border-reef/18 bg-white shadow-[0_24px_90px_rgba(17,67,83,0.18)]")}>
+            <LoaderCircle aria-hidden="true" className={cx("h-10 w-10 animate-spin", mode === "Deep" ? "text-cyan-100" : "text-reef")} />
+            <p className={cx("mt-4 text-lg font-semibold", mode === "Deep" ? "text-white" : "text-ink")}>Generating your report</p>
+            <p className={cx("mt-2 text-sm leading-6", mode === "Deep" ? "text-sky-50/68" : "text-ink/58")}>Your conversation is being analyzed. This may take a moment.</p>
+          </div>
+        </div>
+      )}
       <div className="min-h-[22rem] space-y-4">
         <AnimatePresence initial={false}>
           {messages.map((message, index) => (
@@ -175,6 +213,24 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
+        <button
+          className={cx(
+            "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60",
+            mode === "Deep"
+              ? "border-cyan-100/18 bg-cyan-100/8 text-cyan-50/78 hover:bg-cyan-100/14"
+              : "border-reef/18 bg-reef/8 text-reef hover:bg-reef/14"
+          )}
+          disabled={sending || sampleLoading || conversationFinished || !sessionId}
+          onClick={loadSampleConversation}
+          type="button"
+        >
+          <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+          {sampleIndex >= positiveCompanionSample.length
+            ? "Sample complete"
+            : sampleLoading
+              ? "Loading sample..."
+              : `Load sample ${sampleIndex + 1}/${positiveCompanionSample.length}`}
+        </button>
         {prompts.map((prompt) => (
           <button
             className={cx(
@@ -187,7 +243,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
                   ? "border-reef/28 bg-reef/12 text-reef"
                   : "border-white/58 bg-white/46 text-ink/56 hover:bg-white/72"
             )}
-            disabled={sending || conversationFinished}
+            disabled={sending || sampleLoading || conversationFinished}
             key={prompt.intent}
             onClick={() => sendPrompt(prompt)}
             type="button"
@@ -200,11 +256,11 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
       {messages.some((message) => message.role === "user") && !conversationFinished && (
         <button
           className={cx("mt-4 w-full rounded-full border px-4 py-3 text-sm font-semibold transition hover:-translate-y-0.5", mode === "Deep" ? "border-cyan-100/18 bg-cyan-100/8 text-cyan-50/78" : "border-reef/18 bg-reef/8 text-reef")}
-          disabled={reportLoading}
+          disabled={reportLoading || sampleLoading}
           onClick={generateSessionReport}
           type="button"
         >
-          {reportLoading ? "Finishing conversation..." : "Finish conversation and generate report"}
+          {reportLoading ? <><LoaderCircle aria-hidden="true" className="mr-2 inline h-4 w-4 animate-spin" /> Generating report...</> : "Finish conversation and generate report"}
         </button>
       )}
 
@@ -223,7 +279,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
       <div className="mt-4 grid grid-cols-2 gap-2 rounded-full border border-white/36 bg-white/16 p-1">
         <button
           className={cx("inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition", inputMode === "text" ? "bg-white/76 text-ink shadow-soft" : mode === "Deep" ? "text-sky-50/56" : "text-ink/48")}
-          disabled={conversationFinished}
+          disabled={conversationFinished || sampleLoading}
           onClick={() => setInputMode("text")}
           type="button"
         >
@@ -232,7 +288,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         </button>
         <button
           className={cx("inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition", inputMode === "voice" ? "bg-white/76 text-ink shadow-soft" : mode === "Deep" ? "text-sky-50/56" : "text-ink/48")}
-          disabled={conversationFinished}
+          disabled={conversationFinished || sampleLoading}
           onClick={() => setInputMode("voice")}
           type="button"
         >
@@ -256,12 +312,12 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
               ? "border-sky-100/18 bg-white/10 text-white placeholder:text-sky-50/36 focus:border-sky-100/28 focus:ring-sky-100/12"
               : "border-white/60 bg-white/72 text-ink placeholder:text-ink/34 focus:border-reef/40 focus:ring-reef/18"
           )}
-          disabled={conversationFinished}
+          disabled={conversationFinished || sampleLoading}
           onChange={(event) => setDraft(event.target.value)}
           placeholder={mode === "Deep" ? "What feels familiar here?" : "Write a few words..."}
           value={draft}
         />
-        <button className="flex h-12 w-12 items-center justify-center rounded-full bg-reef text-white shadow-glow transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60" disabled={sending || conversationFinished} type="submit">
+        <button className="flex h-12 w-12 items-center justify-center rounded-full bg-reef text-white shadow-glow transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60" disabled={sending || sampleLoading || conversationFinished} type="submit">
           <Send aria-hidden="true" className="h-4 w-4" />
           <span className="sr-only">Send</span>
         </button>
@@ -430,7 +486,7 @@ function SessionReportModal({
             <p className={cx("text-xs font-semibold uppercase tracking-normal", isDeep ? "text-cyan-100/72" : "text-reef")}>
               Executive summary
             </p>
-            <h4 className="mt-2 text-2xl font-semibold">Today's reflection in one sentence</h4>
+            <h4 className="mt-2 text-2xl font-semibold">Today&apos;s reflection in one sentence</h4>
             <p className={cx("mt-3 text-lg leading-8", isDeep ? "text-sky-50/76" : "text-ink/68")}>
               {todaySummary}
             </p>

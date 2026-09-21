@@ -457,3 +457,30 @@
 }
 ================================================================================
 
+=== FRONTEND CONVERSATION REPORT ===
+{
+  "session_id": "88bdc07ae5384b1fa8f1c0cf9eef4295",
+  "timing": {
+    "end_time": "2026-09-17T13:51:04.279920+00:00"
+  },
+  "conversation": [
+    {
+      "user": "I'm proud of how I've improved in my presentations this year. Comparing to last semester, I feel much more confident now.",
+      "reply": "That’s so encouraging to hear! It must feel really good to see yourself grow like that. Have you noticed any specific moments or practices that helped you build that confidence?"
+    },
+    {
+      "user": "I had a small disagreement with my roommate, but we talked it through and understood each other better. It actually brought us closer.",
+      "reply": "That sounds like a beautiful outcome. It’s fascinating how conflicts can sometimes lead to deeper understanding and connection. What did you learn from that experience that you carry with you in other situations?"
+    },
+    {
+      "user": "I'm excited about joining the new club. It might be challenging to balance with studies, but I believe I can handle it well.",
+      "reply": "That sounds like a bold and positive step! It’s great that you’re trusting yourself to manage both your studies and new responsibilities. How are you planning to approach balancing things as the term goes on?"
+    }
+  ],
+  "perception": null,
+  "perception_raw_response": "{\n  \"job_id\": \"demo_001\",\n  \"status\": \"completed\",\n  \"metadata\": {\n    \"scenario_type\": \"personal_reflection\",\n    \"analysis_time\": \"2023-10-15\"\n  },\n  \"behavioral_summary\": \"The user demonstrates confidence, growth, and a proactive attitude towards challenges, with a positive emotional tone throughout the conversation.\",\n  \"evidence\": [\n    {\n      \"evidence_id\": \"E1\",\n      \"timestamp\": \"00:00-00:10\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User expresses pride in their improvement in presentations.\",\n      \"possible_interpretation\": \"Positive self-perception and growth mindset.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E2\",\n      \"timestamp\": \"00:15-00:25\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User reflects on a conflict with a roommate that led to better understanding.\",\n      \"possible_interpretation\": \"Ability to resolve conflicts and grow from challenges.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E3\",\n      \"timestamp\": \"00:30-00:40\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User expresses excitement about joining a new club and confidence in managing responsibilities.\",\n      \"possible_interpretation\": \"Proactive attitude and self-trust in handling new challenges.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E4\",\n      \"timestamp\": \"00:45-00:55\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User acknowledges the challenge of balancing studies and new responsibilities.\",\n      \"possible_interpretation\": \"Awareness of potential difficulties but remains optimistic and proactive.\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"evidence_id\": \"E5\",\n      \"timestamp\": \"00:55-01:05\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User expresses trust in their ability to manage both studies and new responsibilities.\",\n      \"possible_interpretation\": \"Strong self-efficacy and positive outlook.\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"evidence_id\": \"E6\",\n      \"timestamp\": \"01:10-01:20\",\n      \"modality\": \"text\",\n      \"observed_behavior\": \"User asks about planning to balance responsibilities as the term progresses.\",\n      \"possible_interpretation\": \"Proactive approach to problem-solving and time management.\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"pattern_mapping\": [\n    {\n      \"indicator\": \"balance\",\n      \"level\": \"high\",\n      \"supporting_evidence_ids\": [\"E1\", \"E3\", \"E5\"],\n      \"rationale\": \"User shows confidence in managing academic and personal responsibilities, indicating good balance.\"\n    },\n    {\n      \"indicator\": \"resilience\",\n      \"level\": \"high\",\n      \"supporting_evidence_ids\": [\"E2\", \"E5\"],\n      \"rationale\": \"User reflects on resolving a conflict and remains optimistic about future challenges, showing resilience.\"\n    },\n    {\n      \"indicator\": \"focus\",\n      \"level\": \"medium\",\n      \"supporting_evidence_ids\": [\"E3\", \"E4\"],\n      \"rationale\": \"User acknowledges challenges but remains proactive, suggesting moderate focus on balancing responsibilities.\"\n    },",
+  "scores": {},
+  "report": null
+}
+================================================================================
+
