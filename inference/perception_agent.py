@@ -8,10 +8,10 @@ import os
 import yaml
 from pathlib import Path
 
-from .loader import load_frames, load_audio
-from .processor import resize_frames, ensure_frame_count
+from .media import load_frames, load_audio, resize_frames, ensure_frame_count
 from .rubric_scoring import score_all_indicators
 from .validator import validate_response
+from .model_contracts import MultimodalService
 
 class InferenceEngine:
     def __init__(self, config_path: Optional[str] = None):
@@ -189,7 +189,9 @@ class InferenceEngine:
                     tokenizer=tokenizer,
                     sampling=True,
                     temperature=0.7,
-                    max_new_tokens=self.config.get("max_new_tokens", 1024),
+                    max_new_tokens=self.config.get("generation", {}).get(
+                        "multimodal_max_new_tokens", 1024
+                    ),
                     use_image_id=False,
                     max_slice_nums=1,
                     **chat_kwargs,
@@ -234,15 +236,26 @@ class PerceptionAgent(InferenceEngine):
         config_path: Optional[str] = None,
         agent_id: str = "perception",
         prompt_file: Optional[str] = None,
+        multimodal_service: MultimodalService | None = None,
     ):
         super().__init__(config_path=config_path)
         self.agent_id = agent_id
+        self.multimodal_service = multimodal_service
+        generation = self.config.get("generation", {})
+        self.perception_max_new_tokens = generation.get("perception_max_new_tokens", 2048)
         self.prompt_file = prompt_file or str(
             Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
         )
 
     def perceive(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
         """Run perception on inputs and return the same result shape as `run`."""
+        if self.multimodal_service is not None:
+            return self.multimodal_service.analyze(
+                video_path,
+                audio_path,
+                prompt_path,
+                self.config,
+            )
         return self.run(video_path, audio_path, prompt_path)
 
     def perceive_text(
@@ -263,7 +276,7 @@ class PerceptionAgent(InferenceEngine):
             prompt,
             "Perceive this completed written assessment.\n\n" + assessment_text,
             history=None,
-            max_new_tokens=2048,
+            max_new_tokens=self.perception_max_new_tokens,
             do_sample=False,
         )
         model_response = self._normalize_model_response(raw_response)
@@ -335,7 +348,7 @@ class PerceptionAgent(InferenceEngine):
             prompt,
             perception_input,
             history=None,
-            max_new_tokens=2048,
+            max_new_tokens=self.perception_max_new_tokens,
             do_sample=False,
         )
         model_response = self._normalize_model_response(raw_response)

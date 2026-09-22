@@ -1,5 +1,5 @@
 import pytest
-from inference.loader import load_frames, load_audio
+from inference.media import load_frames, load_audio
 
 
 def test_load_frames_missing_file():

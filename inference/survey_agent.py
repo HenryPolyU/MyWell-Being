@@ -11,6 +11,7 @@ from typing import Any, Callable, Optional, Sequence
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging as hf_logging
+from .model_contracts import TextGenerationService
 
 
 DEFAULT_SURVEY_QUESTIONS: tuple[str, ...] = (
@@ -85,12 +86,21 @@ class SurveyAgent:
         questions: Sequence[str] | None = None,
         model_name_or_path: str | None = None,
         prompt_file: str | None = None,
+        text_service: TextGenerationService | None = None,
     ):
+        self.text_service = text_service
         self.questions = tuple(questions or DEFAULT_SURVEY_QUESTIONS)
         self.model_name_or_path = model_name_or_path or self._resolve_default_model_path()
         self.model_backend = self._resolve_default_model_backend(self.model_name_or_path)
         self.prompt_file = prompt_file
         self.routing_prompt = self._load_routing_prompt(prompt_file)
+        self.generation = self._load_generation_settings()
+
+        if self.text_service is not None:
+            self.tokenizer = None
+            self.model = None
+            self._supports_chat_api = False
+            return
 
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.model_name_or_path,
@@ -140,12 +150,10 @@ class SurveyAgent:
                 import yaml
 
                 payload = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-                survey_model_path = payload.get("survey_model_path")
-                if isinstance(survey_model_path, str) and survey_model_path.strip():
-                    return survey_model_path.strip()
-                model_path = payload.get("model_path")
-                if isinstance(model_path, str) and model_path.strip():
-                    return model_path.strip()
+                text_settings = payload.get("models", {}).get("text", {})
+                text_path = text_settings.get("path")
+                if isinstance(text_path, str) and text_path.strip():
+                    return text_path.strip()
             except Exception:
                 pass
 
@@ -162,6 +170,19 @@ class SurveyAgent:
         if "minicpm" in model_path_lower:
             return "minicpm"
         return "generic"
+
+    def _load_generation_settings(self) -> dict[str, int]:
+        config_path = Path(__file__).resolve().parents[1] / "config" / "config.yaml"
+        if not config_path.exists():
+            return {}
+        try:
+            import yaml
+
+            payload = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+            generation = payload.get("generation", {})
+            return generation if isinstance(generation, dict) else {}
+        except Exception:
+            return {}
 
     def _strip_thinking_block(self, text: str) -> str:
         cleaned = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE)
@@ -233,7 +254,17 @@ class SurveyAgent:
                 return None
         return None
 
-    def _run_model(self, system_prompt: str, user_input: str, max_new_tokens: int = 640) -> str:
+    def _run_model(self, system_prompt: str, user_input: str, max_new_tokens: int | None = None) -> str:
+        if max_new_tokens is None:
+            max_new_tokens = self.generation.get("survey_max_new_tokens", 640)
+        if self.text_service is not None:
+            return self.text_service.generate(
+                system_prompt=system_prompt,
+                user_input=user_input,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+            )
+
         msgs = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_input},
@@ -949,7 +980,7 @@ class SurveyAgent:
         model_text = self._run_model(
             system_prompt=self.routing_prompt,
             user_input=self._build_routing_input(profile),
-            max_new_tokens=640,
+            max_new_tokens=None,
         )
         routing_json = self._parse_json_dict(model_text)
         if not isinstance(routing_json, dict):

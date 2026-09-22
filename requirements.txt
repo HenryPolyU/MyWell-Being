@@ -9,13 +9,16 @@
 # Core ML
 torch<=2.8.0
 torchaudio<=2.8.0
-transformers==4.51.0
+transformers>=5.17.0
 accelerate==1.12.0
 safetensors>=0.7.0
 langgraph>=1.2.4
 
 # MiniCPM-o 4.5
 minicpmo-utils[all]>=1.0.5
+
+# Qwen2.5-Omni media inputs
+qwen-omni-utils[decord]>=0.0.9
 
 # Media / Multimodal IO
 Pillow>=10.4.0

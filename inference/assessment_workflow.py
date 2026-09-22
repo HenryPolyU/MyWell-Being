@@ -14,6 +14,7 @@ class AssessmentState(TypedDict, total=False):
     prompt_path: str
     text_answers: Dict[str, Any]
     text_run_model: Any
+    multimodal_service: Any
     perception_result: Dict[str, Any]
     scores: Dict[str, Any]
     evidence: List[Dict[str, Any]]
@@ -43,7 +44,9 @@ def _perceive_node(state: AssessmentState) -> AssessmentState:
     if not video_path or not audio_path or not prompt_path:
         raise ValueError("perceive node requires video_path, audio_path, and prompt_path")
 
-    perception_result = PerceptionAgent().perceive(video_path, audio_path, prompt_path)
+    perception_result = PerceptionAgent(
+        multimodal_service=state.get("multimodal_service")
+    ).perceive(video_path, audio_path, prompt_path)
     state["perception_result"] = perception_result
     state["scores"] = perception_result.get("scores", {}) if isinstance(perception_result, dict) else {}
     payload = ReportAgent._extract_perception_payload(perception_result)
@@ -73,15 +76,43 @@ def build_assessment_graph() -> StateGraph:
     return graph
 
 
-def run_assessment_pipeline(video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
+def run_assessment_pipeline(
+    video_path: str,
+    audio_path: str,
+    prompt_path: str,
+    multimodal_service: Any = None,
+) -> Dict[str, Any]:
+    manager = None
+    if multimodal_service is None:
+        from inference.services import ModelManager
+
+        manager = ModelManager()
+        multimodal_service = manager.multimodal_service()
+
     graph = build_assessment_graph().compile()
-    return graph.invoke({
-        "video_path": video_path,
-        "audio_path": audio_path,
-        "prompt_path": prompt_path,
-    })
+    try:
+        return graph.invoke({
+            "video_path": video_path,
+            "audio_path": audio_path,
+            "prompt_path": prompt_path,
+            "multimodal_service": multimodal_service,
+        })
+    finally:
+        if manager is not None:
+            manager.close()
 
 
-def run_text_assessment_pipeline(answers: Dict[str, Any], run_model: Any) -> Dict[str, Any]:
+def run_text_assessment_pipeline(answers: Dict[str, Any], run_model: Any = None) -> Dict[str, Any]:
+    manager = None
+    if run_model is None:
+        from inference.services import ModelManager
+
+        manager = ModelManager()
+        run_model = manager.text_service().generate
+
     graph = build_assessment_graph().compile()
-    return graph.invoke({"text_answers": answers, "text_run_model": run_model})
+    try:
+        return graph.invoke({"text_answers": answers, "text_run_model": run_model})
+    finally:
+        if manager is not None:
+            manager.close()

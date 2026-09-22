@@ -18,6 +18,7 @@ from inference.conversation_workflow import run_conversation_pipeline
 from inference.perception_agent import PerceptionAgent
 from inference.report_agent import ReportAgent
 from inference.assessment_workflow import run_text_assessment_pipeline
+from inference.services import ModelManager
 
 def _configure_logger() -> logging.Logger:
     results_dir = Path(__file__).resolve().parents[1] / "results"
@@ -46,15 +47,19 @@ logger = _configure_logger()
 sessions: dict[str, dict[str, Any]] = {}
 conversation_start_lock = Lock()
 conversation_agent: ConversationAgent | None = None
+model_manager: ModelManager | None = None
 latest_conversation_result: dict[str, Any] | None = None
 latest_assessment_session: dict[str, Any] | None = None
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    global conversation_agent
-    conversation_agent = ConversationAgent()
+    global conversation_agent, model_manager
+    model_manager = ModelManager()
+    conversation_agent = ConversationAgent(text_service=model_manager.text_service())
     yield
+    model_manager.close()
+    model_manager = None
     conversation_agent = None
 
 
@@ -298,7 +303,11 @@ def start_conversation() -> dict[str, Any]:
             conversation_agent.history.clear()
             session = {
                 "conversation_agent": conversation_agent,
-                "perception_agent": PerceptionAgent(),
+                "perception_agent": PerceptionAgent(
+                    multimodal_service=model_manager.multimodal_service()
+                    if model_manager is not None
+                    else None
+                ),
                 "report_agent": ReportAgent(),
             }
             session_id = uuid4().hex

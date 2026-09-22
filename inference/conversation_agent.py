@@ -8,6 +8,7 @@ from typing import Any, Optional, Dict
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging as hf_logging
 from .rubric_scoring import score_all_indicators
+from .model_contracts import TextGenerationService
 
 
 # Silence known third-party warnings that are noisy in this CLI flow.
@@ -36,12 +37,20 @@ class ConversationAgent:
         self,
         model_name_or_path: str | None = None,
         prompt_file: str | None = None,
+        text_service: TextGenerationService | None = None,
     ):
+        self.text_service = text_service
         self.model_name_or_path = model_name_or_path or self._resolve_default_model_path()
         self.model_backend = self._resolve_default_model_backend(self.model_name_or_path)
         self.prompt_file = prompt_file
         self.system_prompt, self.start_message = self._load_prompt(prompt_file)
         self.history: list[tuple[str, str]] = []
+
+        if self.text_service is not None:
+            self.tokenizer = None
+            self.model = None
+            self._supports_chat_api = False
+            return
 
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.model_name_or_path,
@@ -81,12 +90,10 @@ class ConversationAgent:
                 import yaml
 
                 payload = yaml.safe_load(default_from_config.read_text(encoding="utf-8")) or {}
-                conversation_model_path = payload.get("conversation_model_path")
-                if isinstance(conversation_model_path, str) and conversation_model_path.strip():
-                    return conversation_model_path.strip()
-                model_path = payload.get("model_path")
-                if isinstance(model_path, str) and model_path.strip():
-                    return model_path.strip()
+                text_settings = payload.get("models", {}).get("text", {})
+                text_path = text_settings.get("path")
+                if isinstance(text_path, str) and text_path.strip():
+                    return text_path.strip()
             except Exception:
                 pass
 
@@ -297,10 +304,20 @@ class ConversationAgent:
         system_prompt: str,
         user_input: str,
         history: list[tuple[str, str]] | None,
-        max_new_tokens: int,
+        max_new_tokens: int | None,
         do_sample: bool = True,
         temperature: float = 0.7,
     ) -> str:
+        if self.text_service is not None:
+            return self.text_service.generate(
+                system_prompt=system_prompt,
+                user_input=user_input,
+                history=history,
+                max_new_tokens=max_new_tokens,
+                do_sample=do_sample,
+                temperature=temperature,
+            )
+
         msgs = self._build_messages(system_prompt, user_input, history)
 
         if self._supports_chat_api:
@@ -391,7 +408,7 @@ class ConversationAgent:
         self,
         user_input: str,
         history: list[tuple[str, str]] | None = None,
-        max_new_tokens: int = 128,
+        max_new_tokens: int | None = None,
     ) -> str:
         return self._run_model(
             self.system_prompt,

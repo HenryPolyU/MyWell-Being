@@ -1,10 +1,13 @@
-"""Media loading utilities: video frames and audio."""
-from typing import List, Tuple, Optional
-from PIL import Image
-import cv2
-import os
-import librosa
+"""Media decoding and in-memory preprocessing utilities."""
+from __future__ import annotations
+
 import math
+import os
+from typing import List, Optional, Tuple
+
+import cv2
+import librosa
+from PIL import Image
 
 
 def _select_frame_indices(frame_count: int, max_frames: int) -> List[int]:
@@ -21,18 +24,7 @@ def load_frames(
     max_frames: int = 60,
     max_duration: Optional[float] = None,
 ) -> Tuple[List[Image.Image], float, int, float]:
-    """Load uniformly sampled frames from a video file.
-
-    If the source duration exceeds max_duration, it only loads frames from the
-    first max_duration seconds. The returned duration reflects the effective
-    segment loaded.
-
-    Returns:
-        frames: list of PIL.Image
-        fps: frames-per-second of source
-        frame_count: total frames in source
-        duration: duration of the effective video segment in seconds
-    """
+    """Load uniformly sampled frames from a video file."""
     if not os.path.exists(video_path):
         raise FileNotFoundError(f"Video not found: {video_path}")
 
@@ -52,21 +44,16 @@ def load_frames(
         cap.release()
         return [], fps, frame_count, 0.0
 
-    frame_indices = _select_frame_indices(effective_frame_count, max_frames)
     frames = []
-
-    for frame_index in frame_indices:
+    for frame_index in _select_frame_indices(effective_frame_count, max_frames):
         cap.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
         ret, frame = cap.read()
-        if not ret:
-            continue
-        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        pil_image = Image.fromarray(frame_rgb)
-        frames.append(pil_image)
+        if ret:
+            frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            frames.append(Image.fromarray(frame_rgb))
 
     cap.release()
-    duration = effective_frame_count / fps
-    return frames, fps, frame_count, duration
+    return frames, fps, frame_count, effective_frame_count / fps
 
 
 def load_audio(
@@ -74,16 +61,37 @@ def load_audio(
     sr: int = 16000,
     max_duration: Optional[float] = None,
 ) -> Tuple[object, int, float]:
-    """Load audio and optionally trim to a maximum duration in seconds.
-
-    Returns numpy array, sample rate, and duration.
-    """
+    """Load audio as mono samples at the requested sample rate."""
     if not os.path.exists(audio_path):
         raise FileNotFoundError(f"Audio not found: {audio_path}")
 
     audio, _sr = librosa.load(audio_path, sr=sr, mono=True)
     duration = len(audio) / sr
-    # if max_duration is not None and duration > max_duration:
-    #     audio = audio[: int(max_duration * sr)]
-    #     duration = max_duration
     return audio, sr, duration
+
+
+def resize_frames(
+    frames: List[Image.Image],
+    max_width: int = 800,
+    max_height: int = 800,
+) -> List[Image.Image]:
+    """Resize frames while preserving aspect ratio and avoiding upscaling."""
+    resized = []
+    for image in frames:
+        copy = image.copy()
+        copy.thumbnail((max_width, max_height), Image.LANCZOS)
+        resized.append(copy)
+    return resized
+
+
+def ensure_frame_count(frames: List[Image.Image], target_count: int) -> List[Image.Image]:
+    """Duplicate the final frame until the requested count is reached."""
+    if target_count <= 0:
+        return []
+    if not frames:
+        raise ValueError("No frames available to ensure frame count")
+
+    result = list(frames)
+    while len(result) < target_count:
+        result.append(result[-1].copy())
+    return result[:target_count]

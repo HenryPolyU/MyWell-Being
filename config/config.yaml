@@ -1,9 +1,16 @@
-model_path: ./models/MiniCPM-o-4_5-BNB-Int4
-conversation_model_path: ./models/Qwen3-4B-FP8
-conversation_model_backend: qwen
-survey_model_path: ./models/Qwen3-4B-FP8
+models:
+  text:
+    provider: qwen3
+    path: ./models/Qwen3-4B-FP8
+  multimodal:
+    provider: qwen_omni
+    path: ./models/Qwen2.5-Omni-3B
+generation:
+  conversation_max_new_tokens: 512
+  perception_max_new_tokens: 2048
+  survey_max_new_tokens: 1024
+  multimodal_max_new_tokens: 2048
 max_frames: 30
 max_duration: 300
 interval_seconds: 5
-max_new_tokens: 1024
 response_schema_path: ./schemas/behavioral_report_schema.json

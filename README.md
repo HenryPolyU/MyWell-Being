@@ -28,26 +28,15 @@ This project is currently under active development. The repository will continue
 pip install -r requirements.txt
 ```
 
-3. Download the MiniCPM model files from:
+3. Download the models and place them in the corresponding folders:
 
-https://huggingface.co/ericleigh007/MiniCPM-o-4_5-BNB-Int4/tree/main
+| Model | Download | Folder |
+| --- | --- | --- |
+| Qwen3-4B-FP8 | https://huggingface.co/Qwen/Qwen3-4B-FP8 | `models/Qwen3-4B-FP8` |
+| Qwen2.5-Omni-3B | https://huggingface.co/Qwen/Qwen2.5-Omni-3B/tree/main | `models/Qwen2.5-Omni-3B` |
+| MiniCPM-o-4_5-BNB-Int4 | https://huggingface.co/ericleigh007/MiniCPM-o-4_5-BNB-Int4/tree/main | `models/MiniCPM-o-4_5-BNB-Int4` |
 
-4. Put the downloaded model files in:
-
-models/MiniCPM-o-4_5-BNB-Int4
-
-The repository uses this model for multimodal assessment.
-
-5. Download the Qwen3 conversation model, `Qwen3-4B-FP8`, and put it in:
-
-https://huggingface.co/Qwen/Qwen3-4B-FP8
-
-```text
-models/Qwen3-4B-FP8
-```
-
-The conversation backend loads this model at FastAPI startup. The configured
-path is `conversation_model_path` in `config/config.yaml`.
+The active text and multimodal models are selected in `config/config.yaml`.
 
 ## Run the Conversation App
 
