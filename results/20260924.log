@@ -294,3 +294,151 @@
 }
 ================================================================================
 
+=== ASSESSMENT RESULT ===
+{
+  "source": "backend",
+  "session_id": "a171632353ac48eaa11b01a34558dce2",
+  "session_type": "text_assessment",
+  "timestamp": "2026-09-24T07:22:34.253432+00:00",
+  "answers": {
+    "situation": "A group project deadline felt overwhelming.",
+    "feeling": "I felt tired and frustrated.",
+    "meaning": "I thought I had to carry the responsibility alone.",
+    "response": "I went quiet and replayed the meeting.",
+    "selfQuestion": "Why does fairness feel so personal?",
+    "freeReflection": "I want to respond more clearly next time."
+  },
+  "perception_result": {
+    "raw_response": "{\"behavioral_summary\": \"The participant described pressure and replaying a difficult moment.\", \"evidence\": [{\"evidence_id\": \"E1\", \"timestamp\": \"text\", \"modality\": \"text\", \"observed_behavior\": \"The participant described a stressful deadline.\", \"possible_interpretation\": \"This may indicate pressure.\", \"confidence\": \"medium\"}, {\"evidence_id\": \"E2\", \"timestamp\": \"text\", \"modality\": \"text\", \"observed_behavior\": \"The participant replayed the meeting afterward.\", \"possible_interpretation\": \"This may indicate ongoing reflection.\", \"confidence\": \"medium\"}], \"pattern_mapping\": [{\"indicator\": \"balance\", \"level\": \"low\", \"supporting_evidence_ids\": [\"E1\"], \"rationale\": \"The deadline created pressure.\"}, {\"indicator\": \"focus\", \"level\": \"medium\", \"supporting_evidence_ids\": [\"E2\"], \"rationale\": \"The participant reflected on the event.\"}], \"audit_flags\": [\"Text-only self-report; no video or audio cues were available.\"]}",
+    "model_response": {
+      "behavioral_summary": "The participant described pressure and replaying a difficult moment.",
+      "evidence": [
+        {
+          "evidence_id": "E1",
+          "timestamp": "text",
+          "modality": "text",
+          "observed_behavior": "The participant described a stressful deadline.",
+          "possible_interpretation": "This may indicate pressure.",
+          "confidence": "medium"
+        },
+        {
+          "evidence_id": "E2",
+          "timestamp": "text",
+          "modality": "text",
+          "observed_behavior": "The participant replayed the meeting afterward.",
+          "possible_interpretation": "This may indicate ongoing reflection.",
+          "confidence": "medium"
+        }
+      ],
+      "pattern_mapping": [
+        {
+          "indicator": "balance",
+          "level": "low",
+          "supporting_evidence_ids": [
+            "E1"
+          ],
+          "rationale": "The deadline created pressure."
+        },
+        {
+          "indicator": "focus",
+          "level": "medium",
+          "supporting_evidence_ids": [
+            "E2"
+          ],
+          "rationale": "The participant reflected on the event."
+        }
+      ],
+      "audit_flags": [
+        "Text-only self-report; no video or audio cues were available."
+      ]
+    },
+    "scores": {
+      "balance": 42,
+      "focus": 72
+    }
+  },
+  "scores": {
+    "balance": 42,
+    "focus": 72
+  },
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "timestamp": "text",
+      "modality": "text",
+      "observed_behavior": "The participant described a stressful deadline.",
+      "possible_interpretation": "This may indicate pressure.",
+      "confidence": "medium"
+    },
+    {
+      "evidence_id": "E2",
+      "timestamp": "text",
+      "modality": "text",
+      "observed_behavior": "The participant replayed the meeting afterward.",
+      "possible_interpretation": "This may indicate ongoing reflection.",
+      "confidence": "medium"
+    }
+  ],
+  "pattern_mapping": {
+    "balance": {
+      "indicator": "balance",
+      "level": "low",
+      "supporting_evidence_ids": [
+        "E1"
+      ],
+      "rationale": "The deadline created pressure."
+    },
+    "focus": {
+      "indicator": "focus",
+      "level": "medium",
+      "supporting_evidence_ids": [
+        "E2"
+      ],
+      "rationale": "The participant reflected on the event."
+    }
+  },
+  "audit_flags": [
+    "Text-only self-report; no video or audio cues were available."
+  ],
+  "report": {
+    "overall_summary": "What you shared may point to strain in balance and focus. This is a snapshot of your current experience, not a diagnosis or a fixed assessment.",
+    "well_being_profile": [
+      {
+        "dimension": "balance",
+        "status": "low",
+        "summary": "Your balance may be under strain right now. The deadline created pressure.",
+        "reflection_question": "What parts of your routine or responsibilities feel most out of sync right now?"
+      },
+      {
+        "dimension": "focus",
+        "status": "medium",
+        "summary": "Your focus seems mixed or variable right now. The participant reflected on the event.",
+        "reflection_question": "What kinds of situations help you feel most present and able to focus?"
+      }
+    ],
+    "personal_resources": [
+      "This conversation did not include enough information to identify a clear personal strength."
+    ],
+    "areas_worth_noticing": [
+      "Your balance may be worth noticing: The deadline created pressure.",
+      "Your focus may be worth noticing: The participant reflected on the event."
+    ],
+    "reflection_questions": [
+      "What parts of your routine or responsibilities feel most out of sync right now?",
+      "What kinds of situations help you feel most present and able to focus?"
+    ],
+    "optional_next_steps": [
+      "Consider whether part of the challenge is too much pressure or too little recovery time, and where a small reset could help."
+    ],
+    "limitations": [
+      "Text-only self-report; no video or audio cues were available."
+    ]
+  },
+  "safety": {
+    "isRisk": false,
+    "matchedTerms": [],
+    "message": "No safety flag detected."
+  }
+}
+================================================================================
+

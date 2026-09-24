@@ -31,7 +31,13 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-3. Download the models and place them in the corresponding folders:
+3. Install optional dependencies for local multimodal model inference:
+
+```bash
+python -m pip install -r requirements-models.txt
+```
+
+4. Download the models and place them in the corresponding folders:
 
 | Model | Download | Folder |
 | --- | --- | --- |
