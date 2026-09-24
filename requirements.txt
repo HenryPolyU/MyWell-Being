@@ -34,7 +34,7 @@ Pygments>=2.18.0
 # Data / Schema
 pydantic>=2.11.0
 numpy>=2.2.0
-PyYAML>=6.0.2
+PyYAML>=6.0.3
 
 # Utilities
 tqdm>=4.67.0
