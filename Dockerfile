@@ -7,7 +7,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1
 
 COPY requirements.txt requirements-ci-constraints.txt requirements-qwen.txt ./
-RUN python -m pip install --upgrade pip \
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --upgrade pip \
     && python -m pip install \
         --extra-index-url https://download.pytorch.org/whl/cpu \
         -r requirements.txt \
