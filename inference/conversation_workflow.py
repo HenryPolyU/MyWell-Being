@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, Optional, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from inference.report_agent import ReportAgent
+from inference.system_logging import log_workflow_event, log_workflow_node
 
 
 class ConversationState(TypedDict, total=False):
@@ -21,6 +23,7 @@ class ConversationState(TypedDict, total=False):
     report: Dict[str, Any]
 
 
+@log_workflow_node("conversation", "start")
 def _start_node(state: ConversationState) -> ConversationState:
     message = state.get("message") or {}
     if message.get("type") != "start":
@@ -31,6 +34,7 @@ def _start_node(state: ConversationState) -> ConversationState:
     return {"reply": greeting, "raw_response": greeting}
 
 
+@log_workflow_node("conversation", "converse")
 def _converse_node(state: ConversationState) -> ConversationState:
     message = state.get("message") or {}
     if message.get("type") != "converse":
@@ -46,6 +50,7 @@ def _converse_node(state: ConversationState) -> ConversationState:
     return {"reply": reply, "raw_response": reply}
 
 
+@log_workflow_node("conversation", "perceive")
 def _perceive_node(state: ConversationState) -> ConversationState:
     message = state.get("message") or {}
     if message.get("type") != "perceive":
@@ -75,6 +80,7 @@ def _perceive_node(state: ConversationState) -> ConversationState:
     return result
 
 
+@log_workflow_node("conversation", "report")
 def _report_node(state: ConversationState) -> ConversationState:
     perception_result = state.get("perception_result")
     if not isinstance(perception_result, dict):
@@ -123,9 +129,29 @@ def run_conversation_pipeline(
     report_agent: Any,
     message: Dict[str, Any],
 ) -> Dict[str, Any]:
-    return build_conversation_graph().compile().invoke({
-        "conversation_agent": conversation_agent,
-        "perception_agent": perception_agent,
-        "report_agent": report_agent,
-        "message": message,
-    })
+    log_workflow_event(
+        "conversation",
+        "workflow_start",
+        details={"message_type": message.get("type", "unknown")},
+    )
+    try:
+        result = build_conversation_graph().compile().invoke({
+            "conversation_agent": conversation_agent,
+            "perception_agent": perception_agent,
+            "report_agent": report_agent,
+            "message": message,
+        })
+    except Exception as exc:
+        log_workflow_event(
+            "conversation",
+            "workflow_error",
+            details={"error_type": type(exc).__name__, "error": str(exc)},
+            level=logging.ERROR,
+        )
+        raise
+    log_workflow_event(
+        "conversation",
+        "workflow_end",
+        details={"result_keys": sorted(result.keys())},
+    )
+    return result

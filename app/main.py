@@ -19,10 +19,10 @@ from inference.perception_agent import PerceptionAgent
 from inference.report_agent import ReportAgent
 from inference.assessment_workflow import run_text_assessment_pipeline
 from inference.services import ModelManager
+from inference.system_logging import SYSTEM_LOG_PATH
 
 def _configure_logger() -> logging.Logger:
-    results_dir = Path(__file__).resolve().parents[1] / "results"
-    results_dir.mkdir(parents=True, exist_ok=True)
+    SYSTEM_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     logger = logging.getLogger("mywellbeing")
     logger.setLevel(logging.INFO)
@@ -35,7 +35,7 @@ def _configure_logger() -> logging.Logger:
         stream_handler.setFormatter(formatter)
         logger.addHandler(stream_handler)
 
-        file_handler = logging.FileHandler(results_dir / "workflow.log", encoding="utf-8")
+        file_handler = logging.FileHandler(SYSTEM_LOG_PATH, encoding="utf-8")
         file_handler.setFormatter(formatter)
         logger.addHandler(file_handler)
 

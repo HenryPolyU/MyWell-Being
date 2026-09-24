@@ -6,6 +6,24 @@ model-*.safetensors
 
 input/
 mywellbeing/
+results/
+system.log
+config/config.local.yaml
+
+# Developer-specific settings
+.vscode/settings.json
+.vscode/launch.json
+docker-compose.override.yml
+
+# Local test/build output
+coverage/
+htmlcov/
+.pytest_cache/
+*.coverage
+
+# IDE/editor files
+.idea/
+*.swp
 
 .venv/
 venv/

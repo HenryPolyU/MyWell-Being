@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, List, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from inference.perception_agent import PerceptionAgent
 from inference.report_agent import ReportAgent
+from inference.system_logging import log_workflow_event, log_workflow_node
 
 
 class AssessmentState(TypedDict, total=False):
@@ -23,6 +25,7 @@ class AssessmentState(TypedDict, total=False):
     report: Dict[str, Any]
 
 
+@log_workflow_node("assessment", "perceive")
 def _perceive_node(state: AssessmentState) -> AssessmentState:
     text_answers = state.get("text_answers")
     if isinstance(text_answers, dict):
@@ -58,6 +61,7 @@ def _perceive_node(state: AssessmentState) -> AssessmentState:
     return state
 
 
+@log_workflow_node("assessment", "report")
 def _report_node(state: AssessmentState) -> AssessmentState:
     perception_result = state.get("perception_result", {})
     if not isinstance(perception_result, dict) or not perception_result:
@@ -82,6 +86,7 @@ def run_assessment_pipeline(
     prompt_path: str,
     multimodal_service: Any = None,
 ) -> Dict[str, Any]:
+    log_workflow_event("assessment", "workflow_start", details={"mode": "multimodal"})
     manager = None
     if multimodal_service is None:
         from inference.services import ModelManager
@@ -91,18 +96,29 @@ def run_assessment_pipeline(
 
     graph = build_assessment_graph().compile()
     try:
-        return graph.invoke({
+        result = graph.invoke({
             "video_path": video_path,
             "audio_path": audio_path,
             "prompt_path": prompt_path,
             "multimodal_service": multimodal_service,
         })
+        log_workflow_event("assessment", "workflow_end", details={"result_keys": sorted(result.keys())})
+        return result
+    except Exception as exc:
+        log_workflow_event(
+            "assessment",
+            "workflow_error",
+            details={"error_type": type(exc).__name__, "error": str(exc)},
+            level=logging.ERROR,
+        )
+        raise
     finally:
         if manager is not None:
             manager.close()
 
 
 def run_text_assessment_pipeline(answers: Dict[str, Any], run_model: Any = None) -> Dict[str, Any]:
+    log_workflow_event("assessment", "workflow_start", details={"mode": "text"})
     manager = None
     if run_model is None:
         from inference.services import ModelManager
@@ -112,7 +128,17 @@ def run_text_assessment_pipeline(answers: Dict[str, Any], run_model: Any = None)
 
     graph = build_assessment_graph().compile()
     try:
-        return graph.invoke({"text_answers": answers, "text_run_model": run_model})
+        result = graph.invoke({"text_answers": answers, "text_run_model": run_model})
+        log_workflow_event("assessment", "workflow_end", details={"result_keys": sorted(result.keys())})
+        return result
+    except Exception as exc:
+        log_workflow_event(
+            "assessment",
+            "workflow_error",
+            details={"error_type": type(exc).__name__, "error": str(exc)},
+            level=logging.ERROR,
+        )
+        raise
     finally:
         if manager is not None:
             manager.close()
