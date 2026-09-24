@@ -26,10 +26,12 @@ ENV NODE_ENV=production
 RUN apt-get update \
 	&& apt-get upgrade -y \
 	&& rm -rf /var/lib/apt/lists/*
+RUN npm install --global npm@latest
 
 COPY --from=builder /app/package.json ./package.json
 COPY package-lock.json ./package-lock.json
 RUN npm ci --omit=dev
+RUN npm cache clean --force
 COPY --from=builder /app/.next ./.next
 
 USER node
