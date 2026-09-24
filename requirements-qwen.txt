@@ -1,0 +1,2 @@
+# Runtime dependency for the Qwen2.5-Omni provider selected in config/config.yaml.
+qwen-omni-utils[decord]>=0.0.9

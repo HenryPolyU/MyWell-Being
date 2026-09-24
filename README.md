@@ -88,3 +88,18 @@ http://localhost:3000/companion
 The frontend sends live messages to FastAPI. When `Finish conversation and
 generate report` is selected, the backend runs the Perception Agent and Report
 Agent, then the frontend navigates to `/report`.
+
+## Run with Docker Compose
+
+Docker Compose runs the backend on port `8000` and the frontend on port `3000`:
+
+```bash
+docker compose up --build
+```
+
+The backend image does not contain model weights. Place the downloaded models
+under `models/` before starting Compose; the directory is mounted read-only at
+`/app/models`. The image includes the Qwen Omni runtime utility selected in
+`config/config.yaml`. Results are persisted in the local `results/` directory.
+
+Open the conversation UI at `http://localhost:3000/companion`.

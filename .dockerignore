@@ -1,0 +1,15 @@
+.git
+.github
+.gitignore
+mywellbeing
+.venv
+venv
+__pycache__
+*.pyc
+input
+models
+results
+system.log
+*.log
+frontend/tdg-showcase-demo/node_modules
+frontend/tdg-showcase-demo/.next
