@@ -21,11 +21,14 @@ This project is currently under active development. The repository will continue
 
 ## Getting Started
 
+The project uses Python `3.10.19`, Node.js `20.20.2`, and npm `10.8.2`.
+
 1. Create and activate a Python virtual environment.
 2. Install Python dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
 3. Download the models and place them in the corresponding folders:
@@ -66,7 +69,7 @@ Open a second terminal and run:
 
 ```bash
 cd /path/to/MyWellBeing/frontend/tdg-showcase-demo
-npm install
+npm ci
 npm run dev
 ```
 

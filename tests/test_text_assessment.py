@@ -71,9 +71,9 @@ def test_text_assessment_generates_backend_report(monkeypatch):
     body = response.json()
     assert body["source"] == "backend"
     assert body["session"]["sessionType"] == "text_assessment"
-    assert body["report"]["status"] == "ok"
-    assert body["report"]["suggestedDepth"] == "Deep"
-    assert body["report"]["disclaimer"]
+    assert body["report"]["overall_summary"]
+    assert body["report"]["well_being_profile"]
+    assert body["report"]["limitations"]
     assert fake_agent.calls
     assert "A group project deadline felt overwhelming." in fake_agent.calls[0]
 

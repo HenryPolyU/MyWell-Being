@@ -77,7 +77,7 @@ export function AssessmentStepper() {
   async function submitAnswers(nextAnswers: AssessmentAnswers) {
     setFinishing(true);
     try {
-      const result = await submitAssessment(nextAnswers);
+      await submitAssessment(nextAnswers);
       saveAssessmentAnswers(nextAnswers);
       window.sessionStorage.setItem("tdg-last-report-kind", "assessment");
       setFallbackNotice("Using local backend.");

@@ -184,9 +184,11 @@ export async function fetchLatestSession(): Promise<LatestSessionApiResponse> {
 export async function sendCompanionMessage(
   sessionId: string,
   message: string,
-  _mode?: CompanionMode,
-  _promptIntent?: string
+  mode?: CompanionMode,
+  promptIntent?: string
 ): Promise<CompanionApiResponse> {
+  void mode;
+  void promptIntent;
   return backendFetch<CompanionApiResponse>("/conversation/message", {
     method: "POST",
     body: JSON.stringify({ session_id: sessionId, text: message })
