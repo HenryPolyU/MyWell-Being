@@ -117,3 +117,20 @@
 2026-09-24 15:22:34,262 | INFO | assessment request received
 2026-09-24 15:22:34,262 | INFO | assessment payload keys=['situation', 'feeling', 'meaning', 'response', 'selfQuestion', 'freeReflection']
 2026-09-24 15:22:34,262 | WARNING | assessment rejected because all fields were empty
+2026-09-24 15:39:38,180 | INFO | assessment request received
+2026-09-24 15:39:38,180 | WARNING | assessment rejected because text model is still loading
+2026-09-24 15:39:38,188 | INFO | conversation message received for session=missing
+2026-09-24 15:39:38,196 | INFO | conversation finish requested for session=missing
+2026-09-24 15:39:54,731 | INFO | assessment request received
+2026-09-24 15:39:54,731 | WARNING | assessment rejected because text model is still loading
+2026-09-24 15:39:54,738 | INFO | conversation message received for session=missing
+2026-09-24 15:39:54,745 | INFO | conversation finish requested for session=missing
+2026-09-24 15:39:54,777 | INFO | pipeline-step-test
+2026-09-24 15:39:54,788 | INFO | assessment request received
+2026-09-24 15:39:54,788 | INFO | assessment payload keys=['situation', 'feeling', 'meaning', 'response', 'selfQuestion', 'freeReflection']
+2026-09-24 15:39:54,788 | INFO | starting assessment workflow
+2026-09-24 15:39:54,795 | INFO | assessment workflow completed with keys=['audit_flags', 'evidence', 'pattern_mapping', 'perception_result', 'report', 'scores', 'text_answers', 'text_run_model']
+2026-09-24 15:39:54,795 | INFO | assessment session saved: session_id=ecfc4d716daf4a27969e3c1830ecca64
+2026-09-24 15:39:54,802 | INFO | assessment request received
+2026-09-24 15:39:54,802 | INFO | assessment payload keys=['situation', 'feeling', 'meaning', 'response', 'selfQuestion', 'freeReflection']
+2026-09-24 15:39:54,803 | WARNING | assessment rejected because all fields were empty
