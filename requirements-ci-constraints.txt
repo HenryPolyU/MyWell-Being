@@ -1,0 +1,3 @@
+# Keep GitHub Actions on CPU-only wheels instead of pulling CUDA runtimes.
+torch==2.8.0+cpu
+torchaudio==2.8.0+cpu
