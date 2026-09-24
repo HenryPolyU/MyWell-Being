@@ -17,7 +17,7 @@ langgraph>=1.2.4
 # Media / Multimodal IO
 Pillow>=10.4.0
 opencv-python-headless>=4.10.0
-librosa>=0.10.2
+librosa>=0.11.0
 soundfile>=0.12.1
 
 # Web Service
