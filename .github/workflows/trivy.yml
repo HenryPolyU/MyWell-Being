@@ -23,6 +23,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Build backend image
         uses: docker/build-push-action@v6
         with:
@@ -32,7 +35,7 @@ jobs:
           tags: mywellbeing-backend:scan
 
       - name: Scan backend image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: mywellbeing-backend:scan
           format: table
@@ -48,6 +51,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Build frontend image
         uses: docker/build-push-action@v6
         with:
@@ -59,7 +65,7 @@ jobs:
             NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 
       - name: Scan frontend image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: mywellbeing-frontend:scan
           format: table
