@@ -37,7 +37,7 @@ numpy>=2.2.0
 PyYAML>=6.0.2
 
 # Utilities
-tqdm>=4.67.0
+tqdm>=4.70.1
 
 # Dev / Test
 pytest>=9.0.0
