@@ -1,4 +1,4 @@
-FROM node:20.20.2-bookworm-slim AS dependencies
+FROM node:20-bookworm-slim AS dependencies
 
 WORKDIR /app
 RUN apt-get update \
@@ -7,7 +7,7 @@ RUN apt-get update \
 COPY package.json package-lock.json ./
 RUN npm ci
 
-FROM node:20.20.2-bookworm-slim AS builder
+FROM node:20-bookworm-slim AS builder
 
 WORKDIR /app
 RUN apt-get update \
@@ -19,7 +19,7 @@ ARG NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
 RUN npm run build
 
-FROM node:20.20.2-bookworm-slim AS runner
+FROM node:20-bookworm-slim AS runner
 
 WORKDIR /app
 ENV NODE_ENV=production
@@ -28,7 +28,8 @@ RUN apt-get update \
 	&& rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/node_modules ./node_modules
+COPY package-lock.json ./package-lock.json
+RUN npm ci --omit=dev
 COPY --from=builder /app/.next ./.next
 
 USER node

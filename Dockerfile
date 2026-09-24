@@ -15,7 +15,8 @@ RUN apt-get update \
         --extra-index-url https://download.pytorch.org/whl/cpu \
         -r requirements.txt \
         -c requirements-ci-constraints.txt \
-    && python -m pip install -r requirements-qwen.txt
+    && python -m pip install -r requirements-qwen.txt \
+    && python -m pip install --upgrade "jaraco.context>=6.1.0"
 
 COPY app ./app
 COPY config ./config
