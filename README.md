@@ -104,20 +104,6 @@ under `models/` before starting Compose; the directory is mounted read-only at
 
 Open the conversation UI at `http://localhost:3000/companion`.
 
-## Publish Images to GHCR
-
-The `docker-publish.yml` workflow builds both images on pull requests and
-publishes them to GitHub Container Registry on pushes to `main`/`master` or
-version tags such as `v1.0.0`. Pull requests never publish images.
-
-On a deployment host, authenticate and pull the published images with:
-
-```bash
-echo "$GITHUB_TOKEN" | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
-docker pull ghcr.io/henrypolyu/mywellbeing-backend:latest
-docker pull ghcr.io/henrypolyu/mywellbeing-frontend:latest
-```
-
-The deployment host still needs the model directories mounted at
-`/app/models`; the images contain application code and runtime dependencies,
-not model weights.
+Docker image publishing is intentionally not automated during early
+development. The Dockerfiles and Compose setup remain available for local or
+manual deployment when needed.
