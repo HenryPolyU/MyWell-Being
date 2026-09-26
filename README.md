@@ -19,6 +19,15 @@ This repository contains the backend and experimental implementation for MyWellB
 
 This project is currently under active development. The repository will continue to evolve as the backend pipeline, model integration, and reporting workflow are refined.
 
+## TODO
+
+- [ ] Complete Shadow Conversation and Deep Conversation.
+- [ ] Finish testing the CBT components.
+- [ ] Complete the frontend for the survey module.
+- [ ] Quantize inference for Qwen-Omni models.
+- [ ] Implement user data management and establish a database.
+- [ ] Integrate Docker deployment into the CI/CD pipeline.
+
 ## Getting Started
 
 The project uses Python `3.10.19`, Node.js `20.20.2`, and npm `10.8.2`.
