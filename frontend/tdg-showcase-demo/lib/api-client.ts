@@ -1,7 +1,7 @@
 import { AssessmentAnswers } from "@/data/demoAssessment";
 import { CompanionMode } from "@/data/demoCompanion";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 const REQUEST_TIMEOUT_MS = 300000;
 
 export type BackendSafetyStatus = {
@@ -48,6 +48,31 @@ export type AssessmentApiResponse = {
   session: BackendSession;
   report: BackendReport;
   safety: BackendSafetyStatus;
+};
+
+export type SurveyTestInput = {
+  id: number | string;
+  input: string;
+};
+
+export type SurveyRoutingRequest = {
+  version: string;
+  description: string;
+  test_inputs: SurveyTestInput[];
+};
+
+export type SurveyRouting = {
+  action?: string;
+  therapy_blend?: Array<{
+    framework: string;
+    weight: number;
+  }>;
+  rationale?: string;
+};
+
+export type SurveyRoutingApiResponse = {
+  source: "backend";
+  routing: SurveyRouting;
 };
 
 export type LatestSessionApiResponse = {
@@ -174,6 +199,13 @@ export async function submitAssessment(answers: AssessmentAnswers): Promise<Asse
   return backendFetch<AssessmentApiResponse>("/assessment", {
     method: "POST",
     body: JSON.stringify({ answers })
+  });
+}
+
+export async function submitSurveyRouting(payload: SurveyRoutingRequest): Promise<SurveyRoutingApiResponse> {
+  return backendFetch<SurveyRoutingApiResponse>("/survey/routing", {
+    method: "POST",
+    body: JSON.stringify(payload)
   });
 }
 

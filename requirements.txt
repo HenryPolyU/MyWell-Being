@@ -10,6 +10,7 @@
 torch<=2.8.0
 torchaudio<=2.8.0
 transformers>=5.17.0
+kernels==0.16.0
 accelerate==1.12.0
 safetensors>=0.7.0
 langgraph>=1.2.4

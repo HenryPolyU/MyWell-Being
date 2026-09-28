@@ -1,0 +1,24 @@
+{
+  "version": "survey_inputs_cbt_act_blend_v4",
+  "description": "Scenario-grounded survey inputs for joint CBT + ACT/PPI routing.",
+  "test_inputs": [
+    { "id": 1, "input": "4" },
+    { "id": 2, "input": "3" },
+    { "id": 3, "input": "1" },
+    { "id": 4, "input": "1" },
+    { "id": 5, "input": "0" },
+    { "id": 6, "input": "0" },
+    { "id": 7, "input": "2" },
+    { "id": 8, "input": "1" },
+    { "id": 9, "input": "4" },
+    { "id": 10, "input": "4" },
+    { "id": "P1", "input": "1" },
+    { "id": "P2", "input": "1" },
+    { "id": "P3", "input": "2" },
+    { "id": "P4", "input": "2" },
+    {
+      "id": "C1",
+      "input": "I keep thinking that choosing the wrong internship will ruin my future and prove that I am not capable enough. I have made lists and compared every option, but I still feel stuck because I do not know what I actually want for myself anymore. Part of me wants the secure option my family expects, while another part wants to try work that feels more meaningful. I would like to stop spiralling over every possible mistake and make one decision that feels more like my own."
+    }
+  ]
+}

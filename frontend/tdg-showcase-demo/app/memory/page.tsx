@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { DemoStatusPanel } from "@/components/DemoStatusPanel";
+import { LogoutLink } from "@/components/LogoutLink";
 import { MemoryVisuals } from "@/components/MemoryVisuals";
 import { OceanScene } from "@/components/OceanScene";
 import { nextReflection, patternFragments, patternSentence } from "@/data/demoPatterns";
@@ -56,9 +57,10 @@ export default function MemoryPage() {
     <main className="relative min-h-screen overflow-hidden">
       <OceanScene tone="deep" />
       <DemoStatusPanel mode="Deep" variant="dark" />
-      <Link className="fixed left-5 top-5 z-10 rounded-full border border-sky-100/18 bg-white/8 px-4 py-2 text-sm font-semibold text-sky-50/72 shadow-soft backdrop-blur transition hover:bg-white/12" href="/">
-        Back to TDG Wellbeing Mirror
+      <Link className="fixed left-5 top-5 z-10 rounded-full border border-sky-100/18 bg-white/8 px-4 py-2 text-sm font-semibold text-sky-50/72 shadow-soft backdrop-blur transition hover:bg-white/12" href="/experience">
+        Back to modes
       </Link>
+      <LogoutLink className="fixed right-5 top-16 z-30" />
       <section className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-5 py-16">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold text-sky-100/70">Memory</p>

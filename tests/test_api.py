@@ -1,6 +1,10 @@
+import json
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 import app.main as main_module
+from inference.survey_agent import SurveyAgent
 
 
 def test_health_returns_service_status(monkeypatch):
@@ -13,6 +17,107 @@ def test_health_returns_service_status(monkeypatch):
         "status": "ok",
         "activeConversationSessions": 0,
     }
+
+
+def test_survey_routing_passes_test_inputs_to_survey_agent(monkeypatch):
+    project_root = Path(__file__).resolve().parents[1]
+    payload = json.loads(
+        (project_root / "tests" / "test_inputs_survey_cbt_act_blend.json").read_text(encoding="utf-8")
+    )
+    expected_routing = {
+        "action": "CONTINUE",
+        "therapy_blend": [
+            {"framework": "D_IPT_SFBT", "weight": 0.7},
+            {"framework": "A_CBT", "weight": 0.3},
+        ],
+    }
+
+    class FakeSurveyAgent:
+        saved_result = None
+        log_directory = None
+
+        def route_from_payload(self, received_payload):
+            assert received_payload["test_inputs"] == payload["test_inputs"]
+            return {"routing": expected_routing}
+
+        def save_routing_log(self, result, results_dir):
+            self.saved_result = result
+            self.log_directory = results_dir
+
+    fake_agent = FakeSurveyAgent()
+    monkeypatch.setattr(main_module, "survey_agent", fake_agent)
+
+    response = TestClient(main_module.app).post("/survey/routing", json=payload)
+
+    assert response.status_code == 200
+    assert response.json() == {"source": "backend", "routing": expected_routing}
+    assert fake_agent.saved_result["input_payload"]["test_inputs"] == payload["test_inputs"]
+    assert fake_agent.log_directory == str(project_root / "results")
+
+
+def test_survey_routing_returns_503_while_agent_is_loading(monkeypatch):
+    monkeypatch.setattr(main_module, "survey_agent", None)
+
+    response = TestClient(main_module.app).post(
+        "/survey/routing",
+        json={"test_inputs": []},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Survey agent is still loading"
+
+
+def test_survey_routing_runs_agent_with_fixture_payload(monkeypatch):
+    project_root = Path(__file__).resolve().parents[1]
+    payload = json.loads(
+        (project_root / "tests" / "test_inputs_survey_cbt_act_blend.json").read_text(encoding="utf-8")
+    )
+
+    class FakeTextService:
+        def generate(self, **_kwargs):
+            return json.dumps({
+                "action": "CONTINUE",
+                "therapy_blend": [
+                    {"framework": "D_IPT_SFBT", "weight": 0.7},
+                    {"framework": "A_CBT", "weight": 0.3},
+                ],
+            })
+
+    agent = SurveyAgent(text_service=FakeTextService())
+    monkeypatch.setattr(agent, "save_routing_log", lambda *_args, **_kwargs: "survey_routing.log")
+    monkeypatch.setattr(main_module, "survey_agent", agent)
+
+    response = TestClient(main_module.app).post("/survey/routing", json=payload)
+
+    assert response.status_code == 200
+    routing = response.json()["routing"]
+    assert routing["action"] == "CONTINUE"
+    assert len(routing["therapy_blend"]) == 2
+    assert sum(item["weight"] for item in routing["therapy_blend"]) == 1.0
+
+
+def test_survey_routing_log_contains_submitted_inputs_and_result(tmp_path):
+    routing = {
+        "action": "CONTINUE",
+        "therapy_blend": [
+            {"framework": "D_IPT_SFBT", "weight": 0.7},
+            {"framework": "A_CBT", "weight": 0.3},
+        ],
+    }
+    submitted_inputs = [{"id": 1, "input": "4"}, {"id": "C1", "input": "Test response"}]
+    result = {
+        "input_payload": {"test_inputs": submitted_inputs},
+        "profile": {"pattern_scores": {"A": 7}},
+        "routing": routing,
+    }
+
+    log_path = SurveyAgent(text_service=object()).save_routing_log(result, str(tmp_path))
+
+    log_content = Path(log_path).read_text(encoding="utf-8")
+    assert '"id": 1' in log_content
+    assert '"input": "Test response"' in log_content
+    assert '"framework": "D_IPT_SFBT"' in log_content
+    assert '"weight": 0.3' in log_content
 
 
 def test_latest_session_is_empty_before_assessment(monkeypatch):

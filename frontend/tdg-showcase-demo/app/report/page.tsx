@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/Button";
 import { DemoStatusPanel } from "@/components/DemoStatusPanel";
+import { LogoutLink } from "@/components/LogoutLink";
 import { MirrorPanel } from "@/components/MirrorPanel";
 import { OceanScene } from "@/components/OceanScene";
 import { ReportVisuals } from "@/components/ReportVisuals";
@@ -94,9 +95,10 @@ export default function ReportPage() {
     <main className="relative min-h-screen overflow-hidden">
       <OceanScene tone="report" />
       <DemoStatusPanel mode={report.suggestedDepth} />
-      <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/">
-        Back to TDG Wellbeing Mirror
+      <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/experience">
+        Back to modes
       </Link>
+      <LogoutLink className="fixed right-5 top-16 z-30" />
 
       <section className="mx-auto flex min-h-screen max-w-5xl items-center px-5 py-16">
         <MirrorPanel className="w-full" emerging>
@@ -142,9 +144,11 @@ function ConversationReportPage({ report }: { report: BackendReport }) {
   return (
     <main className="relative min-h-screen overflow-hidden">
       <OceanScene tone="report" />
-      <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/">
-        Back to TDG Wellbeing Mirror
+      <DemoStatusPanel />
+      <Link className="fixed left-5 top-5 z-10 rounded-full border border-white/58 bg-white/46 px-4 py-2 text-sm font-semibold text-ink/62 shadow-soft backdrop-blur transition hover:bg-white/70" href="/experience">
+        Back to modes
       </Link>
+      <LogoutLink className="fixed right-5 top-16 z-30" />
       <section className="mx-auto flex min-h-screen max-w-5xl items-center px-5 py-16">
         <MirrorPanel className="w-full" emerging>
           <p className="text-sm font-semibold text-reef">Reflection report</p>

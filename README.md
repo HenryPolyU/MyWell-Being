@@ -23,7 +23,7 @@ This project is currently under active development. The repository will continue
 
 - [ ] Complete Shadow Conversation and Deep Conversation.
 - [ ] Finish testing the CBT components.
-- [ ] Complete the frontend for the survey module.
+- [x] Complete the frontend for the survey module.
 - [ ] Quantize inference for Qwen-Omni models.
 - [ ] Implement user data management and establish a database.
 - [ ] Integrate Docker deployment into the CI/CD pipeline.

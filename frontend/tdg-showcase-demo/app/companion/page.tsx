@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CompanionChat } from "@/components/CompanionChat";
 import { DemoStatusPanel } from "@/components/DemoStatusPanel";
 import { DiveTransition } from "@/components/DiveTransition";
+import { LogoutLink } from "@/components/LogoutLink";
 import { MirrorPanel } from "@/components/MirrorPanel";
 import { OceanScene } from "@/components/OceanScene";
 import { CompanionMode } from "@/data/demoCompanion";
@@ -49,9 +50,10 @@ export default function CompanionPage() {
       <OceanScene tone={deep ? "deep" : "shallow"} />
       <DiveTransition active={diveActive} />
       <DemoStatusPanel mode={depth} variant={deep ? "dark" : "light"} />
-      <Link className={cx("fixed left-5 top-5 z-10 rounded-full border px-4 py-2 text-sm font-semibold shadow-soft backdrop-blur transition", deep ? "border-sky-100/40 bg-[#061a2d]/78 text-white hover:bg-[#08263e]" : "border-white/58 bg-white/46 text-ink/62 hover:bg-white/70")} href="/">
-        Back to TDG Wellbeing Mirror
+      <Link className={cx("fixed left-5 top-5 z-10 rounded-full border px-4 py-2 text-sm font-semibold shadow-soft backdrop-blur transition", deep ? "border-sky-100/40 bg-[#061a2d]/78 text-white hover:bg-[#08263e]" : "border-white/58 bg-white/46 text-ink/62 hover:bg-white/70")} href="/experience">
+        Back to modes
       </Link>
+      <LogoutLink className="fixed right-5 top-16 z-30" />
       <section className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-5 py-16">
         <div className="mx-auto mb-6 max-w-2xl text-center">
           <p className={deep ? "text-sm font-semibold text-sky-100/70" : "text-sm font-semibold text-reef"}>

@@ -975,6 +975,13 @@ class SurveyAgent:
 
     def route_from_input_file(self, input_file: str = "./tests/test_inputs_survey.json") -> dict[str, Any]:
         payload = self._load_survey_input_payload(input_file)
+        return self.route_from_payload(payload, input_file=input_file)
+
+    def route_from_payload(
+        self,
+        payload: dict[str, Any],
+        input_file: str | None = None,
+    ) -> dict[str, Any]:
         profile = self._convert_inputs_to_profile(payload)
 
         model_text = self._run_model(
@@ -987,12 +994,14 @@ class SurveyAgent:
             routing_json = self._rule_based_fallback(profile)
         routing_json = self._apply_hard_routing_rules(profile, routing_json)
 
-        return {
-            "input_file": input_file,
+        result = {
             "profile": profile,
             "routing": routing_json,
             "raw_model_response": model_text,
         }
+        if input_file is not None:
+            result["input_file"] = input_file
+        return result
 
     def save_routing_result(self, result: dict[str, Any], output_path: str = "./results/survey_routing_result.json") -> str:
         path = Path(output_path)
@@ -1007,22 +1016,25 @@ class SurveyAgent:
 
         profile = result.get("profile", {}) if isinstance(result, dict) else {}
         routing = result.get("routing", {}) if isinstance(result, dict) else {}
+        input_payload = result.get("input_payload", {}) if isinstance(result, dict) else {}
         pattern_scores = profile.get("pattern_scores", {}) if isinstance(profile, dict) else {}
         preference_text = profile.get("preference_text", {}) if isinstance(profile, dict) else {}
         open_response = profile.get("open_response", "") if isinstance(profile, dict) else ""
 
         entry = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "result_file": str(results_path / "survey_routing_result.json"),
             "result": result,
         }
 
         with log_path.open("a", encoding="utf-8") as f:
             f.write("=== SURVEY ROUTING ===\n")
             f.write(f"timestamp: {entry['timestamp']}\n")
-            f.write(f"result_file: {entry['result_file']}\n")
             f.write(f"input_file: {result.get('input_file', '')}\n")
             f.write("\n")
+            if isinstance(input_payload, dict) and input_payload.get("test_inputs"):
+                f.write("test_inputs:\n")
+                f.write(json.dumps(input_payload["test_inputs"], ensure_ascii=False, indent=2))
+                f.write("\n\n")
             f.write("pattern_scores:\n")
             f.write(json.dumps(pattern_scores, ensure_ascii=False, indent=2))
             f.write("\n")

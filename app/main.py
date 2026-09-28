@@ -19,6 +19,7 @@ from inference.perception_agent import PerceptionAgent
 from inference.report_agent import ReportAgent
 from inference.assessment_workflow import run_text_assessment_pipeline
 from inference.services import ModelManager
+from inference.survey_agent import SurveyAgent
 from inference.system_logging import SYSTEM_LOG_PATH
 
 def _configure_logger() -> logging.Logger:
@@ -47,6 +48,7 @@ logger = _configure_logger()
 sessions: dict[str, dict[str, Any]] = {}
 conversation_start_lock = Lock()
 conversation_agent: ConversationAgent | None = None
+survey_agent: SurveyAgent | None = None
 model_manager: ModelManager | None = None
 latest_conversation_result: dict[str, Any] | None = None
 latest_assessment_session: dict[str, Any] | None = None
@@ -54,13 +56,16 @@ latest_assessment_session: dict[str, Any] | None = None
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    global conversation_agent, model_manager
+    global conversation_agent, survey_agent, model_manager
     model_manager = ModelManager()
-    conversation_agent = ConversationAgent(text_service=model_manager.text_service())
+    text_service = model_manager.text_service()
+    conversation_agent = ConversationAgent(text_service=text_service)
+    survey_agent = SurveyAgent(text_service=text_service)
     yield
     model_manager.close()
     model_manager = None
     conversation_agent = None
+    survey_agent = None
 
 
 app = FastAPI(lifespan=lifespan)
@@ -93,6 +98,17 @@ class AssessmentAnswersRequest(BaseModel):
 
 class AssessmentRequest(BaseModel):
     answers: AssessmentAnswersRequest
+
+
+class SurveyTestInput(BaseModel):
+    id: int | str
+    input: str
+
+
+class SurveyRoutingRequest(BaseModel):
+    version: str | None = None
+    description: str | None = None
+    test_inputs: list[SurveyTestInput]
 
 
 def _get_session(session_id: str) -> dict[str, Any]:
@@ -216,6 +232,23 @@ def _load_latest_saved_conversation_result() -> dict[str, Any] | None:
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {"status": "ok", "activeConversationSessions": len(sessions)}
+
+
+@app.post("/survey/routing")
+def route_survey(request: SurveyRoutingRequest) -> dict[str, Any]:
+    if survey_agent is None:
+        raise HTTPException(status_code=503, detail="Survey agent is still loading")
+
+    try:
+        result = survey_agent.route_from_payload(request.model_dump())
+    except (TypeError, ValueError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    result["input_payload"] = request.model_dump()
+    results_dir = Path(__file__).resolve().parents[1] / "results"
+    survey_agent.save_routing_log(result, results_dir=str(results_dir))
+
+    return {"source": "backend", "routing": result["routing"]}
 
 
 @app.get("/conversation/latest-report")
