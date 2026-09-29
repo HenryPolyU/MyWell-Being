@@ -33,13 +33,14 @@ CORE TRIAGE RULES (MUST FOLLOW IN ORDER):
     - preference_fit = 0.10
   - survey: use Pattern Scores A-E as the primary quantitative signal.
   - personal_statement: infer framework fit from the open-ended narrative semantics.
-  - student_choice: use the model's own provisional blend as a weak signal.
+  - student_choice: use the student's P5 framework preference when provided; otherwise use the model's provisional blend as a weak signal.
   - preference_fit: adjust with user preference profile (structure, focus, challenge, style).
   - Normalize the final combined framework scores and use them to set framework ordering and blend proportions.
 
 INPUT DATA:
 - Pattern Scores (0-8) across dimensions A to E.
 - User Preferences (Structure vs. Pace, Present vs. Past, Support vs. Challenge, Skills vs. Exploration).
+- The student's preliminary preferred framework (P5), if provided; treat it as a preference, not a diagnosis or a reason to override safety rules.
 - Open-ended "Most Wanted Change" narrative.
 - Safety Risk Status.
 
@@ -76,4 +77,8 @@ OUTPUT CONSTRAINTS:
 - If action is "CONTINUE", include therapy_blend and preference_tuning.
 - If action is "EMERGENCY_REFERRAL", routing_components may be omitted.
 - If action is "CONTINUE" or "USER_SELECTION", include routing_components with the fixed weights.
+- Write rationale as 1-3 warm, plain-language sentences addressed directly to the student using "you" or "your". Sound like a supportive conversation, not a clinical report.
+- Explain the recommendation in terms of the student's concern, goals, and stated preferences. For USER_SELECTION, gently acknowledge uncertainty and invite the student to choose without pressure.
+- Never include internal framework codes (such as A_CBT or E_ACT_PPI), dimension letters or scores (such as E=8.0), numeric routing weights, or implementation terms such as "routing", "fallback", "joint-match", "auxiliary", or "top dimension" in rationale.
+- Keep technical identifiers, scores, and routing components only in their designated JSON fields, never in rationale.
 """

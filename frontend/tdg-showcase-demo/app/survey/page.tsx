@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, FlaskConical, LoaderCircle } from "lucide-react";
 import { DemoStatusPanel } from "@/components/DemoStatusPanel";
 import { LogoutLink } from "@/components/LogoutLink";
@@ -37,15 +38,27 @@ const frameworkDisplayNames: Record<string, string> = {
 };
 
 export default function SurveyPage() {
+  const router = useRouter();
+  const [safetyCleared, setSafetyCleared] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [ratings, setRatings] = useState<Record<string, string>>({});
   const [selectedPreferences, setSelectedPreferences] = useState<Record<string, string>>({});
+  const [studentChoice, setStudentChoice] = useState("A_CBT");
   const [changeGoal, setChangeGoal] = useState("");
   const [loadingSample, setLoadingSample] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [sampleMessage, setSampleMessage] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [routingResult, setRoutingResult] = useState<SurveyRouting | null>(null);
+
+  useEffect(() => {
+    if (window.sessionStorage.getItem("tdg-survey-safety-cleared") === "no") {
+      setStudentChoice(window.sessionStorage.getItem("tdg-survey-student-choice") ?? "A_CBT");
+      setSafetyCleared(true);
+      return;
+    }
+    router.replace("/survey-intro");
+  }, [router]);
 
   async function loadSample() {
     setLoadingSample(true);
@@ -86,6 +99,7 @@ export default function SurveyPage() {
       });
     }
     testInputs.push({ id: "C1", input: String(formData.get("change-goal") ?? "") });
+    testInputs.push({ id: "P5", input: studentChoice });
 
     const payload: SurveyRoutingRequest = {
       version: "survey_inputs_v1",
@@ -112,7 +126,7 @@ export default function SurveyPage() {
       <OceanScene tone="surface" />
       <DemoStatusPanel />
       <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-5 pb-5 pt-16 sm:px-8">
-        <Link aria-label="Back to start options" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/58 bg-white/46 px-4 text-sm font-semibold text-ink/70 shadow-soft backdrop-blur transition hover:bg-white/70" href="/welcome">
+        <Link aria-label="Back to safety check" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/58 bg-white/46 px-4 text-sm font-semibold text-ink/70 shadow-soft backdrop-blur transition hover:bg-white/70" href="/survey-intro">
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           <span>Back</span>
         </Link>
@@ -125,7 +139,9 @@ export default function SurveyPage() {
       </header>
 
       <section className="relative z-10 mx-auto max-w-5xl px-5 pb-16 pt-5 sm:px-8">
-        {!submitted ? (
+        {!safetyCleared ? (
+          <p className="py-16 text-center text-sm text-ink/60" role="status">Checking your safety response…</p>
+        ) : !submitted ? (
           <>
             <div className="mb-9 max-w-3xl">
               <p className="text-sm font-semibold text-reef">Optional survey</p>

@@ -28,7 +28,7 @@ export default function WelcomePage() {
         <div className="mt-10 grid max-w-4xl gap-4 sm:grid-cols-2">
           <Link
             className="group flex min-h-60 flex-col justify-between rounded-[1.75rem] border border-white/65 bg-white/60 p-6 shadow-[0_24px_70px_rgba(18,70,86,0.14)] backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white/75 sm:p-8"
-            href="/survey"
+            href="/survey-intro"
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-reef text-white shadow-glow">
               <ClipboardList aria-hidden="true" className="h-5 w-5" />

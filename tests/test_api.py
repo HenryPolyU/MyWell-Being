@@ -96,6 +96,53 @@ def test_survey_routing_runs_agent_with_fixture_payload(monkeypatch):
     assert sum(item["weight"] for item in routing["therapy_blend"]) == 1.0
 
 
+def test_survey_student_choice_populates_routing_component():
+    project_root = Path(__file__).resolve().parents[1]
+    payload = json.loads(
+        (project_root / "tests" / "test_inputs_survey_cbt_act_blend.json").read_text(encoding="utf-8")
+    )
+    payload["test_inputs"].append({"id": "P5", "input": "E_ACT_PPI"})
+
+    class FakeTextService:
+        def generate(self, **_kwargs):
+            return json.dumps({
+                "action": "CONTINUE",
+                "therapy_blend": [{"framework": "A_CBT", "weight": 1.0}],
+            })
+
+    result = SurveyAgent(text_service=FakeTextService()).route_from_payload(payload)
+    student_choice_scores = result["routing"]["routing_components"]["student_choice"]
+
+    assert student_choice_scores["E_ACT_PPI"] == 1.0
+    assert student_choice_scores["A_CBT"] == 0.0
+
+
+def test_survey_rationale_does_not_leak_internal_routing_terms():
+    class LeakingTextService:
+        def generate(self, **_kwargs):
+            return json.dumps({
+                "action": "CONTINUE",
+                "therapy_blend": [
+                    {"framework": "E_ACT_PPI", "weight": 0.6},
+                    {"framework": "A_CBT", "weight": 0.4},
+                ],
+                "rationale": "E_ACT_PPI leads A_CBT (E=8.0, A=7.0); joint-match rule enforced.",
+            })
+
+    project_root = Path(__file__).resolve().parents[1]
+    payload = json.loads(
+        (project_root / "tests" / "test_inputs_survey_cbt_act_blend.json").read_text(encoding="utf-8")
+    )
+    result = SurveyAgent(text_service=LeakingTextService()).route_from_payload(payload)
+    rationale = result["routing"]["rationale"]
+
+    assert "E_ACT_PPI" not in rationale
+    assert "A_CBT" not in rationale
+    assert "E=8.0" not in rationale
+    assert "joint-match" not in rationale
+    assert "you've shared" in rationale
+
+
 def test_survey_routing_log_contains_submitted_inputs_and_result(tmp_path):
     routing = {
         "action": "CONTINUE",

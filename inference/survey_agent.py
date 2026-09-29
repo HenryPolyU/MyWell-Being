@@ -649,10 +649,15 @@ class SurveyAgent:
         survey_scores = self._survey_distribution(profile)
         personal_scores = self._personal_statement_distribution(str(profile.get("open_response", "")))
 
-        provisional_blend = self._normalize_blend(routing_json.get("therapy_blend"))
-        student_choice_scores = self._blend_to_distribution(provisional_blend)
-        if not provisional_blend:
-            student_choice_scores = survey_scores
+        explicit_student_choice = profile.get("student_choice_framework")
+        if explicit_student_choice in self._empty_framework_scores():
+            student_choice_scores = self._empty_framework_scores()
+            student_choice_scores[explicit_student_choice] = 1.0
+        else:
+            provisional_blend = self._normalize_blend(routing_json.get("therapy_blend"))
+            student_choice_scores = self._blend_to_distribution(provisional_blend)
+            if not provisional_blend:
+                student_choice_scores = survey_scores
 
         preference_scores = self._preference_fit_distribution(profile)
 
@@ -709,8 +714,7 @@ class SurveyAgent:
                 normalized["therapy_blend"] = [{"framework": "C_DBT", "weight": 1.0}]
                 normalized["preference_tuning"] = self._build_preference_tuning_for_output(profile)
                 normalized["rationale"] = (
-                    "Dimension C is very high (>=7), so DBT-only stabilization is required "
-                    "before any auxiliary framework."
+                    "From what you shared, it may help to first focus on practical ways to steady intense feelings and feel safer before exploring anything else."
                 )
 
             return normalized
@@ -771,8 +775,7 @@ class SurveyAgent:
 
             if "rationale" not in normalized:
                 normalized["rationale"] = (
-                    "Low-signal or mismatch profile detected; user-guided selection is recommended. "
-                    "Candidate options are provided for shared decision-making."
+                    "Your answers could fit more than one direction, so I don't want to assume what is right for you. You can take a look at the options and choose what feels most useful."
                 )
 
         # Enforce CONTINUE scoring contract regardless of model output quality.
@@ -788,12 +791,7 @@ class SurveyAgent:
                     {"framework": framework_map.get(second_dim, second_dim), "weight": 0.4},
                 ]
                 if "rationale" not in normalized:
-                    normalized["rationale"] = "Joint-match enforced from top-two scores."
-                else:
-                    normalized["rationale"] = (
-                        str(normalized["rationale"]).strip()
-                        + f" Joint-match rule enforced ({top_dim}={top_score}, {second_dim}={second_score})."
-                    )
+                    normalized["rationale"] = "Your answers suggest a couple of approaches may be worth exploring, so we can keep the next steps flexible and focus on what feels most helpful to you."
 
             # Clear lead should still include auxiliary support unless stabilization rule already applied.
             elif gap > 2.0:
@@ -895,9 +893,17 @@ class SurveyAgent:
             "E": ratings[8] + ratings[9],
         }
 
+        raw_student_choice = answers.get("P5", "UNSURE").strip().upper()
+        student_choice_framework = None
+        if raw_student_choice != "UNSURE":
+            student_choice_framework = self._normalize_framework_name(raw_student_choice)
+            if student_choice_framework not in self._empty_framework_scores():
+                raise ValueError("P5 must be a supported framework code or UNSURE")
+
         profile = {
             "pattern_scores": dimensions,
             "ratings": {f"Q{idx + 1}": score for idx, score in enumerate(ratings)},
+            "student_choice_framework": student_choice_framework,
             "preferences": {
                 "P1_structure": answers["P1"],
                 "P2_time_focus": answers["P2"],
@@ -937,7 +943,7 @@ class SurveyAgent:
                     "structure": profile.get("preference_text", {}).get("structure", "high"),
                     "challenge_level": profile.get("preference_text", {}).get("challenge_level", "gentle"),
                 },
-                "rationale": "Fallback used because pattern scores were unavailable.",
+                "rationale": "I don't have enough information yet to suggest a direction, so we can start with what feels most important to you and take it one step at a time.",
             }
 
         framework_map = {
@@ -968,10 +974,33 @@ class SurveyAgent:
                 "challenge_level": profile.get("preference_text", {}).get("challenge_level", "gentle"),
             },
             "rationale": (
-                f"Fallback routing selected {primary_dim} as primary and {secondary_dim} as auxiliary "
-                "based on top dimension scores."
+                "From what you shared, it may be helpful to begin with one approach that fits your current concerns, while keeping another option available if your needs change."
             ),
         }
+
+    def _ensure_user_facing_rationale(self, routing: dict[str, Any]) -> None:
+        rationale = str(routing.get("rationale", "")).strip()
+        internal_pattern = re.compile(
+            r"\b(?:[A-E]_[A-Z][A-Z0-9_]*|[A-E]\s*=\s*\d+(?:\.\d+)?|"
+            r"joint[- ]match|fallback routing|top dimension|routing components|auxiliary framework)\b",
+            re.IGNORECASE,
+        )
+        if not internal_pattern.search(rationale):
+            return
+
+        action = routing.get("action")
+        if action == "EMERGENCY_REFERRAL":
+            routing["rationale"] = (
+                "Your responses suggest that safety may need attention right now. Please reach out to a qualified professional or someone you trust, and contact local emergency support if you may be in immediate danger."
+            )
+        elif action == "USER_SELECTION":
+            routing["rationale"] = (
+                "Your answers could fit more than one direction, so I don't want to assume what is right for you. You can review the options and choose what feels most useful."
+            )
+        else:
+            routing["rationale"] = (
+                "Based on what you've shared, this combination may offer a helpful starting point for your current concerns and support preferences."
+            )
 
     def route_from_input_file(self, input_file: str = "./tests/test_inputs_survey.json") -> dict[str, Any]:
         payload = self._load_survey_input_payload(input_file)
@@ -993,6 +1022,7 @@ class SurveyAgent:
         if not isinstance(routing_json, dict):
             routing_json = self._rule_based_fallback(profile)
         routing_json = self._apply_hard_routing_rules(profile, routing_json)
+        self._ensure_user_facing_rationale(routing_json)
 
         result = {
             "profile": profile,
