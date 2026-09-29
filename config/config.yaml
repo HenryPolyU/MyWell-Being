@@ -5,6 +5,7 @@ models:
   multimodal:
     provider: qwen_omni
     path: ./models/Qwen2.5-Omni-3B
+    quantization: 8bit
 generation:
   conversation_max_new_tokens: 512
   perception_max_new_tokens: 2048

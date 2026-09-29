@@ -1,6 +1,9 @@
 """FastAPI entrypoint for the live conversation workflow."""
 
 import logging
+import shutil
+import subprocess
+import tempfile
 from threading import Lock
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -9,7 +12,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -17,7 +20,7 @@ from inference.conversation_agent import ConversationAgent
 from inference.conversation_workflow import run_conversation_pipeline
 from inference.perception_agent import PerceptionAgent
 from inference.report_agent import ReportAgent
-from inference.assessment_workflow import run_text_assessment_pipeline
+from inference.assessment_workflow import run_assessment_pipeline, run_text_assessment_pipeline
 from inference.services import ModelManager
 from inference.survey_agent import SurveyAgent
 from inference.system_logging import SYSTEM_LOG_PATH
@@ -52,6 +55,7 @@ survey_agent: SurveyAgent | None = None
 model_manager: ModelManager | None = None
 latest_conversation_result: dict[str, Any] | None = None
 latest_assessment_session: dict[str, Any] | None = None
+MAX_ASSESSMENT_UPLOAD_BYTES = 250 * 1024 * 1024
 
 
 @asynccontextmanager
@@ -314,6 +318,177 @@ def submit_assessment(request: AssessmentRequest) -> dict[str, Any]:
     }
     _write_daily_result_snapshot("ASSESSMENT RESULT", assessment_log_snapshot)
     return daily_snapshot
+
+
+def _upload_suffix(upload: UploadFile, media_kind: str) -> str:
+    media_type = (upload.content_type or "").split(";", maxsplit=1)[0].lower()
+    extensions = {
+        "video": {"video/webm": ".webm", "video/mp4": ".mp4"},
+        "audio": {
+            "audio/webm": ".webm",
+            "audio/mp4": ".mp4",
+            "audio/ogg": ".ogg",
+            "audio/wav": ".wav",
+            "audio/x-wav": ".wav",
+        },
+    }
+    suffix = extensions[media_kind].get(media_type)
+    if suffix is None:
+        raise HTTPException(status_code=415, detail=f"Unsupported {media_kind} format")
+    return suffix
+
+
+def _save_assessment_upload(upload: UploadFile, destination: Path) -> None:
+    total_bytes = 0
+    with destination.open("wb") as output:
+        while chunk := upload.file.read(1024 * 1024):
+            total_bytes += len(chunk)
+            if total_bytes > MAX_ASSESSMENT_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Recording exceeds the 250 MB upload limit")
+            output.write(chunk)
+
+
+def _convert_assessment_audio(source: Path, destination: Path) -> None:
+    if shutil.which("ffmpeg") is None:
+        raise HTTPException(status_code=503, detail="ffmpeg is required to process recorded audio")
+
+    try:
+        result = subprocess.run(
+            [
+                "ffmpeg", "-nostdin", "-y", "-i", str(source), "-vn", "-t", "300",
+                "-ac", "1", "-ar", "16000", "-f", "wav", str(destination),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise HTTPException(status_code=422, detail="Audio conversion timed out") from error
+
+    if result.returncode != 0 or not destination.is_file() or destination.stat().st_size == 0:
+        logger.warning("recorded audio conversion failed: %s", result.stderr[-1000:])
+        raise HTTPException(status_code=422, detail="Unable to decode the recorded audio")
+
+
+@app.post("/assessment/video")
+def submit_video_assessment(
+    video: UploadFile = File(...),
+    audio: UploadFile = File(...),
+) -> dict[str, Any]:
+    global latest_assessment_session
+
+    if model_manager is None:
+        raise HTTPException(status_code=503, detail="Multimodal model manager is still loading")
+
+    video_suffix = _upload_suffix(video, "video")
+    audio_suffix = _upload_suffix(audio, "audio")
+    prompt_path = Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
+
+    with tempfile.TemporaryDirectory(prefix="mywellbeing-assessment-") as temp_dir:
+        temp_path = Path(temp_dir)
+        video_path = temp_path / f"recording{video_suffix}"
+        audio_source_path = temp_path / f"recording-audio{audio_suffix}"
+        audio_path = temp_path / "recording-audio.wav"
+        _save_assessment_upload(video, video_path)
+        _save_assessment_upload(audio, audio_source_path)
+        if video_path.stat().st_size == 0 or audio_source_path.stat().st_size == 0:
+            raise HTTPException(status_code=422, detail="Video and audio recordings must not be empty")
+        _convert_assessment_audio(audio_source_path, audio_path)
+
+        workflow_result = run_assessment_pipeline(
+            str(video_path),
+            str(audio_path),
+            str(prompt_path),
+            multimodal_service=model_manager.multimodal_service(),
+        )
+
+    answers = AssessmentAnswersRequest().model_dump()
+    backend_report = workflow_result["report"]
+    safety_status = {"isRisk": False, "matchedTerms": [], "message": "No safety flag detected."}
+    session = {
+        "id": uuid4().hex,
+        "sessionType": "multimodal_assessment",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "userReflection": "Recorded video reflection",
+        "assessmentAnswers": answers,
+        "observableCues": {"modality": "video"},
+        "assessmentReport": backend_report,
+        "companionMessages": [],
+        "safetyStatus": safety_status,
+    }
+    latest_assessment_session = session
+    response = {
+        "source": "backend",
+        "session": session,
+        "report": backend_report,
+        "safety": safety_status,
+    }
+    _write_daily_result_snapshot("MULTIMODAL ASSESSMENT RESULT", {
+        **response,
+        "perception_result": workflow_result.get("perception_result"),
+        "scores": workflow_result.get("scores", {}),
+        "evidence": workflow_result.get("evidence", []),
+        "pattern_mapping": workflow_result.get("pattern_mapping", {}),
+        "audit_flags": workflow_result.get("audit_flags", []),
+    })
+    return response
+
+
+@app.post("/assessment/voice")
+def submit_voice_assessment(audio: UploadFile = File(...)) -> dict[str, Any]:
+    global latest_assessment_session
+
+    if model_manager is None:
+        raise HTTPException(status_code=503, detail="Multimodal model manager is still loading")
+
+    audio_suffix = _upload_suffix(audio, "audio")
+    prompt_path = Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
+    with tempfile.TemporaryDirectory(prefix="mywellbeing-voice-assessment-") as temp_dir:
+        temp_path = Path(temp_dir)
+        audio_source_path = temp_path / f"recording-audio{audio_suffix}"
+        audio_path = temp_path / "recording-audio.wav"
+        _save_assessment_upload(audio, audio_source_path)
+        if audio_source_path.stat().st_size == 0:
+            raise HTTPException(status_code=422, detail="Voice recording must not be empty")
+        _convert_assessment_audio(audio_source_path, audio_path)
+        workflow_result = run_assessment_pipeline(
+            None,
+            str(audio_path),
+            str(prompt_path),
+            multimodal_service=model_manager.multimodal_service(),
+        )
+
+    answers = AssessmentAnswersRequest().model_dump()
+    backend_report = workflow_result["report"]
+    safety_status = {"isRisk": False, "matchedTerms": [], "message": "No safety flag detected."}
+    session = {
+        "id": uuid4().hex,
+        "sessionType": "voice_assessment",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "userReflection": "Recorded voice reflection",
+        "assessmentAnswers": answers,
+        "observableCues": {"modality": "voice"},
+        "assessmentReport": backend_report,
+        "companionMessages": [],
+        "safetyStatus": safety_status,
+    }
+    latest_assessment_session = session
+    response = {
+        "source": "backend",
+        "session": session,
+        "report": backend_report,
+        "safety": safety_status,
+    }
+    _write_daily_result_snapshot("VOICE ASSESSMENT RESULT", {
+        **response,
+        "perception_result": workflow_result.get("perception_result"),
+        "scores": workflow_result.get("scores", {}),
+        "evidence": workflow_result.get("evidence", []),
+        "pattern_mapping": workflow_result.get("pattern_mapping", {}),
+        "audit_flags": workflow_result.get("audit_flags", []),
+    })
+    return response
 
 
 @app.get("/sessions/latest")

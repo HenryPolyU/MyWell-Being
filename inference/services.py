@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 import torch
-from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from .media import ensure_frame_count, load_audio, load_frames, resize_frames
 from .model_contracts import MultimodalService, TextGenerationService
@@ -121,15 +121,36 @@ class Qwen3TextService(TextGenerationService):
 
 
 class QwenOmniService(MultimodalService):
-    def __init__(self, model_path: str):
+    def __init__(self, model_path: str, quantization: str = "none"):
         from transformers import Qwen2_5OmniForConditionalGeneration
+
+        quantization = quantization.strip().lower()
+        if quantization not in {"none", "8bit"}:
+            raise ValueError(f"Unsupported Qwen Omni quantization: {quantization}")
+        if quantization == "8bit" and not torch.cuda.is_available():
+            raise RuntimeError("Qwen Omni 8-bit quantization requires a CUDA GPU")
+
+        model_kwargs: dict[str, Any] = {
+            "local_files_only": True,
+            "torch_dtype": torch.bfloat16 if torch.cuda.is_available() else torch.float32,
+            "device_map": "auto",
+            "low_cpu_mem_usage": True,
+        }
+        if quantization == "8bit":
+            gpu_device = torch.cuda.current_device()
+            model_kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_8bit=True,
+                llm_int8_enable_fp32_cpu_offload=True,
+            )
+            model_kwargs["device_map"] = {
+                "thinker": gpu_device,
+                "talker": gpu_device,
+                "token2wav": "cpu",
+            }
 
         self.model = Qwen2_5OmniForConditionalGeneration.from_pretrained(
             model_path,
-            local_files_only=True,
-            torch_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
-            device_map="auto",
-            low_cpu_mem_usage=True,
+            **model_kwargs,
         )
         self.model.eval()
         self.processor = __import__("transformers").Qwen2_5OmniProcessor.from_pretrained(
@@ -137,19 +158,19 @@ class QwenOmniService(MultimodalService):
             local_files_only=True,
         )
 
-    def analyze(self, video_path: str, audio_path: str, prompt_path: str, config: dict[str, Any]) -> dict[str, Any]:
+    def analyze(self, video_path: str | None, audio_path: str, prompt_path: str, config: dict[str, Any]) -> dict[str, Any]:
         from qwen_omni_utils import process_mm_info
 
         prompt = Path(prompt_path).read_text(encoding="utf-8").strip()
         audio, _, _ = load_audio(audio_path, sr=16000, max_duration=config.get("max_duration"))
-        conversation = [{
-            "role": "user",
-            "content": [
-                {"type": "video", "video": video_path},
-                {"type": "audio", "audio": audio},
-                {"type": "text", "text": prompt},
-            ],
-        }]
+        content = []
+        if video_path:
+            content.append({"type": "video", "video": video_path})
+        content.extend([
+            {"type": "audio", "audio": audio},
+            {"type": "text", "text": prompt},
+        ])
+        conversation = [{"role": "user", "content": content}]
         text = self.processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
         audios, images, videos = process_mm_info(conversation, use_audio_in_video=False)
         inputs = self.processor(
@@ -264,15 +285,16 @@ class MiniCPMService(MultimodalService):
 
 
 class LazyMultimodalService(MultimodalService):
-    def __init__(self, provider: str, model_path: str):
+    def __init__(self, provider: str, model_path: str, quantization: str = "none"):
         self.provider = provider
         self.model_path = model_path
+        self.quantization = quantization
         self._service: MultimodalService | None = None
 
     def _get_service(self) -> MultimodalService:
         if self._service is None:
             if self.provider == "qwen_omni":
-                self._service = QwenOmniService(self.model_path)
+                self._service = QwenOmniService(self.model_path, self.quantization)
             elif self.provider == "minicpm":
                 self._service = MiniCPMService(self.model_path)
             else:
@@ -310,7 +332,11 @@ class ModelManager:
             settings = self.config.get("models", {}).get("multimodal", {})
             provider = settings.get("provider", "qwen_omni").lower()
             path = settings.get("path", self.config.get("model_path"))
-            self._multimodal_service = LazyMultimodalService(provider, path)
+            self._multimodal_service = LazyMultimodalService(
+                provider,
+                path,
+                settings.get("quantization", "none"),
+            )
         return self._multimodal_service
 
     def close(self) -> None:

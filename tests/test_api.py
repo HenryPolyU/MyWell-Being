@@ -188,6 +188,87 @@ def test_assessment_returns_503_while_model_is_loading(monkeypatch):
     assert response.json()["detail"] == "Text model is still loading"
 
 
+def test_video_assessment_upload_runs_multimodal_workflow(monkeypatch):
+    class FakeModelManager:
+        def multimodal_service(self):
+            return "multimodal-service"
+
+    def convert_audio(source, destination):
+        assert source.read_bytes() == b"audio bytes"
+        destination.write_bytes(b"wav bytes")
+
+    def run_workflow(video_path, audio_path, prompt_path, multimodal_service):
+        assert Path(video_path).read_bytes() == b"video bytes"
+        assert Path(audio_path).read_bytes() == b"wav bytes"
+        assert Path(prompt_path).is_file()
+        assert multimodal_service == "multimodal-service"
+        return {
+            "perception_result": {"model_response": {"evidence": []}},
+            "scores": {},
+            "report": {"overall_summary": "A video assessment report."},
+        }
+
+    monkeypatch.setattr(main_module, "model_manager", FakeModelManager())
+    monkeypatch.setattr(main_module, "_convert_assessment_audio", convert_audio)
+    monkeypatch.setattr(main_module, "run_assessment_pipeline", run_workflow)
+    monkeypatch.setattr(main_module, "_write_daily_result_snapshot", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(main_module, "latest_assessment_session", None)
+
+    response = TestClient(main_module.app).post(
+        "/assessment/video",
+        files={
+            "video": ("recording.webm", b"video bytes", "video/webm"),
+            "audio": ("recording.webm", b"audio bytes", "audio/webm"),
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "backend"
+    assert body["session"]["sessionType"] == "multimodal_assessment"
+    assert body["session"]["observableCues"]["modality"] == "video"
+    assert body["report"]["overall_summary"] == "A video assessment report."
+
+
+def test_voice_assessment_upload_runs_audio_only_workflow(monkeypatch):
+    class FakeModelManager:
+        def multimodal_service(self):
+            return "multimodal-service"
+
+    def convert_audio(source, destination):
+        assert source.read_bytes() == b"audio bytes"
+        destination.write_bytes(b"wav bytes")
+
+    def run_workflow(video_path, audio_path, prompt_path, multimodal_service):
+        assert video_path is None
+        assert Path(audio_path).read_bytes() == b"wav bytes"
+        assert Path(prompt_path).is_file()
+        assert multimodal_service == "multimodal-service"
+        return {
+            "perception_result": {"model_response": {"evidence": []}},
+            "scores": {},
+            "report": {"overall_summary": "A voice assessment report."},
+        }
+
+    monkeypatch.setattr(main_module, "model_manager", FakeModelManager())
+    monkeypatch.setattr(main_module, "_convert_assessment_audio", convert_audio)
+    monkeypatch.setattr(main_module, "run_assessment_pipeline", run_workflow)
+    monkeypatch.setattr(main_module, "_write_daily_result_snapshot", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(main_module, "latest_assessment_session", None)
+
+    response = TestClient(main_module.app).post(
+        "/assessment/voice",
+        files={"audio": ("recording.webm", b"audio bytes", "audio/webm")},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "backend"
+    assert body["session"]["sessionType"] == "voice_assessment"
+    assert body["session"]["observableCues"]["modality"] == "voice"
+    assert body["report"]["overall_summary"] == "A voice assessment report."
+
+
 def test_conversation_message_rejects_unknown_session():
     response = TestClient(main_module.app).post(
         "/conversation/message",

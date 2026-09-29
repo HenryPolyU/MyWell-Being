@@ -202,6 +202,25 @@ export async function submitAssessment(answers: AssessmentAnswers): Promise<Asse
   });
 }
 
+export async function submitVideoAssessment(video: Blob, audio: Blob): Promise<AssessmentApiResponse> {
+  const formData = new FormData();
+  formData.append("video", video, "reflection.webm");
+  formData.append("audio", audio, "reflection-audio.webm");
+  return backendFetch<AssessmentApiResponse>("/assessment/video", {
+    method: "POST",
+    body: formData
+  });
+}
+
+export async function submitVoiceAssessment(audio: Blob): Promise<AssessmentApiResponse> {
+  const formData = new FormData();
+  formData.append("audio", audio, "voice-reflection.webm");
+  return backendFetch<AssessmentApiResponse>("/assessment/voice", {
+    method: "POST",
+    body: formData
+  });
+}
+
 export async function submitSurveyRouting(payload: SurveyRoutingRequest): Promise<SurveyRoutingApiResponse> {
   return backendFetch<SurveyRoutingApiResponse>("/survey/routing", {
     method: "POST",
@@ -253,17 +272,19 @@ async function backendFetch<T>(path: string, init: RequestInit = {}): Promise<T>
   const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
+    const headers = new Headers(init.headers);
+    if (!(init.body instanceof FormData) && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
-      headers: {
-        "Content-Type": "application/json",
-        ...(init.headers || {})
-      },
+      headers,
       signal: controller.signal
     });
 
     if (!response.ok) {
-      throw new Error(`Backend request failed: ${response.status}`);
+      const detail = await response.json().catch(() => null) as { detail?: string } | null;
+      throw new Error(detail?.detail || `Backend request failed: ${response.status}`);
     }
 
     return (await response.json()) as T;

@@ -247,7 +247,7 @@ class PerceptionAgent(InferenceEngine):
             Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
         )
 
-    def perceive(self, video_path: str, audio_path: str, prompt_path: str) -> Dict[str, Any]:
+    def perceive(self, video_path: str | None, audio_path: str, prompt_path: str) -> Dict[str, Any]:
         """Run perception on inputs and return the same result shape as `run`."""
         if self.multimodal_service is not None:
             return self.multimodal_service.analyze(

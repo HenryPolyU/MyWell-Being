@@ -19,7 +19,7 @@ class TextGenerationService(Protocol):
 class MultimodalService(Protocol):
     def analyze(
         self,
-        video_path: str,
+        video_path: str | None,
         audio_path: str,
         prompt_path: str,
         config: dict[str, Any],

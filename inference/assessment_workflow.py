@@ -11,7 +11,7 @@ from inference.system_logging import log_workflow_event, log_workflow_node
 
 
 class AssessmentState(TypedDict, total=False):
-    video_path: str
+    video_path: str | None
     audio_path: str
     prompt_path: str
     text_answers: Dict[str, Any]
@@ -44,8 +44,8 @@ def _perceive_node(state: AssessmentState) -> AssessmentState:
     video_path = state.get("video_path")
     audio_path = state.get("audio_path")
     prompt_path = state.get("prompt_path")
-    if not video_path or not audio_path or not prompt_path:
-        raise ValueError("perceive node requires video_path, audio_path, and prompt_path")
+    if not audio_path or not prompt_path:
+        raise ValueError("perceive node requires audio_path and prompt_path")
 
     perception_result = PerceptionAgent(
         multimodal_service=state.get("multimodal_service")
@@ -81,7 +81,7 @@ def build_assessment_graph() -> StateGraph:
 
 
 def run_assessment_pipeline(
-    video_path: str,
+    video_path: str | None,
     audio_path: str,
     prompt_path: str,
     multimodal_service: Any = None,

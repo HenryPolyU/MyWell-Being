@@ -9,6 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY requirements.txt requirements-ci-constraints.txt requirements-qwen.txt ./
 RUN apt-get update \
     && apt-get upgrade -y \
+    && apt-get install -y ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip install --upgrade pip \
     && python -m pip install \
