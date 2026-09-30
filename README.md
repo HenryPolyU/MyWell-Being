@@ -26,7 +26,7 @@ This project is currently under active development. The repository will continue
 - [x] Complete the frontend for the survey module.
 - [ ] Quantize inference for Qwen-Omni models.
 - [ ] Implement user data management and establish a database.
-- [ ] Integrate Docker deployment into the CI/CD pipeline.
+- [ ] Automate deployment of published Docker images to a runtime environment.
 
 ## Getting Started
 
@@ -113,6 +113,11 @@ under `models/` before starting Compose; the directory is mounted read-only at
 
 Open the conversation UI at `http://localhost:3000/companion`.
 
-Docker image publishing is intentionally not automated during early
-development. The Dockerfiles and Compose setup remain available for local or
-manual deployment when needed.
+Pushing a release tag in the `vX.Y.Z` format builds and publishes both images
+to GitHub Container Registry (GHCR). For example, pushing `v0.2.0` publishes
+the `v0.2.0` and `latest` tags for `mywellbeing-backend` and
+`mywellbeing-frontend`. The frontend image is built with
+`NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`.
+
+Publishing images does not deploy them to a server. The Dockerfiles and Compose
+setup remain available for local use or manual deployment.
