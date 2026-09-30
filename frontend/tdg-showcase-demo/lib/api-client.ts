@@ -3,6 +3,7 @@ import { CompanionMode } from "@/data/demoCompanion";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 const REQUEST_TIMEOUT_MS = 300000;
+const MEDIA_ASSESSMENT_TIMEOUT_MS = 900000;
 
 export type BackendSafetyStatus = {
   isRisk: boolean;
@@ -84,6 +85,10 @@ export type CompanionApiResponse = {
   session_id: string;
   reply: string;
   raw_response: string;
+  workflow_step?: {
+    phase: number;
+    question_number: number;
+  };
 };
 
 export type ConversationStartResponse = CompanionApiResponse;
@@ -246,9 +251,10 @@ export async function sendCompanionMessage(
   });
 }
 
-export async function startConversation(): Promise<ConversationStartResponse> {
+export async function startConversation(mode: CompanionMode = "Shallow"): Promise<ConversationStartResponse> {
   return backendFetch<ConversationStartResponse>("/conversation/start", {
     method: "POST",
+    body: JSON.stringify({ mode })
   });
 }
 
@@ -269,7 +275,13 @@ export async function fetchPatternMemory(): Promise<PatternMemory> {
 
 async function backendFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const isMediaAssessment = path === "/assessment/video" || path === "/assessment/voice";
+  const timeoutMs = isMediaAssessment ? MEDIA_ASSESSMENT_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+  let timedOut = false;
+  const timeout = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   try {
     const headers = new Headers(init.headers);
@@ -288,6 +300,11 @@ async function backendFetch<T>(path: string, init: RequestInit = {}): Promise<T>
     }
 
     return (await response.json()) as T;
+  } catch (error) {
+    if (timedOut) {
+      throw new Error("Assessment timed out after 15 minutes. The backend may still be processing the recording.");
+    }
+    throw error;
   } finally {
     window.clearTimeout(timeout);
   }

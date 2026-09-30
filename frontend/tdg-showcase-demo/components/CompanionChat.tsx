@@ -42,18 +42,31 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
   const [sampleLoading, setSampleLoading] = useState(false);
   const [sampleIndex, setSampleIndex] = useState(0);
   const [conversationFinished, setConversationFinished] = useState(false);
-  const startRequestRef = useRef<ReturnType<typeof startConversation> | null>(null);
+  const startRequestRef = useRef<{
+    mode: CompanionMode;
+    promise: ReturnType<typeof startConversation>;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
-    if (!startRequestRef.current) {
-      startRequestRef.current = startConversation();
+    if (!startRequestRef.current || startRequestRef.current.mode !== mode) {
+      startRequestRef.current = { mode, promise: startConversation(mode) };
     }
+    const startRequest = startRequestRef.current.promise;
+    setMessages([]);
+    setSessionId("");
+    setDraft("");
+    setSampleIndex(0);
+    setConversationFinished(false);
+    setActiveTool(null);
     setFallbackNotice("Connecting to conversation backend...");
-    startRequestRef.current
+    startRequest
       .then((result) => {
         if (!active) return;
         setSessionId(result.session_id);
+        if (result.reply) {
+          setMessages([{ role: "companion", content: result.reply, meta: { source: "backend", mode } }]);
+        }
         setFallbackNotice("");
       })
       .catch(() => {
@@ -62,7 +75,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [mode]);
   const prompts = useMemo(() => {
     const source = mode === "Deep" ? deeperPrompts : stayLightPrompts;
     const order = mode === "Deep" ? deepIntentOrder : shallowIntentOrder;
@@ -86,7 +99,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         {
           role: "companion",
           content: shortenResponse(result.reply),
-          meta: { source: "backend", mode }
+          meta: { source: "backend", mode, workflowStep: result.workflow_step }
         }
       ]);
     } catch {
@@ -114,7 +127,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         {
           role: "companion",
           content: shortenResponse(result.reply),
-          meta: { source: "backend", mode }
+          meta: { source: "backend", mode, workflowStep: result.workflow_step }
         }
       ]);
       const nextIndex = sampleIndex + 1;
@@ -199,6 +212,11 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
                 )}
               >
                 {message.content}
+                {message.role === "companion" && message.meta?.workflowStep && (
+                  <span className="mt-2 block text-xs font-semibold opacity-55">
+                    Phase {message.meta.workflowStep.phase} · Q{message.meta.workflowStep.question_number}
+                  </span>
+                )}
               </div>
             </motion.div>
           ))}

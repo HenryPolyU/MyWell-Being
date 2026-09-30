@@ -91,6 +91,10 @@ class ConversationFinishRequest(BaseModel):
     session_id: str
 
 
+class ConversationStartRequest(BaseModel):
+    mode: str = "Shallow"
+
+
 class AssessmentAnswersRequest(BaseModel):
     situation: str = ""
     feeling: str = ""
@@ -143,6 +147,7 @@ def _public_result(result: dict[str, Any]) -> dict[str, Any]:
             "scores",
             "report",
             "error",
+            "workflow_step",
         }
     }
 
@@ -371,6 +376,30 @@ def _convert_assessment_audio(source: Path, destination: Path) -> None:
         raise HTTPException(status_code=422, detail="Unable to decode the recorded audio")
 
 
+def _convert_assessment_video(source: Path, destination: Path) -> None:
+    if shutil.which("ffmpeg") is None:
+        raise HTTPException(status_code=503, detail="ffmpeg is required to process recorded video")
+
+    try:
+        result = subprocess.run(
+            [
+                "ffmpeg", "-nostdin", "-y", "-i", str(source), "-map", "0:v:0", "-an",
+                "-t", "300", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(destination),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise HTTPException(status_code=422, detail="Video conversion timed out") from error
+
+    if result.returncode != 0 or not destination.is_file() or destination.stat().st_size == 0:
+        logger.warning("recorded video conversion failed: %s", result.stderr[-1000:])
+        raise HTTPException(status_code=422, detail="Unable to decode the recorded video")
+
+
 @app.post("/assessment/video")
 def submit_video_assessment(
     video: UploadFile = File(...),
@@ -388,16 +417,18 @@ def submit_video_assessment(
     with tempfile.TemporaryDirectory(prefix="mywellbeing-assessment-") as temp_dir:
         temp_path = Path(temp_dir)
         video_path = temp_path / f"recording{video_suffix}"
+        normalized_video_path = temp_path / "recording.mp4"
         audio_source_path = temp_path / f"recording-audio{audio_suffix}"
         audio_path = temp_path / "recording-audio.wav"
         _save_assessment_upload(video, video_path)
         _save_assessment_upload(audio, audio_source_path)
         if video_path.stat().st_size == 0 or audio_source_path.stat().st_size == 0:
             raise HTTPException(status_code=422, detail="Video and audio recordings must not be empty")
+        _convert_assessment_video(video_path, normalized_video_path)
         _convert_assessment_audio(audio_source_path, audio_path)
 
         workflow_result = run_assessment_pipeline(
-            str(video_path),
+            str(normalized_video_path),
             str(audio_path),
             str(prompt_path),
             multimodal_service=model_manager.multimodal_service(),
@@ -497,30 +528,44 @@ def latest_session() -> dict[str, Any]:
 
 
 @app.post("/conversation/start")
-def start_conversation() -> dict[str, Any]:
+def start_conversation(request: ConversationStartRequest) -> dict[str, Any]:
     logger.info("conversation start requested")
     if conversation_agent is None:
         logger.warning("conversation start rejected because model is still loading")
         raise HTTPException(status_code=503, detail="Conversation model is still loading")
 
+    prompt_files = {
+        "Shallow": "shallow_prompts.txt",
+        "Deep": "deep_prompts_cbt.txt",
+    }
+    prompt_filename = prompt_files.get(request.mode)
+    if prompt_filename is None:
+        raise HTTPException(status_code=422, detail="Mode must be 'Shallow' or 'Deep'")
+
     with conversation_start_lock:
-        if sessions:
-            session_id, session = next(iter(sessions.items()))
-            logger.info("reusing existing conversation session %s", session_id)
-        else:
-            conversation_agent.history.clear()
-            session = {
-                "conversation_agent": conversation_agent,
-                "perception_agent": PerceptionAgent(
-                    multimodal_service=model_manager.multimodal_service()
-                    if model_manager is not None
-                    else None
-                ),
-                "report_agent": ReportAgent(),
-            }
-            session_id = uuid4().hex
-            sessions[session_id] = session
-            logger.info("created new conversation session %s", session_id)
+        prompt_path = Path(__file__).resolve().parents[1] / "prompts" / prompt_filename
+        session_conversation_agent = ConversationAgent(
+            text_service=conversation_agent.text_service,
+            prompt_file=str(prompt_path),
+        )
+        session = {
+            "conversation_agent": session_conversation_agent,
+            "perception_agent": PerceptionAgent(
+                multimodal_service=model_manager.multimodal_service()
+                if model_manager is not None
+                else None
+            ),
+            "report_agent": ReportAgent(),
+            "mode": request.mode,
+        }
+        session_id = uuid4().hex
+        sessions[session_id] = session
+        logger.info(
+            "created %s conversation session %s with prompt %s",
+            request.mode,
+            session_id,
+            prompt_filename,
+        )
 
         result = _run(session, {"type": "start"})
         logger.info("conversation start result keys=%s", sorted(result.keys()))
@@ -531,10 +576,35 @@ def start_conversation() -> dict[str, Any]:
 def conversation_message(request: ConversationMessageRequest) -> dict[str, Any]:
     logger.info("conversation message received for session=%s", request.session_id)
     session = _get_session(request.session_id)
-    result = _run(session, {"type": "converse", "text": request.text})
+    result = _run(session, {
+        "type": "converse",
+        "text": request.text,
+        "mode": session.get("mode", "Shallow"),
+    })
     if result.get("error"):
         logger.warning("conversation message failed for session=%s: %s", request.session_id, result["error"])
         raise HTTPException(status_code=400, detail=result["error"])
+    workflow_step = result.get("workflow_step")
+    if session.get("mode") == "Deep" and isinstance(workflow_step, dict):
+        phase = workflow_step.get("phase")
+        reported_question_number = workflow_step.get("question_number")
+        if isinstance(phase, int) and isinstance(reported_question_number, int):
+            previous_step = session.get("workflow_step")
+            if isinstance(previous_step, dict) and phase == previous_step.get("phase"):
+                question_number = previous_step["question_number"] + 1
+            else:
+                question_number = 1
+            if question_number != reported_question_number:
+                logger.warning(
+                    "normalizing Deep progress for session=%s: phase=%s model_q=%s expected_q=%s",
+                    request.session_id,
+                    phase,
+                    reported_question_number,
+                    question_number,
+                )
+            workflow_step = {"phase": phase, "question_number": question_number}
+            session["workflow_step"] = workflow_step
+            result["workflow_step"] = workflow_step
     public_result = _public_result(result)
     _save_conversation_turn(request.session_id, request.text, public_result)
     logger.info("conversation message processed for session=%s", request.session_id)

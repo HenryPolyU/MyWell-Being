@@ -54,6 +54,45 @@ def test_perception_result_generates_report():
     assert workflow_result["report"]["well_being_profile"][0]["dimension"] == "energy"
 
 
+def test_deep_conversation_returns_progress_without_polluting_history():
+    agent = ConversationAgent.__new__(ConversationAgent)
+    agent.system_prompt = "deep CBT prompt"
+    agent.history = []
+    agent._run_model = lambda *_args, **_kwargs: json.dumps({
+        "phase": 2,
+        "question_number": 3,
+        "response": "That sounds important. What did you do next?",
+    })
+
+    result = run_conversation_pipeline(
+        conversation_agent=agent,
+        perception_agent=object(),
+        report_agent=object(),
+        message={"type": "converse", "text": "I avoided the practice questions.", "mode": "Deep"},
+    )
+
+    assert result["reply"] == "That sounds important. What did you do next?"
+    assert result["workflow_step"] == {"phase": 2, "question_number": 3}
+    assert agent.history == [
+        ("I avoided the practice questions.", "That sounds important. What did you do next?")
+    ]
+
+
+def test_companion_modes_load_distinct_opening_messages():
+    shallow_agent = ConversationAgent(
+        text_service=object(),
+        prompt_file=str(PROJECT_ROOT / "prompts" / "shallow_prompts.txt"),
+    )
+    deep_agent = ConversationAgent(
+        text_service=object(),
+        prompt_file=str(PROJECT_ROOT / "prompts" / "deep_prompts_cbt.txt"),
+    )
+
+    assert "good to see you" in shallow_agent.get_start_message().lower()
+    assert "one step at a time" in deep_agent.get_start_message().lower()
+    assert "what would you like to understand" in deep_agent.get_start_message().lower()
+
+
 def _maybe_parse_json_text(value):
     if not isinstance(value, str):
         return value

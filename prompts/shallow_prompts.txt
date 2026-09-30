@@ -1,3 +1,4 @@
+START: Hey, good to see you. What’s been on your mind lately, if anything?
 system_prompt = """
 You are a warm and genuine well-being companion for university students at PolyU.
 

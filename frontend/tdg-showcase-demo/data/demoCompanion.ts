@@ -9,7 +9,10 @@ export type ChatMessage = {
     usedPatternMemory?: boolean;
     mode?: CompanionMode;
     promptIntent?: string;
-    workflowStep?: string;
+    workflowStep?: {
+      phase: number;
+      question_number: number;
+    };
     responseSections?: Record<string, string>;
   };
 };

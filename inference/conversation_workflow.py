@@ -21,6 +21,7 @@ class ConversationState(TypedDict, total=False):
     scores: Dict[str, Optional[int]]
     perception_result: Dict[str, Any]
     report: Dict[str, Any]
+    workflow_step: Dict[str, int]
 
 
 @log_workflow_node("conversation", "start")
@@ -45,9 +46,22 @@ def _converse_node(state: ConversationState) -> ConversationState:
         return {"error": "Missing 'text' for type='converse'."}
 
     conversation_agent = state["conversation_agent"]
-    reply = conversation_agent.generate_response(user_text, history=conversation_agent.history)
+    workflow_step = None
+    if message.get("mode") == "Deep" and callable(
+        getattr(conversation_agent, "generate_response_with_progress", None)
+    ):
+        reply, workflow_step, raw_response = conversation_agent.generate_response_with_progress(
+            user_text,
+            history=conversation_agent.history,
+        )
+    else:
+        reply = conversation_agent.generate_response(user_text, history=conversation_agent.history)
+        raw_response = reply
     conversation_agent.history.append((user_text, reply))
-    return {"reply": reply, "raw_response": reply}
+    result: ConversationState = {"reply": reply, "raw_response": raw_response}
+    if workflow_step is not None:
+        result["workflow_step"] = workflow_step
+    return result
 
 
 @log_workflow_node("conversation", "perceive")

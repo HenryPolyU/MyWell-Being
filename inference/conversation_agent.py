@@ -419,6 +419,38 @@ class ConversationAgent:
             temperature=0.7,
         )
 
+    def generate_response_with_progress(
+        self,
+        user_input: str,
+        history: list[tuple[str, str]] | None = None,
+        max_new_tokens: int | None = None,
+    ) -> tuple[str, dict[str, int] | None, str]:
+        raw_response = self._run_model(
+            self.system_prompt,
+            user_input,
+            history,
+            max_new_tokens,
+            do_sample=True,
+            temperature=0.7,
+        )
+        parsed = self._parse_json_dict(raw_response)
+        if not isinstance(parsed, dict):
+            return raw_response, None, raw_response
+
+        phase = parsed.get("phase")
+        question_number = parsed.get("question_number")
+        response = parsed.get("response")
+        valid_phase = isinstance(phase, int) and not isinstance(phase, bool) and 0 <= phase <= 4
+        valid_question = (
+            isinstance(question_number, int)
+            and not isinstance(question_number, bool)
+            and question_number > 0
+        )
+        if not valid_phase or not valid_question or not isinstance(response, str) or not response.strip():
+            return raw_response, None, raw_response
+
+        return response.strip(), {"phase": phase, "question_number": question_number}, raw_response
+
     def get_start_message(self) -> str | None:
         return self.start_message
 

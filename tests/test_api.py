@@ -188,6 +188,50 @@ def test_assessment_returns_503_while_model_is_loading(monkeypatch):
     assert response.json()["detail"] == "Text model is still loading"
 
 
+def test_conversation_start_selects_prompt_for_companion_mode(monkeypatch):
+    class FakeConversationAgent:
+        created = []
+
+        def __init__(self, text_service, prompt_file):
+            self.text_service = text_service
+            self.prompt_file = prompt_file
+            self.history = []
+            self.created.append(self)
+
+        def get_start_message(self):
+            return "Hello."
+
+    class FakeBaseConversationAgent:
+        text_service = object()
+
+    monkeypatch.setattr(main_module, "ConversationAgent", FakeConversationAgent)
+    monkeypatch.setattr(main_module, "conversation_agent", FakeBaseConversationAgent())
+    monkeypatch.setattr(main_module, "model_manager", None)
+    monkeypatch.setattr(main_module, "sessions", {})
+    monkeypatch.setattr(main_module, "_run", lambda _session, _message: {"reply": "Hello."})
+
+    client = TestClient(main_module.app)
+    shallow_response = client.post("/conversation/start", json={"mode": "Shallow"})
+    deep_response = client.post("/conversation/start", json={"mode": "Deep"})
+
+    assert shallow_response.status_code == 200
+    assert deep_response.status_code == 200
+    assert shallow_response.json()["reply"] == "Hello."
+    assert deep_response.json()["reply"] == "Hello."
+    assert Path(FakeConversationAgent.created[0].prompt_file).name == "shallow_prompts.txt"
+    assert Path(FakeConversationAgent.created[1].prompt_file).name == "deep_prompts_cbt.txt"
+    assert shallow_response.json()["session_id"] != deep_response.json()["session_id"]
+
+
+def test_conversation_start_rejects_unknown_mode(monkeypatch):
+    monkeypatch.setattr(main_module, "conversation_agent", object())
+
+    response = TestClient(main_module.app).post("/conversation/start", json={"mode": "unknown"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Mode must be 'Shallow' or 'Deep'"
+
+
 def test_video_assessment_upload_runs_multimodal_workflow(monkeypatch):
     class FakeModelManager:
         def multimodal_service(self):
@@ -197,8 +241,14 @@ def test_video_assessment_upload_runs_multimodal_workflow(monkeypatch):
         assert source.read_bytes() == b"audio bytes"
         destination.write_bytes(b"wav bytes")
 
+    def convert_video(source, destination):
+        assert source.read_bytes() == b"video bytes"
+        assert destination.suffix == ".mp4"
+        destination.write_bytes(b"normalized mp4 bytes")
+
     def run_workflow(video_path, audio_path, prompt_path, multimodal_service):
-        assert Path(video_path).read_bytes() == b"video bytes"
+        assert Path(video_path).suffix == ".mp4"
+        assert Path(video_path).read_bytes() == b"normalized mp4 bytes"
         assert Path(audio_path).read_bytes() == b"wav bytes"
         assert Path(prompt_path).is_file()
         assert multimodal_service == "multimodal-service"
@@ -210,6 +260,7 @@ def test_video_assessment_upload_runs_multimodal_workflow(monkeypatch):
 
     monkeypatch.setattr(main_module, "model_manager", FakeModelManager())
     monkeypatch.setattr(main_module, "_convert_assessment_audio", convert_audio)
+    monkeypatch.setattr(main_module, "_convert_assessment_video", convert_video)
     monkeypatch.setattr(main_module, "run_assessment_pipeline", run_workflow)
     monkeypatch.setattr(main_module, "_write_daily_result_snapshot", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(main_module, "latest_assessment_session", None)
@@ -277,6 +328,33 @@ def test_conversation_message_rejects_unknown_session():
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Conversation session not found"
+
+
+def test_conversation_message_returns_deep_workflow_step(monkeypatch):
+    session = {"mode": "Deep", "workflow_step": {"phase": 2, "question_number": 1}}
+    monkeypatch.setattr(main_module, "sessions", {"deep-session": session})
+    captured_message = {}
+
+    def run_workflow(_session, message):
+        captured_message.update(message)
+        return {
+            "reply": "What emotion came up?",
+            "raw_response": '{"phase": 2, "question_number": 2}',
+            "workflow_step": {"phase": 2, "question_number": 3},
+        }
+
+    monkeypatch.setattr(main_module, "_run", run_workflow)
+    monkeypatch.setattr(main_module, "_save_conversation_turn", lambda *_args: None)
+
+    response = TestClient(main_module.app).post(
+        "/conversation/message",
+        json={"session_id": "deep-session", "text": "I felt anxious."},
+    )
+
+    assert response.status_code == 200
+    assert captured_message["mode"] == "Deep"
+    assert response.json()["workflow_step"] == {"phase": 2, "question_number": 2}
+    assert session["workflow_step"] == {"phase": 2, "question_number": 2}
 
 
 def test_conversation_finish_rejects_unknown_session():
