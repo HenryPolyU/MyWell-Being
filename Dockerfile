@@ -22,6 +22,8 @@ RUN apt-get update \
 COPY app ./app
 COPY config ./config
 COPY inference ./inference
+COPY alembic.ini ./alembic.ini
+COPY migrations ./migrations
 COPY prompts ./prompts
 COPY schemas ./schemas
 

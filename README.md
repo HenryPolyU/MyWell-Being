@@ -21,12 +21,12 @@ This project is currently under active development. The repository will continue
 
 ## TODO
 
-- [ ] Complete Shadow Conversation and Deep Conversation.
+- [x] Complete Shadow Conversation and Deep Conversation.
 - [ ] Finish testing the CBT components.
 - [x] Complete the frontend for the survey module.
 - [ ] Quantize inference for Qwen-Omni models.
 - [ ] Implement user data management and establish a database.
-- [ ] Automate deployment of published Docker images to a runtime environment.
+- [x] Automate deployment of published Docker images to a runtime environment.
 
 ## Getting Started
 
@@ -100,11 +100,25 @@ Agent, then the frontend navigates to `/report`.
 
 ## Run with Docker Compose
 
-Docker Compose runs the backend on port `8000` and the frontend on port `3000`:
+Docker Compose runs PostgreSQL on port `5432`, the backend on port `8000`, and
+the frontend on port `3000`. Create a local environment file before starting:
 
 ```bash
+cp .env.example .env
+# Edit .env and set a local DB_PASSWORD.
 docker compose up --build
 ```
+
+The initial database schema is versioned with Alembic. Apply it after the
+database service is healthy:
+
+```bash
+docker compose exec backend alembic upgrade head
+```
+
+This adds the account, authentication-session, wellbeing-session, and report
+tables. Existing result files are not imported, and the current API does not yet
+read or write these tables.
 
 The backend image does not contain model weights. Place the downloaded models
 under `models/` before starting Compose; the directory is mounted read-only at
