@@ -14,6 +14,7 @@ import { BackendReport, BackendSession, fetchLatestConversationReport, fetchLate
 import { loadReport } from "@/lib/demo-state";
 
 export default function ReportPage() {
+  const [isLoading, setIsLoading] = useState(true);
   const [report, setReport] = useState<MirrorReport>(fallbackReport);
   const [sourceLabel, setSourceLabel] = useState("Loading local backend...");
   const [session, setSession] = useState<BackendSession | null>(null);
@@ -30,6 +31,7 @@ export default function ReportPage() {
       try {
         setConversationReport(JSON.parse(storedConversationReport) as BackendReport);
         setSourceLabel("Conversation report");
+        setIsLoading(false);
         return () => {
           active = false;
         };
@@ -52,6 +54,7 @@ export default function ReportPage() {
             setSession(null);
             setSourceLabel("Demo fallback: no backend session yet");
           }
+          setIsLoading(false);
           return;
         }
 
@@ -59,6 +62,7 @@ export default function ReportPage() {
         if (conversationResult.report) {
           setConversationReport(conversationResult.report as BackendReport);
           setSourceLabel("Conversation report");
+          setIsLoading(false);
           return;
         }
 
@@ -73,11 +77,13 @@ export default function ReportPage() {
           setSession(null);
           setSourceLabel("Demo fallback: no backend session yet");
         }
+        setIsLoading(false);
       } catch {
         if (!active) return;
         setReport(loadReport());
         setSession(null);
         setSourceLabel("Demo fallback: backend unavailable");
+        setIsLoading(false);
       }
     }
 
@@ -86,6 +92,18 @@ export default function ReportPage() {
       active = false;
     };
   }, []);
+
+  if (isLoading) {
+    return (
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden">
+        <OceanScene tone="report" />
+        <DemoStatusPanel />
+        <p aria-live="polite" className="relative z-10 text-sm font-semibold text-ink/65" role="status">
+          Preparing your reflection report...
+        </p>
+      </main>
+    );
+  }
 
   if (conversationReport) {
     return <ConversationReportPage report={conversationReport} />;

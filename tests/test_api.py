@@ -1,10 +1,17 @@
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 import app.main as main_module
 from inference.survey_agent import SurveyAgent
+
+
+@pytest.fixture(autouse=True)
+def disable_development_test_identity(monkeypatch):
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("DEV_TEST_USER_EMAIL", raising=False)
 
 
 def test_health_returns_service_status(monkeypatch):

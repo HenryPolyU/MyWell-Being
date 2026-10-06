@@ -46,6 +46,9 @@ python -m pip install -r requirements.txt
 python -m pip install -r requirements-models.txt
 ```
 
+set -a && . ./.env && set +a
+DB_HOST=127.0.0.1 docker compose up -d database
+DB_HOST=127.0.0.1 alembic upgrade head
 4. Download the models and place them in the corresponding folders:
 
 | Model | Download | Folder |
@@ -109,16 +112,39 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The initial database schema is versioned with Alembic. Apply it after the
-database service is healthy:
+The database schema is versioned with Alembic. Apply updates after the database
+service is healthy:
 
 ```bash
 docker compose exec backend alembic upgrade head
 ```
 
-This adds the account, authentication-session, wellbeing-session, and report
-tables. Existing result files are not imported, and the current API does not yet
-read or write these tables.
+This creates or updates the account, authentication-session, wellbeing-session,
+report, and media metadata tables. Existing result files are not imported.
+
+For local conversation ownership testing, set `APP_ENV=development` and
+`DEV_TEST_USER_EMAIL=tdg@polyu.edu.hk` in `.env`, then create the test account
+once:
+
+```bash
+set -a && . ./.env && set +a
+APP_ENV=development DEV_TEST_USER_EMAIL=tdg@polyu.edu.hk DB_HOST=127.0.0.1 \
+	python -m app.seed_test_user
+```
+
+The development-only test account receives an unknown random password hash;
+this enables local data binding, not login. New conversation turns and reports
+are stored with that account's `user_id`. Text, voice, video, and survey-routing
+assessment inputs/results are also stored against that account. Do not enable
+this identity mode in production.
+
+Original voice/video uploads are stored as private files under
+`results/media/<session-id>/`; PostgreSQL stores only their owner, media role,
+content type, byte size, SHA-256, and storage key. Converted analysis files stay
+temporary and are deleted after processing. The media directory is included in
+the existing `results/` volume mount and is not served as static content. Before
+production use, define retention/deletion, encryption-at-rest, backup, and
+authenticated access policies for these sensitive files and records.
 
 The backend image does not contain model weights. Place the downloaded models
 under `models/` before starting Compose; the directory is mounted read-only at

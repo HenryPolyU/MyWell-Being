@@ -14,6 +14,7 @@ from sqlalchemy import (
     Uuid,
     func,
 )
+from sqlalchemy.ext.mutable import MutableList
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -65,6 +66,36 @@ class WellbeingSession(Base):
         DateTime(timezone=True), nullable=False, default=_utc_now, server_default=func.now()
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    conversation: Mapped[list[dict[str, str]]] = mapped_column(
+        MutableList.as_mutable(JSON), nullable=False, default=list
+    )
+    input_data: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    result_data: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+
+
+class MediaArtifact(Base):
+    __tablename__ = "media_artifacts"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["session_id", "user_id"],
+            ["wellbeing_sessions.id", "wellbeing_sessions.user_id"],
+            name="fk_media_artifacts_session_owner",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("session_id", "media_role", name="uq_media_artifacts_session_role"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    session_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    user_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    media_role: Mapped[str] = mapped_column(String(40), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(500), unique=True, nullable=False)
+    size_bytes: Mapped[int] = mapped_column(nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utc_now, server_default=func.now()
+    )
 
 
 class Report(Base):

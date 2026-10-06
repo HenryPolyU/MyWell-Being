@@ -33,6 +33,7 @@ python-multipart>=0.0.20
 SQLAlchemy>=2.0.30
 alembic>=1.13.2
 psycopg[binary]>=3.2.1
+pwdlib[argon2]>=0.2.1
 
 # Docs rendering
 markdown>=3.6
