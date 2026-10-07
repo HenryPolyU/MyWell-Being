@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 import app.main as main_module
+from app.auth import get_authenticated_user
 from app.models import Base, Report, User, WellbeingSession
 
 
@@ -32,16 +33,14 @@ def test_development_conversation_and_report_share_user_id(monkeypatch):
         text_service = object()
 
     monkeypatch.setattr(main_module, "get_engine", lambda: engine)
+    main_module.app.dependency_overrides[get_authenticated_user] = lambda: test_user
     monkeypatch.setattr(main_module, "ConversationAgent", FakeConversationAgent)
     monkeypatch.setattr(main_module, "PerceptionAgent", lambda **_kwargs: object())
     monkeypatch.setattr(main_module, "ReportAgent", lambda: object())
     monkeypatch.setattr(main_module, "conversation_agent", FakeBaseAgent())
     monkeypatch.setattr(main_module, "model_manager", None)
     monkeypatch.setattr(main_module, "sessions", {})
-    monkeypatch.setattr(main_module, "_save_conversation_turn", lambda *_args: None)
-    monkeypatch.setattr(main_module, "_save_conversation_result", lambda *_args: None)
-    monkeypatch.setenv("APP_ENV", "development")
-    monkeypatch.setenv("DEV_TEST_USER_EMAIL", "TDG@POLYU.EDU.HK")
+    main_module.app.dependency_overrides[get_authenticated_user] = lambda: test_user
 
     def run_workflow(_session, message):
         if message["type"] == "start":
@@ -90,12 +89,22 @@ def test_development_conversation_and_report_share_user_id(monkeypatch):
     assert latest_report.json()["report"]["overall_summary"] == "A test report."
 
 
-def test_test_identity_is_rejected_outside_development(monkeypatch):
-    monkeypatch.setattr(main_module, "conversation_agent", object())
-    monkeypatch.setenv("APP_ENV", "production")
-    monkeypatch.setenv("DEV_TEST_USER_EMAIL", "tdg@polyu.edu.hk")
+def test_conversation_session_is_not_accessible_to_another_user(monkeypatch, isolated_authenticated_database):
+    engine, authenticated_user = isolated_authenticated_database
+    other_user = User(email="other@example.com", password_hash="test-only")
+    with Session(engine) as database:
+        database.add(other_user)
+        database.commit()
+        database.refresh(other_user)
 
-    response = TestClient(main_module.app).post("/conversation/start", json={"mode": "Shallow"})
+    monkeypatch.setattr(main_module, "sessions", {
+        "another-users-session": {"user_id": other_user.id, "mode": "Shallow"}
+    })
 
-    assert response.status_code == 503
-    assert response.json()["detail"] == "Development test identity is disabled"
+    response = TestClient(main_module.app).post(
+        "/conversation/message",
+        json={"session_id": "another-users-session", "text": "Try to read it"},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Conversation session not found"

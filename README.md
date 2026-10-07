@@ -133,10 +133,21 @@ APP_ENV=development DEV_TEST_USER_EMAIL=tdg@polyu.edu.hk DB_HOST=127.0.0.1 \
 ```
 
 The development-only test account receives an unknown random password hash;
-this enables local data binding, not login. New conversation turns and reports
-are stored with that account's `user_id`. Text, voice, video, and survey-routing
-assessment inputs/results are also stored against that account. Do not enable
-this identity mode in production.
+set a local password interactively before testing login:
+
+```bash
+set -a && . ./.env && set +a
+DB_HOST=127.0.0.1 python -m app.set_test_user_password
+```
+
+The API verifies passwords against Argon2id hashes and returns a 14-day,
+HttpOnly, SameSite=Lax cookie. The database stores only the hash of the random
+session token. `POST /auth/login`, `POST /auth/logout`, and `GET /auth/me` are
+the backend authentication endpoints. Private conversation, survey, and
+assessment APIs require the cookie and scope reads/writes to that authenticated
+user. `DEV_TEST_USER_EMAIL` is no longer used by the API to assign ownership;
+it is only used by the development account setup commands. Do not enable
+development account setup in production.
 
 Original voice/video uploads are stored as private files under
 `results/media/<session-id>/`; PostgreSQL stores only their owner, media role,

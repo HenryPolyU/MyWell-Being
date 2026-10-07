@@ -10,6 +10,7 @@ from sqlalchemy.pool import StaticPool
 
 import app.main as main_module
 import app.persistence as persistence_module
+from app.auth import get_authenticated_user
 from app.models import Base, MediaArtifact, Report, User, WellbeingSession
 
 
@@ -29,10 +30,8 @@ def persistence_database(tmp_path, monkeypatch):
 
     monkeypatch.setattr(main_module, "get_engine", lambda: engine)
     monkeypatch.setattr(persistence_module, "get_engine", lambda: engine)
-    monkeypatch.setenv("APP_ENV", "development")
-    monkeypatch.setenv("DEV_TEST_USER_EMAIL", test_user.email)
+    main_module.app.dependency_overrides[get_authenticated_user] = lambda: test_user
     monkeypatch.setenv("MEDIA_STORAGE_DIR", str(tmp_path / "private-media"))
-    monkeypatch.setattr(main_module, "_write_daily_result_snapshot", lambda *_args: None)
     return engine, test_user, tmp_path
 
 

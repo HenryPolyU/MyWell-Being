@@ -6,24 +6,36 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { DemoStatusPanel } from "@/components/DemoStatusPanel";
 import { OceanScene } from "@/components/OceanScene";
+import { fetchCurrentUser, loginWithPassword } from "@/lib/api-client";
 
 export default function LoginPage() {
   const router = useRouter();
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [loginError, setLoginError] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
+
     const formData = new FormData(event.currentTarget);
-    const email = formData.get("email");
-    const password = formData.get("password");
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
 
-    if (email === "tdg@polyu.edu.hk" && password === "123") {
+    setIsSubmitting(true);
+    setLoginError(null);
+    try {
+      const loggedInUser = await loginWithPassword(email, password);
+      const currentUser = await fetchCurrentUser();
+      if (currentUser.id !== loggedInUser.id) {
+        throw new Error("Could not verify the signed-in account.");
+      }
       router.push("/welcome");
-      return;
+    } catch (error) {
+      setLoginError(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setLoginError(true);
   }
 
   return (
@@ -79,7 +91,6 @@ export default function LoginPage() {
                   name="email"
                   placeholder="you@example.com"
                   required
-                  defaultValue="tdg@polyu.edu.hk"
                   type="email"
                 />
               </div>
@@ -98,7 +109,6 @@ export default function LoginPage() {
                   name="password"
                   placeholder="Enter your password"
                   required
-                  defaultValue="123"
                   type={passwordVisible ? "text" : "password"}
                 />
                 <button
@@ -114,13 +124,13 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <button className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-reef px-5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-[#217f89] focus:outline-none focus:ring-2 focus:ring-reef/40 focus:ring-offset-2" type="submit">
-              Sign in
-              <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <button aria-busy={isSubmitting} className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-reef px-5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-[#217f89] focus:outline-none focus:ring-2 focus:ring-reef/40 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70" disabled={isSubmitting} type="submit">
+              {isSubmitting ? "Signing in..." : "Sign in"}
+              {!isSubmitting && <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
             </button>
             {loginError && (
               <p aria-live="polite" className="rounded-xl border border-red-700/15 bg-white/55 px-4 py-3 text-sm leading-6 text-red-800">
-                Email or password is incorrect.
+                {loginError}
               </p>
             )}
           </form>

@@ -9,9 +9,8 @@ from inference.survey_agent import SurveyAgent
 
 
 @pytest.fixture(autouse=True)
-def disable_development_test_identity(monkeypatch):
-    monkeypatch.delenv("APP_ENV", raising=False)
-    monkeypatch.delenv("DEV_TEST_USER_EMAIL", raising=False)
+def isolate_api_test_data(monkeypatch, tmp_path):
+    monkeypatch.setenv("MEDIA_STORAGE_DIR", str(tmp_path / "media"))
 
 
 def test_health_returns_service_status(monkeypatch):
@@ -58,8 +57,8 @@ def test_survey_routing_passes_test_inputs_to_survey_agent(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {"source": "backend", "routing": expected_routing}
-    assert fake_agent.saved_result["input_payload"]["test_inputs"] == payload["test_inputs"]
-    assert fake_agent.log_directory == str(project_root / "results")
+    assert fake_agent.saved_result is None
+    assert fake_agent.log_directory is None
 
 
 def test_survey_routing_returns_503_while_agent_is_loading(monkeypatch):
@@ -175,7 +174,6 @@ def test_survey_routing_log_contains_submitted_inputs_and_result(tmp_path):
 
 
 def test_latest_session_is_empty_before_assessment(monkeypatch):
-    monkeypatch.setattr(main_module, "latest_assessment_session", None)
 
     response = TestClient(main_module.app).get("/sessions/latest")
 
@@ -269,8 +267,6 @@ def test_video_assessment_upload_runs_multimodal_workflow(monkeypatch):
     monkeypatch.setattr(main_module, "_convert_assessment_audio", convert_audio)
     monkeypatch.setattr(main_module, "_convert_assessment_video", convert_video)
     monkeypatch.setattr(main_module, "run_assessment_pipeline", run_workflow)
-    monkeypatch.setattr(main_module, "_write_daily_result_snapshot", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(main_module, "latest_assessment_session", None)
 
     response = TestClient(main_module.app).post(
         "/assessment/video",
@@ -311,9 +307,6 @@ def test_voice_assessment_upload_runs_audio_only_workflow(monkeypatch):
     monkeypatch.setattr(main_module, "model_manager", FakeModelManager())
     monkeypatch.setattr(main_module, "_convert_assessment_audio", convert_audio)
     monkeypatch.setattr(main_module, "run_assessment_pipeline", run_workflow)
-    monkeypatch.setattr(main_module, "_write_daily_result_snapshot", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(main_module, "latest_assessment_session", None)
-
     response = TestClient(main_module.app).post(
         "/assessment/voice",
         files={"audio": ("recording.webm", b"audio bytes", "audio/webm")},
@@ -337,8 +330,13 @@ def test_conversation_message_rejects_unknown_session():
     assert response.json()["detail"] == "Conversation session not found"
 
 
-def test_conversation_message_returns_deep_workflow_step(monkeypatch):
-    session = {"mode": "Deep", "workflow_step": {"phase": 2, "question_number": 1}}
+def test_conversation_message_returns_deep_workflow_step(monkeypatch, isolated_authenticated_database):
+    _engine, user = isolated_authenticated_database
+    session = {
+        "mode": "Deep",
+        "workflow_step": {"phase": 2, "question_number": 1},
+        "user_id": user.id,
+    }
     monkeypatch.setattr(main_module, "sessions", {"deep-session": session})
     captured_message = {}
 
@@ -351,7 +349,7 @@ def test_conversation_message_returns_deep_workflow_step(monkeypatch):
         }
 
     monkeypatch.setattr(main_module, "_run", run_workflow)
-    monkeypatch.setattr(main_module, "_save_conversation_turn", lambda *_args: None)
+    monkeypatch.setattr(main_module, "_persist_conversation_turn", lambda *_args: None)
 
     response = TestClient(main_module.app).post(
         "/conversation/message",

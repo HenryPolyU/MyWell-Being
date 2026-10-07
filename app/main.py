@@ -1,25 +1,32 @@
 """FastAPI entrypoint for the live conversation workflow."""
 
 import logging
-import os
 import shutil
 import subprocess
 import tempfile
 from threading import Lock
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-import json
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.auth import (
+    allowed_origins,
+    authenticate_user,
+    clear_auth_cookie,
+    create_auth_session,
+    get_authenticated_user,
+    revoke_auth_session,
+    verify_browser_origin,
+)
 from app.database import get_engine
 from app.models import Report, User, WellbeingSession
 from app.persistence import MediaSource, persist_wellbeing_result
@@ -60,8 +67,6 @@ conversation_start_lock = Lock()
 conversation_agent: ConversationAgent | None = None
 survey_agent: SurveyAgent | None = None
 model_manager: ModelManager | None = None
-latest_conversation_result: dict[str, Any] | None = None
-latest_assessment_session: dict[str, Any] | None = None
 MAX_ASSESSMENT_UPLOAD_BYTES = 250 * 1024 * 1024
 
 
@@ -82,8 +87,8 @@ async def lifespan(_: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_credentials=False,
+    allow_origins=sorted(allowed_origins()),
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -126,38 +131,19 @@ class SurveyRoutingRequest(BaseModel):
     test_inputs: list[SurveyTestInput]
 
 
-def _get_session(session_id: str) -> dict[str, Any]:
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+def _get_session(session_id: str, user_id: UUID) -> dict[str, Any]:
     session = sessions.get(session_id)
-    if session is None:
+    if session is None or session.get("user_id") != user_id:
         raise HTTPException(status_code=404, detail="Conversation session not found")
     return session
 
 
-def _get_development_test_user_id() -> UUID | None:
-    email = os.environ.get("DEV_TEST_USER_EMAIL", "").strip().casefold()
-    if not email:
-        return None
-    if os.environ.get("APP_ENV") != "development":
-        raise HTTPException(status_code=503, detail="Development test identity is disabled")
-
-    try:
-        with Session(get_engine()) as database:
-            user = database.scalar(select(User).where(func.lower(User.email) == email))
-    except (RuntimeError, SQLAlchemyError) as error:
-        logger.exception("development test user lookup failed")
-        raise HTTPException(status_code=503, detail="Test user database is unavailable") from error
-
-    if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=503,
-            detail="Run 'python -m app.seed_test_user' to create the development test user",
-        )
-    return user.id
-
-
-def _persist_conversation_start(session_id: str, user_id: UUID | None) -> None:
-    if user_id is None:
-        return
+def _persist_conversation_start(session_id: str, user_id: UUID) -> None:
     try:
         with Session(get_engine()) as database:
             database.add(WellbeingSession(
@@ -175,9 +161,7 @@ def _persist_conversation_turn(
     user_text: str,
     reply: str | None,
 ) -> None:
-    user_id = session.get("user_id")
-    if user_id is None:
-        return
+    user_id = session["user_id"]
     try:
         with Session(get_engine()) as database:
             database_row = database.get(WellbeingSession, UUID(session_id))
@@ -195,9 +179,7 @@ def _persist_conversation_report(
     session: dict[str, Any],
     result: dict[str, Any],
 ) -> None:
-    user_id = session.get("user_id")
-    if user_id is None:
-        return
+    user_id = session["user_id"]
     try:
         with Session(get_engine()) as database:
             database_row = database.get(WellbeingSession, UUID(session_id))
@@ -221,7 +203,7 @@ def _persist_conversation_report(
 
 def _persist_mode_result(
     *,
-    user_id: UUID | None,
+    user_id: UUID,
     session_id: UUID,
     session_type: str,
     input_data: dict[str, Any],
@@ -229,8 +211,6 @@ def _persist_mode_result(
     report_content: dict[str, Any] | None = None,
     media_sources: tuple[MediaSource, ...] = (),
 ) -> None:
-    if user_id is None:
-        return
     try:
         persist_wellbeing_result(
             session_id=session_id,
@@ -272,99 +252,53 @@ def _public_result(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _write_daily_result_snapshot(label: str, payload: dict[str, Any]) -> None:
-    results_dir = Path(__file__).resolve().parents[1] / "results"
-    results_dir.mkdir(parents=True, exist_ok=True)
-    log_path = results_dir / f"{datetime.now(timezone.utc):%Y%m%d}.log"
-    with log_path.open("a", encoding="utf-8") as log_file:
-        log_file.write(f"=== {label} ===\n")
-        json.dump(payload, log_file, ensure_ascii=False, indent=2)
-        log_file.write("\n" + "=" * 80 + "\n\n")
-
-
-def _save_conversation_result(
-    session_id: str,
-    session: dict[str, Any],
-    result: dict[str, Any],
-) -> None:
-    results_dir = Path(__file__).resolve().parents[1] / "results"
-    results_dir.mkdir(parents=True, exist_ok=True)
-    log_path = results_dir / f"{datetime.now(timezone.utc):%Y%m%d}.log"
-    conversation_agent = session["conversation_agent"]
-    perception_result = result.get("perception_result")
-    perception_payload = ReportAgent._extract_perception_payload(
-        {"model_response": perception_result}
-    )
-    entry = {
-        "session_id": session_id,
-        "session_type": "conversation",
-        "timing": {
-            "end_time": datetime.now(timezone.utc).isoformat(),
-        },
-        "conversation": [
-            {"user": user_text, "reply": reply_text}
-            for user_text, reply_text in conversation_agent.history
-        ],
-        "perception_result": perception_result,
-        "perception_raw_response": result.get("perception_raw_response"),
-        "scores": result.get("scores", {}),
-        "evidence": perception_payload.get("evidence", []),
-        "pattern_mapping": perception_payload.get("pattern_mapping", {}),
-        "audit_flags": perception_payload.get("audit_flags", []),
-        "report": result.get("report"),
-    }
-    with log_path.open("a", encoding="utf-8") as log_file:
-        log_file.write("=== CONVERSATION RESULT ===\n")
-        json.dump(entry, log_file, ensure_ascii=False, indent=2)
-        log_file.write("\n" + "=" * 80 + "\n\n")
-
-
-def _save_conversation_turn(
-    session_id: str,
-    user_text: str,
-    result: dict[str, Any],
-) -> None:
-    results_dir = Path(__file__).resolve().parents[1] / "results"
-    results_dir.mkdir(parents=True, exist_ok=True)
-    log_path = results_dir / "conversation.log"
-    entry = {
-        "session_id": session_id,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "user": user_text,
-        "reply": result.get("reply"),
-        "raw_response": result.get("raw_response"),
-    }
-    with log_path.open("a", encoding="utf-8") as log_file:
-        log_file.write(json.dumps(entry, ensure_ascii=False) + "\n")
-
-
-def _load_latest_saved_conversation_result() -> dict[str, Any] | None:
-    results_dir = Path(__file__).resolve().parents[1] / "results"
-    log_path = results_dir / f"{datetime.now(timezone.utc):%Y%m%d}.log"
-    if not log_path.exists():
-        return None
-
-    text = log_path.read_text(encoding="utf-8")
-    for marker in ("=== CONVERSATION RESULT ===\n", "=== FRONTEND CONVERSATION REPORT ===\n"):
-        blocks = text.split(marker)
-        for block in reversed(blocks[1:]):
-            payload, _, _ = block.partition("\n================================================================================\n")
-            try:
-                result = json.loads(payload)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(result, dict) and isinstance(result.get("report"), dict):
-                return result
-    return None
-
-
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {"status": "ok", "activeConversationSessions": len(sessions)}
 
 
+@app.post("/auth/login")
+def login(request: LoginRequest, http_request: Request, response: Response) -> dict[str, Any]:
+    verify_browser_origin(http_request)
+    try:
+        user = authenticate_user(request.email, request.password)
+    except SQLAlchemyError as error:
+        logger.exception("login database lookup failed")
+        raise HTTPException(status_code=503, detail="Authentication service unavailable") from error
+    if user is None:
+        raise HTTPException(status_code=401, detail="Email or password is incorrect")
+
+    try:
+        create_auth_session(user.id, response)
+    except SQLAlchemyError as error:
+        logger.exception("login session creation failed")
+        raise HTTPException(status_code=503, detail="Authentication service unavailable") from error
+    return {"id": str(user.id), "email": user.email}
+
+
+@app.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(http_request: Request, response: Response) -> Response:
+    verify_browser_origin(http_request)
+    try:
+        revoke_auth_session(http_request)
+    except SQLAlchemyError as error:
+        logger.exception("logout session revocation failed")
+        raise HTTPException(status_code=503, detail="Authentication service unavailable") from error
+    clear_auth_cookie(response)
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
+
+
+@app.get("/auth/me")
+def auth_me(user: User = Depends(get_authenticated_user)) -> dict[str, str]:
+    return {"id": str(user.id), "email": user.email}
+
+
 @app.post("/survey/routing")
-def route_survey(request: SurveyRoutingRequest) -> dict[str, Any]:
+def route_survey(
+    request: SurveyRoutingRequest,
+    user: User = Depends(get_authenticated_user),
+) -> dict[str, Any]:
     if survey_agent is None:
         raise HTTPException(status_code=503, detail="Survey agent is still loading")
 
@@ -374,53 +308,43 @@ def route_survey(request: SurveyRoutingRequest) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
     result["input_payload"] = request.model_dump()
-    user_id = _get_development_test_user_id()
     _persist_mode_result(
-        user_id=user_id,
+        user_id=user.id,
         session_id=uuid4(),
         session_type="survey_routing",
         input_data=request.model_dump(),
         result_data={key: value for key, value in result.items() if key != "input_payload"},
     )
-    if user_id is None:
-        results_dir = Path(__file__).resolve().parents[1] / "results"
-        survey_agent.save_routing_log(result, results_dir=str(results_dir))
-
     return {"source": "backend", "routing": result["routing"]}
 
 
 @app.get("/conversation/latest-report")
-def latest_conversation_report() -> dict[str, Any]:
-    user_id = _get_development_test_user_id()
-    if user_id is not None:
-        try:
-            with Session(get_engine()) as database:
-                saved_report = database.scalar(
-                    select(Report)
-                    .join(WellbeingSession, Report.session_id == WellbeingSession.id)
-                    .where(
-                        WellbeingSession.user_id == user_id,
-                        WellbeingSession.session_type == "conversation",
-                    )
-                    .order_by(Report.created_at.desc())
-                    .limit(1)
+def latest_conversation_report(user: User = Depends(get_authenticated_user)) -> dict[str, Any]:
+    try:
+        with Session(get_engine()) as database:
+            saved_report = database.scalar(
+                select(Report)
+                .join(WellbeingSession, Report.session_id == WellbeingSession.id)
+                .where(
+                    Report.user_id == user.id,
+                    WellbeingSession.session_type == "conversation",
                 )
-        except SQLAlchemyError as error:
-            logger.exception("failed to load latest conversation report")
-            raise HTTPException(status_code=503, detail="Unable to load saved report") from error
-        if saved_report is None:
-            return {"report": None, "perception_result": None, "scores": {}}
-        return {"session_id": str(saved_report.session_id), **saved_report.content}
-
-    result = latest_conversation_result or _load_latest_saved_conversation_result()
-    if result is None:
+                .order_by(Report.created_at.desc())
+                .limit(1)
+            )
+    except SQLAlchemyError as error:
+        logger.exception("failed to load latest conversation report")
+        raise HTTPException(status_code=503, detail="Unable to load saved report") from error
+    if saved_report is None:
         return {"report": None, "perception_result": None, "scores": {}}
-    return result
+    return {"session_id": str(saved_report.session_id), **saved_report.content}
 
 
 @app.post("/assessment")
-def submit_assessment(request: AssessmentRequest) -> dict[str, Any]:
-    global latest_assessment_session
+def submit_assessment(
+    request: AssessmentRequest,
+    user: User = Depends(get_authenticated_user),
+) -> dict[str, Any]:
 
     logger.info("assessment request received")
 
@@ -433,7 +357,6 @@ def submit_assessment(request: AssessmentRequest) -> dict[str, Any]:
     if not any(value.strip() for value in answers.values()):
         logger.warning("assessment rejected because all fields were empty")
         raise HTTPException(status_code=422, detail="At least one assessment answer is required")
-    user_id = _get_development_test_user_id()
 
     logger.info("starting assessment workflow")
     workflow_result = run_text_assessment_pipeline(answers, conversation_agent._run_model)
@@ -451,7 +374,6 @@ def submit_assessment(request: AssessmentRequest) -> dict[str, Any]:
         "companionMessages": [],
         "safetyStatus": {"isRisk": False, "matchedTerms": [], "message": "No safety flag detected."},
     }
-    latest_assessment_session = session
     logger.info("assessment session saved: session_id=%s", session["id"])
     daily_snapshot = {
         "source": "backend",
@@ -459,22 +381,8 @@ def submit_assessment(request: AssessmentRequest) -> dict[str, Any]:
         "report": backend_report,
         "safety": session["safetyStatus"],
     }
-    assessment_log_snapshot = {
-        "source": "backend",
-        "session_id": session["id"],
-        "session_type": session["sessionType"],
-        "timestamp": session["timestamp"],
-        "answers": answers,
-        "perception_result": workflow_result.get("perception_result"),
-        "scores": workflow_result.get("scores", {}),
-        "evidence": workflow_result.get("evidence", []),
-        "pattern_mapping": workflow_result.get("pattern_mapping", {}),
-        "audit_flags": workflow_result.get("audit_flags", []),
-        "report": backend_report,
-        "safety": session["safetyStatus"],
-    }
     _persist_mode_result(
-        user_id=user_id,
+        user_id=user.id,
         session_id=session_id,
         session_type=session["sessionType"],
         input_data={"answers": answers},
@@ -485,8 +393,6 @@ def submit_assessment(request: AssessmentRequest) -> dict[str, Any]:
             "perception_result": workflow_result.get("perception_result"),
         },
     )
-    if user_id is None:
-        _write_daily_result_snapshot("ASSESSMENT RESULT", assessment_log_snapshot)
     return daily_snapshot
 
 
@@ -569,13 +475,11 @@ def _convert_assessment_video(source: Path, destination: Path) -> None:
 def submit_video_assessment(
     video: UploadFile = File(...),
     audio: UploadFile = File(...),
+    user: User = Depends(get_authenticated_user),
 ) -> dict[str, Any]:
-    global latest_assessment_session
-
     if model_manager is None:
         raise HTTPException(status_code=503, detail="Multimodal model manager is still loading")
 
-    user_id = _get_development_test_user_id()
     video_suffix = _upload_suffix(video, "video")
     audio_suffix = _upload_suffix(audio, "audio")
     prompt_path = Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
@@ -621,7 +525,7 @@ def submit_video_assessment(
             "safety": safety_status,
         }
         _persist_mode_result(
-            user_id=user_id,
+            user_id=user.id,
             session_id=session_id,
             session_type=session["sessionType"],
             input_data={"answers": answers},
@@ -647,27 +551,17 @@ def submit_video_assessment(
             ),
         )
 
-    latest_assessment_session = session
-    if user_id is None:
-        _write_daily_result_snapshot("MULTIMODAL ASSESSMENT RESULT", {
-            **response,
-            "perception_result": workflow_result.get("perception_result"),
-            "scores": workflow_result.get("scores", {}),
-            "evidence": workflow_result.get("evidence", []),
-            "pattern_mapping": workflow_result.get("pattern_mapping", {}),
-            "audit_flags": workflow_result.get("audit_flags", []),
-        })
     return response
 
 
 @app.post("/assessment/voice")
-def submit_voice_assessment(audio: UploadFile = File(...)) -> dict[str, Any]:
-    global latest_assessment_session
-
+def submit_voice_assessment(
+    audio: UploadFile = File(...),
+    user: User = Depends(get_authenticated_user),
+) -> dict[str, Any]:
     if model_manager is None:
         raise HTTPException(status_code=503, detail="Multimodal model manager is still loading")
 
-    user_id = _get_development_test_user_id()
     audio_suffix = _upload_suffix(audio, "audio")
     prompt_path = Path(__file__).resolve().parents[1] / "prompts" / "perception_prompts.txt"
     session_id = uuid4()
@@ -706,7 +600,7 @@ def submit_voice_assessment(audio: UploadFile = File(...)) -> dict[str, Any]:
             "safety": safety_status,
         }
         _persist_mode_result(
-            user_id=user_id,
+            user_id=user.id,
             session_id=session_id,
             session_type=session["sessionType"],
             input_data={"answers": answers},
@@ -726,46 +620,37 @@ def submit_voice_assessment(audio: UploadFile = File(...)) -> dict[str, Any]:
             ),
         )
 
-    latest_assessment_session = session
-    if user_id is None:
-        _write_daily_result_snapshot("VOICE ASSESSMENT RESULT", {
-            **response,
-            "perception_result": workflow_result.get("perception_result"),
-            "scores": workflow_result.get("scores", {}),
-            "evidence": workflow_result.get("evidence", []),
-            "pattern_mapping": workflow_result.get("pattern_mapping", {}),
-            "audit_flags": workflow_result.get("audit_flags", []),
-        })
     return response
 
 
 @app.get("/sessions/latest")
-def latest_session() -> dict[str, Any]:
-    user_id = _get_development_test_user_id()
-    if user_id is not None:
-        try:
-            with Session(get_engine()) as database:
-                saved_session = database.scalar(
-                    select(WellbeingSession)
-                    .where(
-                        WellbeingSession.user_id == user_id,
-                        WellbeingSession.session_type.in_(
-                            ("text_assessment", "multimodal_assessment", "voice_assessment")
-                        ),
-                    )
-                    .order_by(WellbeingSession.created_at.desc())
-                    .limit(1)
+def latest_session(user: User = Depends(get_authenticated_user)) -> dict[str, Any]:
+    try:
+        with Session(get_engine()) as database:
+            saved_session = database.scalar(
+                select(WellbeingSession)
+                .where(
+                    WellbeingSession.user_id == user.id,
+                    WellbeingSession.session_type.in_(
+                        ("text_assessment", "multimodal_assessment", "voice_assessment")
+                    ),
                 )
-        except SQLAlchemyError as error:
-            logger.exception("failed to load latest assessment session")
-            raise HTTPException(status_code=503, detail="Unable to load saved assessment") from error
-        if saved_session is not None:
-            return {"source": "backend", "session": saved_session.result_data.get("session")}
-    return {"source": "backend", "session": latest_assessment_session}
+                .order_by(WellbeingSession.created_at.desc())
+                .limit(1)
+            )
+    except SQLAlchemyError as error:
+        logger.exception("failed to load latest assessment session")
+        raise HTTPException(status_code=503, detail="Unable to load saved assessment") from error
+    if saved_session is not None:
+        return {"source": "backend", "session": saved_session.result_data.get("session")}
+    return {"source": "backend", "session": None}
 
 
 @app.post("/conversation/start")
-def start_conversation(request: ConversationStartRequest) -> dict[str, Any]:
+def start_conversation(
+    request: ConversationStartRequest,
+    user: User = Depends(get_authenticated_user),
+) -> dict[str, Any]:
     logger.info("conversation start requested")
     if conversation_agent is None:
         logger.warning("conversation start rejected because model is still loading")
@@ -778,8 +663,6 @@ def start_conversation(request: ConversationStartRequest) -> dict[str, Any]:
     prompt_filename = prompt_files.get(request.mode)
     if prompt_filename is None:
         raise HTTPException(status_code=422, detail="Mode must be 'Shallow' or 'Deep'")
-    user_id = _get_development_test_user_id()
-
     with conversation_start_lock:
         prompt_path = Path(__file__).resolve().parents[1] / "prompts" / prompt_filename
         session_conversation_agent = ConversationAgent(
@@ -795,7 +678,7 @@ def start_conversation(request: ConversationStartRequest) -> dict[str, Any]:
             ),
             "report_agent": ReportAgent(),
             "mode": request.mode,
-            "user_id": user_id,
+            "user_id": user.id,
         }
         session_id = str(uuid4())
         sessions[session_id] = session
@@ -808,7 +691,7 @@ def start_conversation(request: ConversationStartRequest) -> dict[str, Any]:
 
         result = _run(session, {"type": "start"})
         try:
-            _persist_conversation_start(session_id, user_id)
+            _persist_conversation_start(session_id, user.id)
         except HTTPException:
             sessions.pop(session_id, None)
             raise
@@ -817,9 +700,12 @@ def start_conversation(request: ConversationStartRequest) -> dict[str, Any]:
 
 
 @app.post("/conversation/message")
-def conversation_message(request: ConversationMessageRequest) -> dict[str, Any]:
+def conversation_message(
+    request: ConversationMessageRequest,
+    user: User = Depends(get_authenticated_user),
+) -> dict[str, Any]:
     logger.info("conversation message received for session=%s", request.session_id)
-    session = _get_session(request.session_id)
+    session = _get_session(request.session_id, user.id)
     result = _run(session, {
         "type": "converse",
         "text": request.text,
@@ -851,31 +737,23 @@ def conversation_message(request: ConversationMessageRequest) -> dict[str, Any]:
             result["workflow_step"] = workflow_step
     public_result = _public_result(result)
     _persist_conversation_turn(request.session_id, session, request.text, public_result.get("reply"))
-    if session.get("user_id") is None:
-        _save_conversation_turn(request.session_id, request.text, public_result)
     logger.info("conversation message processed for session=%s", request.session_id)
     return {"session_id": request.session_id, **public_result}
 
 
 @app.post("/conversation/finish")
-def finish_conversation(request: ConversationFinishRequest) -> dict[str, Any]:
-    global latest_conversation_result
+def finish_conversation(
+    request: ConversationFinishRequest,
+    user: User = Depends(get_authenticated_user),
+) -> dict[str, Any]:
     logger.info("conversation finish requested for session=%s", request.session_id)
-    session = _get_session(request.session_id)
+    session = _get_session(request.session_id, user.id)
     result = _run(session, {"type": "perceive"})
     if result.get("error"):
         logger.warning("conversation finish failed for session=%s: %s", request.session_id, result["error"])
-        if session.get("user_id") is None:
-            _save_conversation_result(request.session_id, session, _public_result(result))
         raise HTTPException(status_code=400, detail=result["error"])
     public_result = _public_result(result)
     _persist_conversation_report(request.session_id, session, public_result)
-    if session.get("user_id") is None:
-        _save_conversation_result(request.session_id, session, public_result)
-    latest_conversation_result = {
-        "session_id": request.session_id,
-        **public_result,
-    }
     sessions.pop(request.session_id, None)
     logger.info("conversation session closed and saved: %s", request.session_id)
     return {"session_id": request.session_id, **public_result}

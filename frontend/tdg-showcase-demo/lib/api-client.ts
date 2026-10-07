@@ -16,6 +16,11 @@ export type BackendHealth = {
   activeConversationSessions: number;
 };
 
+export type AuthUser = {
+  id: string;
+  email: string;
+};
+
 export type BackendSession = {
   id: string;
   sessionType?: string;
@@ -200,6 +205,21 @@ export async function fetchHealth(): Promise<BackendHealth> {
   return backendFetch<BackendHealth>("/health");
 }
 
+export async function loginWithPassword(email: string, password: string): Promise<AuthUser> {
+  return backendFetch<AuthUser>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password })
+  });
+}
+
+export async function fetchCurrentUser(): Promise<AuthUser> {
+  return backendFetch<AuthUser>("/auth/me");
+}
+
+export async function logoutUser(): Promise<void> {
+  return backendFetch<void>("/auth/logout", { method: "POST" });
+}
+
 export async function submitAssessment(answers: AssessmentAnswers): Promise<AssessmentApiResponse> {
   return backendFetch<AssessmentApiResponse>("/assessment", {
     method: "POST",
@@ -290,6 +310,7 @@ async function backendFetch<T>(path: string, init: RequestInit = {}): Promise<T>
     }
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
+      credentials: init.credentials ?? "include",
       headers,
       signal: controller.signal
     });
@@ -299,6 +320,7 @@ async function backendFetch<T>(path: string, init: RequestInit = {}): Promise<T>
       throw new Error(detail?.detail || `Backend request failed: ${response.status}`);
     }
 
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   } catch (error) {
     if (timedOut) {
