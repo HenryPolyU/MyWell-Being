@@ -1,5 +1,12 @@
 export type CompanionMode = "Shallow" | "Deep";
 
+export type ResourceCitation = {
+  name: string;
+  source_name: string;
+  source_url: string;
+  verified_at: string;
+};
+
 export type ChatMessage = {
   role: "user" | "companion";
   content: string;
@@ -14,6 +21,7 @@ export type ChatMessage = {
       question_number: number;
     };
     responseSections?: Record<string, string>;
+    citations?: ResourceCitation[];
   };
 };
 

@@ -32,6 +32,7 @@ from app.models import Report, User, WellbeingSession
 from app.persistence import MediaSource, persist_wellbeing_result
 from inference.conversation_agent import ConversationAgent
 from inference.conversation_workflow import run_conversation_pipeline
+from inference.knowledge_base import PolyUResourceRetriever
 from inference.perception_agent import PerceptionAgent
 from inference.report_agent import ReportAgent
 from inference.assessment_workflow import run_assessment_pipeline, run_text_assessment_pipeline
@@ -67,12 +68,14 @@ conversation_start_lock = Lock()
 conversation_agent: ConversationAgent | None = None
 survey_agent: SurveyAgent | None = None
 model_manager: ModelManager | None = None
+polyu_resource_retriever: PolyUResourceRetriever | None = None
 MAX_ASSESSMENT_UPLOAD_BYTES = 250 * 1024 * 1024
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    global conversation_agent, survey_agent, model_manager
+    global conversation_agent, polyu_resource_retriever, survey_agent, model_manager
+    polyu_resource_retriever = PolyUResourceRetriever()
     model_manager = ModelManager()
     text_service = model_manager.text_service()
     conversation_agent = ConversationAgent(text_service=text_service)
@@ -82,6 +85,7 @@ async def lifespan(_: FastAPI):
     model_manager = None
     conversation_agent = None
     survey_agent = None
+    polyu_resource_retriever = None
 
 
 app = FastAPI(lifespan=lifespan)
@@ -248,6 +252,7 @@ def _public_result(result: dict[str, Any]) -> dict[str, Any]:
             "report",
             "error",
             "workflow_step",
+            "citations",
         }
     }
 
@@ -668,6 +673,7 @@ def start_conversation(
         session_conversation_agent = ConversationAgent(
             text_service=conversation_agent.text_service,
             prompt_file=str(prompt_path),
+            resource_retriever=polyu_resource_retriever,
         )
         session = {
             "conversation_agent": session_conversation_agent,

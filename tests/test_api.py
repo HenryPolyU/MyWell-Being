@@ -197,9 +197,10 @@ def test_conversation_start_selects_prompt_for_companion_mode(monkeypatch):
     class FakeConversationAgent:
         created = []
 
-        def __init__(self, text_service, prompt_file):
+        def __init__(self, text_service, prompt_file, resource_retriever=None):
             self.text_service = text_service
             self.prompt_file = prompt_file
+            self.resource_retriever = resource_retriever
             self.history = []
             self.created.append(self)
 
@@ -225,6 +226,10 @@ def test_conversation_start_selects_prompt_for_companion_mode(monkeypatch):
     assert deep_response.json()["reply"] == "Hello."
     assert Path(FakeConversationAgent.created[0].prompt_file).name == "shallow_prompts.txt"
     assert Path(FakeConversationAgent.created[1].prompt_file).name == "deep_prompts_cbt.txt"
+    assert all(
+        agent.resource_retriever is main_module.polyu_resource_retriever
+        for agent in FakeConversationAgent.created
+    )
     assert shallow_response.json()["session_id"] != deep_response.json()["session_id"]
 
 

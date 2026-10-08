@@ -23,6 +23,16 @@ import { cx } from "@/lib/utils";
 
 const shallowIntentOrder = ["small_step", "reaction_map", "alternative_view"];
 const deepIntentOrder = ["pattern_lens", "deeper_question", "small_step"];
+const retrievalTestSamples = [
+  {
+    label: "Counselling sample",
+    message: "我在港理工讀書，最近壓力很大。學校有什麼心理輔導支援？要怎麼預約？"
+  },
+  {
+    label: "Coffee sample",
+    message: "推薦喝咖啡的地方"
+  }
+];
 type InputMode = "text" | "voice";
 
 export function CompanionChat({ mode }: { mode: CompanionMode }) {
@@ -99,7 +109,12 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         {
           role: "companion",
           content: shortenResponse(result.reply),
-          meta: { source: "backend", mode, workflowStep: result.workflow_step }
+          meta: {
+            source: "backend",
+            mode,
+            workflowStep: result.workflow_step,
+            citations: result.citations
+          }
         }
       ]);
     } catch {
@@ -127,7 +142,12 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         {
           role: "companion",
           content: shortenResponse(result.reply),
-          meta: { source: "backend", mode, workflowStep: result.workflow_step }
+          meta: {
+            source: "backend",
+            mode,
+            workflowStep: result.workflow_step,
+            citations: result.citations
+          }
         }
       ]);
       const nextIndex = sampleIndex + 1;
@@ -212,6 +232,24 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
                 )}
               >
                 {message.content}
+                {message.role === "companion" && Boolean(message.meta?.citations?.length) && (
+                  <div className={cx("mt-4 border-t pt-3 text-xs leading-5", mode === "Deep" ? "border-sky-100/15 text-sky-50/65" : "border-ink/10 text-ink/60")}>
+                    <p className="font-semibold">Sources</p>
+                    {message.meta?.citations?.map((citation) => (
+                      <p className="mt-1" key={citation.source_url}>
+                        <a
+                          className="font-semibold underline underline-offset-2"
+                          href={citation.source_url}
+                          rel="noreferrer"
+                          target="_blank"
+                        >
+                          {citation.name}
+                        </a>
+                        <span> · {citation.source_name} · Verified {citation.verified_at}</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
                 {message.role === "companion" && message.meta?.workflowStep && (
                   <span className="mt-2 block text-xs font-semibold opacity-55">
                     Phase {message.meta.workflowStep.phase} · Q{message.meta.workflowStep.question_number}
@@ -249,6 +287,25 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
               ? "Loading sample..."
               : `Load sample ${sampleIndex + 1}/${positiveCompanionSample.length}`}
         </button>
+        {retrievalTestSamples.map((sample) => (
+          <button
+            className={cx(
+              "rounded-full border px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60",
+              mode === "Deep"
+                ? "border-cyan-100/18 bg-cyan-100/8 text-cyan-50/78 hover:bg-cyan-100/14"
+                : "border-reef/18 bg-reef/8 text-reef hover:bg-reef/14"
+            )}
+            disabled={sending || sampleLoading || conversationFinished || !sessionId}
+            key={sample.label}
+            onClick={() => {
+              setActiveTool(null);
+              send(sample.message);
+            }}
+            type="button"
+          >
+            {sample.label}
+          </button>
+        ))}
         {prompts.map((prompt) => (
           <button
             className={cx(

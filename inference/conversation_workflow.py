@@ -22,6 +22,7 @@ class ConversationState(TypedDict, total=False):
     perception_result: Dict[str, Any]
     report: Dict[str, Any]
     workflow_step: Dict[str, int]
+    citations: list[Dict[str, str]]
 
 
 @log_workflow_node("conversation", "start")
@@ -59,6 +60,11 @@ def _converse_node(state: ConversationState) -> ConversationState:
         raw_response = reply
     conversation_agent.history.append((user_text, reply))
     result: ConversationState = {"reply": reply, "raw_response": raw_response}
+    get_last_citations = getattr(conversation_agent, "get_last_citations", None)
+    if callable(get_last_citations):
+        citations = get_last_citations()
+        if citations:
+            result["citations"] = citations
     if workflow_step is not None:
         result["workflow_step"] = workflow_step
     return result

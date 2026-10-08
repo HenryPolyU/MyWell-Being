@@ -24,9 +24,10 @@ def test_development_conversation_and_report_share_user_id(monkeypatch):
         database.refresh(test_user)
 
     class FakeConversationAgent:
-        def __init__(self, text_service, prompt_file):
+        def __init__(self, text_service, prompt_file, resource_retriever=None):
             self.text_service = text_service
             self.prompt_file = prompt_file
+            self.resource_retriever = resource_retriever
             self.history = []
 
     class FakeBaseAgent:

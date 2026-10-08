@@ -1,5 +1,5 @@
 import { AssessmentAnswers } from "@/data/demoAssessment";
-import { CompanionMode } from "@/data/demoCompanion";
+import { CompanionMode, ResourceCitation } from "@/data/demoCompanion";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 const REQUEST_TIMEOUT_MS = 300000;
@@ -90,6 +90,7 @@ export type CompanionApiResponse = {
   session_id: string;
   reply: string;
   raw_response: string;
+  citations?: ResourceCitation[];
   workflow_step?: {
     phase: number;
     question_number: number;

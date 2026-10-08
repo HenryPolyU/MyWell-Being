@@ -26,6 +26,7 @@ COPY alembic.ini ./alembic.ini
 COPY migrations ./migrations
 COPY prompts ./prompts
 COPY schemas ./schemas
+COPY data/knowledge_base/raw/polyu/places.json ./data/knowledge_base/raw/polyu/places.json
 
 RUN mkdir -p /app/models /app/results
 

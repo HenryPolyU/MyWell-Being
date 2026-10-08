@@ -9,6 +9,38 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging as hf_logging
 from .rubric_scoring import score_all_indicators
 from .model_contracts import TextGenerationService
+from .knowledge_base import PolyUResourceRetriever
+
+_RESOURCE_FOLLOW_UP_TERMS = (
+    "怎麼預約",
+    "如何預約",
+    "預約方式",
+    "怎麼聯絡",
+    "如何聯絡",
+    "電話",
+    "地址",
+    "開放時間",
+    "營業時間",
+    "資格",
+    "費用",
+    "價錢",
+    "那裡",
+    "那裏",
+    "那個",
+    "這個",
+    "他們",
+    "它們",
+    "how do i book",
+    "how can i book",
+    "where is it",
+    "their phone",
+    "their address",
+    "their hours",
+    "how much",
+    "appointment",
+    "eligibility",
+    "contact them",
+)
 
 
 # Silence known third-party warnings that are noisy in this CLI flow.
@@ -38,8 +70,11 @@ class ConversationAgent:
         model_name_or_path: str | None = None,
         prompt_file: str | None = None,
         text_service: TextGenerationService | None = None,
+        resource_retriever: PolyUResourceRetriever | None = None,
     ):
         self.text_service = text_service
+        self.resource_retriever = resource_retriever
+        self.last_retrieved_resources: list[dict[str, Any]] = []
         self.model_name_or_path = model_name_or_path or self._resolve_default_model_path()
         self.model_backend = self._resolve_default_model_backend(self.model_name_or_path)
         self.prompt_file = prompt_file
@@ -411,7 +446,7 @@ class ConversationAgent:
         max_new_tokens: int | None = None,
     ) -> str:
         return self._run_model(
-            self.system_prompt,
+            self._system_prompt_for_query(user_input, history),
             user_input,
             history,
             max_new_tokens,
@@ -426,7 +461,7 @@ class ConversationAgent:
         max_new_tokens: int | None = None,
     ) -> tuple[str, dict[str, int] | None, str]:
         raw_response = self._run_model(
-            self.system_prompt,
+            self._system_prompt_for_query(user_input, history),
             user_input,
             history,
             max_new_tokens,
@@ -450,6 +485,73 @@ class ConversationAgent:
             return raw_response, None, raw_response
 
         return response.strip(), {"phase": phase, "question_number": question_number}, raw_response
+
+    def _system_prompt_for_query(
+        self,
+        user_input: str,
+        history: list[tuple[str, str]] | None = None,
+    ) -> str:
+        self.last_retrieved_resources = []
+        grounded_prompt = (
+            f"{self.system_prompt.rstrip()}\n\n"
+            "For factual PolyU, campus, or nearby-place information, only state names "
+            "and details found in records relevant to the current topic. If no relevant "
+            "record is provided, say you do not have verified information; do not invent "
+            "businesses, services, phone numbers, locations, or opening hours. Do not "
+            "reuse records from an earlier, unrelated topic."
+        )
+        retriever = getattr(self, "resource_retriever", None)
+        if retriever is None:
+            return grounded_prompt
+
+        records = retriever.retrieve(user_input)
+        if not records and history and self._is_resource_follow_up(user_input):
+            previous_user_input = history[-1][0]
+            if retriever.retrieve(previous_user_input):
+                records = retriever.retrieve(f"{previous_user_input}\n{user_input}")
+        if not records:
+            return grounded_prompt
+        self.last_retrieved_resources = records
+
+        context = []
+        for record in records:
+            context.append(
+                "\n".join(
+                    (
+                        f"Resource: {record.get('name_en') or record.get('name_zh', '')}",
+                        f"Details: {record['rag_text']}",
+                        f"Source: {record.get('source_name', '')} ({record.get('source_url', '')})",
+                        f"Verified: {record.get('verified_at', 'unknown')}",
+                    )
+                )
+            )
+
+        return (
+            f"{grounded_prompt}\n\n"
+            "Relevant PolyU support-resource records for this turn follow. "
+            "Use only records relevant to the current question and do not infer missing details. "
+            "Preserve the response format required by the conversation mode.\n\n"
+            + "\n\n".join(context)
+        )
+
+    @staticmethod
+    def _is_resource_follow_up(user_input: str) -> bool:
+        normalized = user_input.casefold().strip()
+        return any(term.casefold() in normalized for term in _RESOURCE_FOLLOW_UP_TERMS)
+
+    def get_last_citations(self) -> list[dict[str, str]]:
+        citations = []
+        for record in getattr(self, "last_retrieved_resources", []):
+            source_url = record.get("source_url")
+            if not isinstance(source_url, str) or not source_url.startswith(("https://", "http://")):
+                continue
+            citations.append({
+                "name": record.get("name_zh") or record.get("name_en") or "PolyU resource",
+                "source_name": record.get("source_name") or "Source",
+                "source_url": source_url,
+                "verified_at": record.get("verified_at") or "Unknown",
+            })
+        return citations
 
     def get_start_message(self) -> str | None:
         return self.start_message
