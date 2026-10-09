@@ -14,6 +14,7 @@ def test_schema_creates_expected_tables_and_user_ownership_keys() -> None:
             "media_artifacts",
             "reports",
             "users",
+            "user_memory_items",
             "wellbeing_sessions",
         }
 
@@ -29,5 +30,14 @@ def test_schema_creates_expected_tables_and_user_ownership_keys() -> None:
         media_owner_fk = next(fk for fk in media_fks if fk["name"] == "fk_media_artifacts_session_owner")
         assert media_owner_fk["constrained_columns"] == ["session_id", "user_id"]
         assert media_owner_fk["referred_columns"] == ["id", "user_id"]
+
+        memory_fks = inspector.get_foreign_keys("user_memory_items")
+        memory_owner_fk = next(fk for fk in memory_fks if fk["referred_table"] == "users")
+        assert memory_owner_fk["constrained_columns"] == ["user_id"]
+        memory_source_fk = next(
+            fk for fk in memory_fks if fk["name"] == "fk_user_memory_items_source_owner"
+        )
+        assert memory_source_fk["constrained_columns"] == ["source_session_id", "user_id"]
+        assert memory_source_fk["referred_columns"] == ["id", "user_id"]
     finally:
         engine.dispose()

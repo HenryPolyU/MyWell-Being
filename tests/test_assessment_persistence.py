@@ -96,6 +96,7 @@ def test_survey_routing_persists_submitted_inputs_and_routing(persistence_databa
     assert saved_session.user_id == test_user.id
     assert saved_session.input_data["test_inputs"] == request_payload["test_inputs"]
     assert saved_session.result_data["routing"]["action"] == "CONTINUE"
+    assert saved_session.result_data["profile"]["pattern_scores"] == {"A": 2}
 
 
 def _fake_media_pipeline(monkeypatch):

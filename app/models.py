@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     JSON,
     String,
+    Text,
     UniqueConstraint,
     Uuid,
     func,
@@ -71,6 +72,37 @@ class WellbeingSession(Base):
     )
     input_data: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
     result_data: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+
+
+class UserMemoryItem(Base):
+    __tablename__ = "user_memory_items"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["source_session_id", "user_id"],
+            ["wellbeing_sessions.id", "wellbeing_sessions.user_id"],
+            name="fk_user_memory_items_source_owner",
+            ondelete="CASCADE",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    category: Mapped[str] = mapped_column(String(60), nullable=False)
+    source_type: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="user_entered", server_default="user_entered"
+    )
+    source_session_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True, index=True)
+    is_enabled: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utc_now, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utc_now, onupdate=_utc_now,
+        server_default=func.now()
+    )
 
 
 class MediaArtifact(Base):
