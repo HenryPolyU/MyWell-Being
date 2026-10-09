@@ -1,0 +1,246 @@
+<!-- 語言： [English](README.md) | [繁體中文](README.zh-TW.md) -->
+
+# MyWellBeing
+
+**語言：** [English](README.md) | 繁體中文
+
+MyWellBeing 是一個持續開發中的心理健康支持應用程式原型，結合 Next.js 網頁介面、FastAPI 服務、本機語言與多模態模型、結構化評估／報告流程，以及 PostgreSQL 資料持久化。這是研究與產品原型，不是臨床診斷系統，也不能取代專業照護。
+
+## 系統功能
+
+- **引導式對話：** 已登入的使用者可開始 `Shallow` 或 `Deep` 對話。Deep 流程使用分階段的 CBT 導向提示，並可檢索 PolyU 資源資訊。結束對話時會執行感知分析與報告生成。
+- **文字反思評估：** 使用者提交結構化文字反思，由模型進行感知分析、量表評分並生成報告。
+- **語音／影片評估：** 可提交純音訊或音訊與影片；系統使用 `ffmpeg` 正規化檔案，再交由設定的多模態模型分析並生成報告。
+- **問卷路由：** 問卷回答與偏好會交由 Survey Agent，產生療法方法組合建議。
+- **帳號與資料持久化：** 密碼登入、Cookie 工作階段、資料所有權檢查、PostgreSQL 紀錄、Alembic 遷移，以及私有原始媒體檔案儲存。
+- **報告與記憶頁面：** 介面會顯示評估與對話報告。Memory 頁面目前在 API 不可用時會使用硬編碼示範內容，尚未有對應的記憶 API 路由；資料庫有記憶資料表不代表頁面已連接即時資料。
+
+## 系統架構
+
+```mermaid
+flowchart LR
+    Browser[Next.js 瀏覽器應用程式] -->|HTTP + 驗證 Cookie| API[FastAPI 應用程式]
+    API --> Text[Qwen3 文字服務]
+    API --> Omni[延遲載入的多模態服務]
+    API --> Graph[LangGraph 工作流程]
+    Graph --> Perception[感知分析與評分]
+    Perception --> Report[報告生成]
+    API --> DB[(PostgreSQL)]
+    API --> Files[(results/media 與 results)]
+    API --> KB[PolyU 資源檢索器]
+```
+
+後端啟動時會建立文字模型、對話 Agent、問卷 Agent 與知識檢索器。多模態模型透過延遲載入服務管理，第一次需要分析音訊／影片時才載入。主要對話、評估與報告步驟位於 `inference/`，並大多由 LangGraph 協調。
+
+### 主要使用流程
+
+| 流程 | 輸入與處理 | 儲存結果 |
+| --- | --- | --- |
+| 對話 | `Shallow` 或 `Deep` 對話；結束時執行感知分析與報告生成 | 對話逐字稿、最終報告、分數與感知結果 |
+| 文字評估 | 結構化文字反思；文字感知分析與量表評分 | 評估工作階段與報告 |
+| 語音評估 | 上傳音訊；以 `ffmpeg` 正規化；多模態感知分析 | 評估工作階段、報告、私有原始音訊檔及其 metadata |
+| 影片評估 | 上傳影片與音訊；正規化；多模態感知分析 | 評估工作階段、報告、私有原始媒體檔及其 metadata |
+| 問卷路由 | 將問卷回答與偏好傳給 Survey Agent | 路由輸入與結果 |
+
+## 專案目錄
+
+| 路徑 | 用途 |
+| --- | --- |
+| `app/` | FastAPI 入口、驗證、資料庫設定、ORM 模型、資料持久化與媒體儲存 |
+| `inference/` | 模型服務、對話／評估工作流程、問卷、感知分析、報告、評分、驗證、媒體處理與資源檢索 |
+| `frontend/tdg-showcase-demo/` | Next.js App Router 前端 |
+| `config/config.yaml` | 啟用中的模型路徑、provider、生成長度與媒體分析設定 |
+| `prompts/` | 對話、問卷、感知分析與報告流程所用提示詞 |
+| `schemas/` | 結構化報告／回饋 schema 與相關工具 |
+| `migrations/` | Alembic 資料庫 schema 版本紀錄 |
+| `tests/` | 後端 API、工作流程、持久化、驗證、模型與資料驗證測試 |
+| `data/knowledge_base/` | 資源檢索使用的知識庫原始資料 |
+| `input/` | 本機輸入／範例錄影與資料集；一般啟動應用程式不需要 |
+| `models/` | 本機模型權重；不包含於後端映像檔或一般原始碼交付中 |
+| `results/` | 生成結果、系統紀錄與私有上傳媒體 |
+
+## API 總覽
+
+啟動後端後，可在 `http://127.0.0.1:8000/docs` 查看互動式 API 文件。除健康檢查外，私有端點都需要有效的登入 Cookie。
+
+| 方法 | 路徑 | 用途 |
+| --- | --- | --- |
+| `GET` | `/health` | 健康狀態與程序內活躍對話數 |
+| `POST` | `/auth/login` | 驗證帳號並設定瀏覽器工作階段 Cookie |
+| `POST` | `/auth/logout` | 撤銷目前工作階段並清除 Cookie |
+| `GET` | `/auth/me` | 取得目前帳號資訊 |
+| `POST` | `/conversation/start` | 開始 `Shallow` 或 `Deep` 對話 |
+| `POST` | `/conversation/message` | 傳送一輪對話內容 |
+| `POST` | `/conversation/finish` | 執行感知分析／報告生成並結束即時對話 |
+| `GET` | `/conversation/latest-report` | 取得使用者最近一份已儲存的對話報告 |
+| `POST` | `/assessment` | 提交文字反思評估 |
+| `POST` | `/assessment/voice` | 提交音訊錄音 |
+| `POST` | `/assessment/video` | 提交影片與音訊錄音 |
+| `GET` | `/sessions/latest` | 取得使用者最近一筆非對話評估工作階段 |
+| `POST` | `/survey/routing` | 執行並儲存問卷路由結果 |
+
+目前沒有公開的自助註冊端點，也沒有完整的工作階段歷史查詢端點。即時對話狀態保存在 API 程序記憶體，但對話內容與完成後報告會持久化；後端重新啟動會失去尚未完成的即時對話。多副本部署需要共享工作階段狀態或其他協調機制。評估 API 回傳的 `safetyStatus` 目前是佔位資料，不能視為臨床風險篩檢。
+
+## 環境需求
+
+- Python `3.10.19`（版本固定於 `.python-version`）
+- Node.js `20.20.2` 與 npm `10.8.2`（版本固定於 `.nvmrc` 與前端套件資訊）
+- PostgreSQL `16`，用於帳號、工作階段與報告持久化
+- `ffmpeg`，用於錄音／影片正規化
+- 設定路徑下的本機模型檔案；目前 Qwen Omni `8bit` 設定需要 CUDA
+- 使用容器時需要 Docker Engine 與 Docker Compose plugin
+
+## 模型與設定
+
+目前由 `config/config.yaml` 指定模型與推論限制：
+
+| 用途 | 目前設定 | 備註 |
+| --- | --- | --- |
+| 文字／對話／問卷 | `Qwen3-4B-FP8`，路徑為 `./models/Qwen3-4B-FP8` | 後端啟動時載入；文字評估也使用此模型 |
+| 音訊／影片感知分析 | `Qwen2.5-Omni-3B`，路徑為 `./models/Qwen2.5-Omni-3B`，`quantization: 8bit` | 第一個多模態請求時載入；此量化模式需要 CUDA |
+
+請從模型發布者下載權重，並把各模型檔案放入設定指定的目錄。專案設定中列出的候選模型：
+
+| 模型 | 模型倉庫 | 本機目錄 |
+| --- | --- | --- |
+| Qwen3-4B-FP8 | [Qwen/Qwen3-4B-FP8](https://huggingface.co/Qwen/Qwen3-4B-FP8) | `models/Qwen3-4B-FP8` |
+| Qwen2.5-Omni-3B | [Qwen/Qwen2.5-Omni-3B](https://huggingface.co/Qwen/Qwen2.5-Omni-3B) | `models/Qwen2.5-Omni-3B` |
+| MiniCPM-o-4_5-BNB-Int4 | [ericleigh007/MiniCPM-o-4_5-BNB-Int4](https://huggingface.co/ericleigh007/MiniCPM-o-4_5-BNB-Int4) | `models/MiniCPM-o-4_5-BNB-Int4` |
+
+如需更換 provider、路徑、量化方式、生成長度、影格數或媒體最長時間，請修改 `config/config.yaml`。`requirements-models.txt` 提供本機多模態工具套件。每個上傳檔案上限為 250 MB，分析時間上限為五分鐘。已提交的 Dockerfile 安裝 CPU 版 PyTorch，因此預設 Compose 映像無法執行目前需要 CUDA 的 Qwen Omni 8-bit 推論；必須改用支援 CUDA 的映像與相容依賴。純文字及多模態 GPU 推論的硬體條件不同。
+
+## 本機開發
+
+### 1. 安裝後端套件
+
+建立並啟用 Python 3.10.19 環境，在專案根目錄執行：
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+# 本機語音／影片推論工具需要：
+python -m pip install -r requirements-models.txt
+```
+
+安裝上述模型檔案。若使用 CUDA，請安裝與主機 CUDA driver 及所選模型相容的 PyTorch 版本。
+
+### 2. 啟動 PostgreSQL 並執行遷移
+
+建立本機環境檔，並設定非預設的本機資料庫密碼：
+
+```bash
+cp .env.example .env
+```
+
+啟動資料庫、載入環境變數並套用 schema 遷移：
+
+```bash
+set -a && . ./.env && set +a
+DB_HOST=127.0.0.1 docker compose up -d database
+DB_HOST=127.0.0.1 alembic upgrade head
+```
+
+本機執行 API 時請設定 `DB_HOST=127.0.0.1`；Compose 會自動將後端容器的 `DB_HOST` 設為 `database`。
+
+### 3. 建立開發帳號
+
+系統刻意沒有公開自助註冊 API。僅供本機開發時，請在 `.env` 設定 `APP_ENV=development` 與 `DEV_TEST_USER_EMAIL`，再執行：
+
+```bash
+set -a && . ./.env && set +a
+DB_HOST=127.0.0.1 python -m app.seed_test_user
+DB_HOST=127.0.0.1 python -m app.set_test_user_password
+```
+
+設定密碼的工具會互動式提示輸入。正式環境不可啟用開發帳號設定流程。
+
+### 4. 啟動後端
+
+在專案根目錄的第一個終端機執行：
+
+```bash
+set -a && . ./.env && set +a
+export DB_HOST=127.0.0.1
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+等待 `Application startup complete`，再以 `curl http://127.0.0.1:8000/health` 確認服務。後端啟動完成前必須能存取設定中的文字模型。
+
+### 5. 啟動前端
+
+在第二個終端機執行：
+
+```bash
+cd frontend/tdg-showcase-demo
+npm ci
+npm run dev
+```
+
+開啟 `http://localhost:3000`。對話頁面是 `/companion`；其他路由包括 `/login`、`/welcome`、`/experience`、`/survey-intro`、`/survey`、`/assessment`、`/report` 與 `/memory`。前端 API 預設網址為 `http://localhost:8000`，可在建置時透過 `NEXT_PUBLIC_API_BASE_URL` 修改。
+
+## Docker Compose
+
+Compose 會啟動 PostgreSQL、API 與前端。模型目錄以唯讀方式掛載到後端；結果寫入專案的 `results/` 目錄。
+
+```bash
+cp .env.example .env
+# 編輯 .env，將 DB_PASSWORD 換成本機專用密碼。
+docker compose up --build -d
+docker compose exec backend alembic upgrade head
+```
+
+開啟 `http://localhost:3000`。目前提交的 Compose／Docker 設定以本機 CPU 開發為主，不包含 CUDA 推論映像。若要在容器中使用目前的 Qwen Omni 8-bit 語音／影片路由，必須自行設定相容的 GPU runtime 與映像。已發布的前端映像目前以 `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` 建置；遠端部署時請調整建置參數。
+
+## 環境變數
+
+| 變數 | 用途 |
+| --- | --- |
+| `DB_NAME`、`DB_USER`、`DB_PASSWORD` | PostgreSQL 資料庫設定；請使用強密碼 |
+| `DB_HOST`、`DB_PORT` | 資料庫位址（本機為 `127.0.0.1`，Compose 為 `database`） |
+| `APP_ENV` | 執行環境；development 模式會放寬本機 HTTP 的安全 Cookie 設定 |
+| `DEV_TEST_USER_EMAIL` | 僅供開發帳號設定工具使用的電子郵件 |
+| `CORS_ORIGINS` | 以逗號分隔的前端可信任來源 |
+| `NEXT_PUBLIC_API_BASE_URL` | 前端 API 網址，在建置前端時提供 |
+| `MEDIA_STORAGE_DIR` | 可選，覆寫原始上傳媒體的儲存目錄 |
+| `MYWELLBEING_SYSTEM_LOG` | 可選，覆寫後端系統／工作流程紀錄路徑 |
+| `SURVEY_MODEL_PATH`、`SURVEY_MODEL_BACKEND` | Survey Agent 單獨執行時可選的模型路徑／後端覆寫值 |
+
+## 資料、隱私與安全
+
+- 密碼以 Argon2id 雜湊驗證。瀏覽器取得有效期 14 天的 `HttpOnly`、`SameSite=Lax` Cookie；正式環境會設定 `Secure`。資料庫只儲存隨機工作階段 token 的雜湊，不儲存 token 本身。
+- 已驗證的對話、問卷與評估請求會限制在目前登入使用者的資料範圍。`DEV_TEST_USER_EMAIL` 不會被 API 用來指派資料所有權。
+- 原始語音／影片預設儲存在 `results/media/<session-id>/` 私有檔案中。PostgreSQL 記錄所有權、媒體用途、內容類型、位元組大小、SHA-256 與儲存 key。分析用暫存正規化檔案處理後會刪除。媒體不會以靜態網站內容公開。
+- 報告、對話逐字稿與錄音可能包含高度敏感的個人資訊。正式或真實使用前，需建立同意、存取控制、保留／刪除、靜態加密、備份、事件應變與營運監控政策。請妥善保護 `.env`、模型檔案、紀錄與 `results/`。
+- 本系統是實驗性心理健康支持工具。模型輸出可能錯誤或不完整；它不是診斷、治療建議、緊急服務或經驗證的風險評估工具。
+
+## 測試與 CI
+
+執行後端測試：
+
+```bash
+python -m pytest -q
+```
+
+前端檢查（與 CI 相同）：
+
+```bash
+cd frontend/tdg-showcase-demo
+npm ci
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+GitHub Actions 會在推送到 `main`／`master` 及 Pull Request 時執行後端測試，以及前端型別、lint 與正式建置檢查。測試使用 mock／單元測試路徑，不必下載正式模型權重。
+
+## 映像發布
+
+推送如 `v0.2.0` 的版本標籤會觸發 `.github/workflows/publish-images.yml`，建置後將後端與前端映像發布到 GHCR，並加上版本與 `latest` 標籤。發布映像**不會**自動部署到伺服器；部署、GPU 設定、密鑰、資料庫遷移與持久化儲存仍由營運者負責。
+
+## 目前限制
+
+- 即時對話狀態只存在後端程序記憶體，後端重啟後無法復原。
+- 沒有公開註冊路由或一般歷史工作階段瀏覽 API；目前 API／介面只提供最新報告與最新評估的讀取。
+- Memory 頁面在對應的驗證 API 完成前會顯示示範 fallback 內容。
+- 目前設定的多模態量化需要 CUDA，但已提交的後端映像安裝的是 CPU 版 PyTorch。
+- 評估路由回傳的安全狀態物件是佔位資料，不是臨床篩檢。
