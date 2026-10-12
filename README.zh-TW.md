@@ -20,7 +20,7 @@ MyWellBeing 是一個持續開發中的心理健康支持應用程式原型，�
 ```mermaid
 flowchart LR
     Browser[Next.js 瀏覽器應用程式] -->|HTTP + 驗證 Cookie| API[FastAPI 應用程式]
-    API --> Text[Qwen3 文字服務]
+    API --> Text[NVIDIA NIM 或本機 Qwen 文字服務]
     API --> Omni[延遲載入的多模態服務]
     API --> Graph[LangGraph 工作流程]
     Graph --> Perception[感知分析與評分]
@@ -30,7 +30,7 @@ flowchart LR
     API --> KB[PolyU 資源檢索器]
 ```
 
-後端啟動時會建立文字模型、對話 Agent、問卷 Agent 與知識檢索器。多模態模型透過延遲載入服務管理，第一次需要分析音訊／影片時才載入。主要對話、評估與報告步驟位於 `inference/`，並大多由 LangGraph 協調。
+後端啟動時會建立文字服務、對話 Agent、問卷 Agent 與知識檢索器。音訊／影片感知分析使用 `models.multimodal` 選定的 provider，並在第一次需要時延遲載入。`ReportAgent` 會以確定性邏輯整理感知結果，不會呼叫語言模型。主要對話、評估與報告步驟位於 `inference/`，並大多由 LangGraph 協調。
 
 ### 主要使用流程
 
@@ -92,12 +92,14 @@ flowchart LR
 
 ## 模型與設定
 
+目前文字流程使用 NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b`；音訊／影片感知使用 NVIDIA NIM `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`。請在 `.env` 設定 `NVIDIA_API_KEY`。Omni NIM 使用 WAV/MP4 data URL，影片會限制為最多 120 秒、每秒 1 格。NVIDIA 文件標示語音輸入僅支援英文；中文／粵語語音尚未驗證，辨識效果可能較不可靠。若需切回本機模型，可在 `config/config.yaml` 將文字 provider 改成 `qwen3`，或將多模態 provider 改成 `qwen_omni`；本機路徑仍保留在設定中。
+
 目前由 `config/config.yaml` 指定模型與推論限制：
 
 | 用途 | 目前設定 | 備註 |
 | --- | --- | --- |
-| 文字／對話／問卷 | `Qwen3-4B-FP8`，路徑為 `./models/Qwen3-4B-FP8` | 後端啟動時載入；文字評估也使用此模型 |
-| 音訊／影片感知分析 | `Qwen2.5-Omni-3B`，路徑為 `./models/Qwen2.5-Omni-3B`，`quantization: 8bit` | 第一個多模態請求時載入；此量化模式需要 CUDA |
+| 對話／問卷／文字感知 | NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b` | 透過 `.env` 的 `NVIDIA_API_KEY` 呼叫 |
+| 音訊／影片感知分析 | NVIDIA NIM `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | 音訊 WAV、影片 MP4；影片最多 120 秒、2 FPS（最多 256 格）；語音輸入官方僅標示支援英文 |
 
 請從模型發布者下載權重，並把各模型檔案放入設定指定的目錄。專案設定中列出的候選模型：
 
@@ -107,7 +109,7 @@ flowchart LR
 | Qwen2.5-Omni-3B | [Qwen/Qwen2.5-Omni-3B](https://huggingface.co/Qwen/Qwen2.5-Omni-3B) | `models/Qwen2.5-Omni-3B` |
 | MiniCPM-o-4_5-BNB-Int4 | [ericleigh007/MiniCPM-o-4_5-BNB-Int4](https://huggingface.co/ericleigh007/MiniCPM-o-4_5-BNB-Int4) | `models/MiniCPM-o-4_5-BNB-Int4` |
 
-如需更換 provider、路徑、量化方式、生成長度、影格數或媒體最長時間，請修改 `config/config.yaml`。`requirements-models.txt` 提供本機多模態工具套件。每個上傳檔案上限為 250 MB，分析時間上限為五分鐘。已提交的 Dockerfile 安裝 CPU 版 PyTorch，因此預設 Compose 映像無法執行目前需要 CUDA 的 Qwen Omni 8-bit 推論；必須改用支援 CUDA 的映像與相容依賴。純文字及多模態 GPU 推論的硬體條件不同。
+如需更換 provider、路徑、生成長度或媒體限制，請修改 `config/config.yaml`。`requirements-models.txt` 提供本機多模態工具套件。每個上傳檔案上限為 250 MB，Nemotron Omni 會再將影片限制在 120 秒、以 2 FPS 取樣，最多 256 格。NVIDIA 文件標示語音輸入僅支援英文。本機 Qwen Omni 8-bit 回退模式需要 CUDA；已提交的 Dockerfile 使用 CPU 版 PyTorch，若要使用此回退模式，需改用支援 CUDA 的映像與相容依賴。
 
 ## 本機開發
 
@@ -156,7 +158,14 @@ DB_HOST=127.0.0.1 python -m app.set_test_user_password
 
 ### 4. 啟動後端
 
-在專案根目錄的第一個終端機執行：
+每次啟動本機應用程式時，都要先確認 PostgreSQL 正在執行。若資料庫已停止，請在專案根目錄執行以下命令；若容器已啟動，重複執行也不會清除資料：
+
+```bash
+docker compose up -d database
+docker compose ps
+```
+
+等到 `database` 狀態顯示 `healthy`，並在使用應用程式期間保持它運行。接著在另一個終端機的專案根目錄啟動後端：
 
 ```bash
 set -a && . ./.env && set +a
@@ -176,7 +185,7 @@ npm ci
 npm run dev
 ```
 
-開啟 `http://localhost:3000`。對話頁面是 `/companion`；其他路由包括 `/login`、`/welcome`、`/experience`、`/survey-intro`、`/survey`、`/assessment`、`/report` 與 `/memory`。前端 API 預設網址為 `http://localhost:8000`，可在建置時透過 `NEXT_PUBLIC_API_BASE_URL` 修改。
+開啟 `http://localhost:3000`。對話頁面是 `/companion`；其他路由包括 `/login`、`/welcome`、`/experience`、`/survey-intro`、`/survey`、`/assessment`、`/report` 與 `/memory`。瀏覽器會呼叫同源 `/api`，再由 Next.js server 代理至 `BACKEND_API_URL`（本機預設 `http://127.0.0.1:8000`），因此瀏覽器不需要另外轉發後端埠號。
 
 ## Docker Compose
 
@@ -189,7 +198,7 @@ docker compose up --build -d
 docker compose exec backend alembic upgrade head
 ```
 
-開啟 `http://localhost:3000`。目前提交的 Compose／Docker 設定以本機 CPU 開發為主，不包含 CUDA 推論映像。若要在容器中使用目前的 Qwen Omni 8-bit 語音／影片路由，必須自行設定相容的 GPU runtime 與映像。已發布的前端映像目前以 `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` 建置；遠端部署時請調整建置參數。
+開啟 `http://localhost:3000`。目前 Compose／Docker 設定使用 NVIDIA NIM 執行文字與多模態推論，這些 provider 不需要本機推論 GPU。若切回本機 Qwen Omni 8-bit，必須自行設定相容的 CUDA runtime 與映像。Compose 會在 Docker 網路內將前端代理目標設為 `http://backend:8000`。
 
 ## 環境變數
 
@@ -200,7 +209,7 @@ docker compose exec backend alembic upgrade head
 | `APP_ENV` | 執行環境；development 模式會放寬本機 HTTP 的安全 Cookie 設定 |
 | `DEV_TEST_USER_EMAIL` | 僅供開發帳號設定工具使用的電子郵件 |
 | `CORS_ORIGINS` | 以逗號分隔的前端可信任來源 |
-| `NEXT_PUBLIC_API_BASE_URL` | 前端 API 網址，在建置前端時提供 |
+| `BACKEND_API_URL` | Next.js `/api/*` server-side 代理使用的後端網址；本機預設 `http://127.0.0.1:8000` |
 | `MEDIA_STORAGE_DIR` | 可選，覆寫原始上傳媒體的儲存目錄 |
 | `MYWELLBEING_SYSTEM_LOG` | 可選，覆寫後端系統／工作流程紀錄路徑 |
 | `SURVEY_MODEL_PATH`、`SURVEY_MODEL_BACKEND` | Survey Agent 單獨執行時可選的模型路徑／後端覆寫值 |
@@ -242,5 +251,5 @@ GitHub Actions 會在推送到 `main`／`master` 及 Pull Request 時執行後�
 - 即時對話狀態只存在後端程序記憶體，後端重啟後無法復原。
 - 沒有公開註冊路由或一般歷史工作階段瀏覽 API；目前 API／介面只提供最新報告與最新評估的讀取。
 - Memory 頁面在對應的驗證 API 完成前會顯示示範 fallback 內容。
-- 目前設定的多模態量化需要 CUDA，但已提交的後端映像安裝的是 CPU 版 PyTorch。
+- 切回本機 Qwen Omni 8-bit 時需要 CUDA；已提交的後端映像安裝的是 CPU 版 PyTorch。
 - 評估路由回傳的安全狀態物件是佔位資料，不是臨床篩檢。

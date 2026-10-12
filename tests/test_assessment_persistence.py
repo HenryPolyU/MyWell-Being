@@ -4,7 +4,7 @@ from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -21,6 +21,11 @@ def persistence_database(tmp_path, monkeypatch):
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
+
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(connection, _record):
+        connection.execute("PRAGMA foreign_keys=ON")
+
     Base.metadata.create_all(engine)
     test_user = User(email="tdg@polyu.edu.hk", password_hash="test-only")
     with Session(engine) as database:
@@ -125,6 +130,51 @@ def _fake_media_pipeline(monkeypatch):
     monkeypatch.setattr(main_module, "_convert_assessment_audio", convert_audio)
     monkeypatch.setattr(main_module, "_convert_assessment_video", convert_video)
     monkeypatch.setattr(main_module, "run_assessment_pipeline", run_pipeline)
+
+
+def test_nim_video_assessment_skips_redundant_backend_transcode(persistence_database, monkeypatch):
+    _engine, _test_user, _tmp_path = persistence_database
+
+    class FakeMultimodalService:
+        provider = "nvidia_nim"
+
+    multimodal_service = FakeMultimodalService()
+
+    class FakeModelManager:
+        def multimodal_service(self):
+            return multimodal_service
+
+    def convert_audio(source: Path, destination: Path) -> None:
+        destination.write_bytes(source.read_bytes())
+
+    def unexpected_video_transcode(_source: Path, _destination: Path) -> None:
+        raise AssertionError("NIM should preprocess video only once")
+
+    def run_pipeline(video_path, audio_path, _prompt_path, multimodal_service):
+        assert multimodal_service is not None
+        assert multimodal_service.provider == "nvidia_nim"
+        assert Path(video_path).read_bytes() == b"original video"
+        assert Path(audio_path).read_bytes() == b"original audio"
+        return {
+            "report": {"overall_summary": "A media assessment report."},
+            "perception_result": {"evidence": []},
+            "scores": {},
+        }
+
+    monkeypatch.setattr(main_module, "model_manager", FakeModelManager())
+    monkeypatch.setattr(main_module, "_convert_assessment_audio", convert_audio)
+    monkeypatch.setattr(main_module, "_convert_assessment_video", unexpected_video_transcode)
+    monkeypatch.setattr(main_module, "run_assessment_pipeline", run_pipeline)
+
+    response = TestClient(main_module.app).post(
+        "/assessment/video",
+        files={
+            "video": ("recording.webm", b"original video", "video/webm"),
+            "audio": ("recording-audio.webm", b"original audio", "audio/webm"),
+        },
+    )
+
+    assert response.status_code == 200
 
 
 def test_video_assessment_persists_original_media_and_metadata(persistence_database, monkeypatch):

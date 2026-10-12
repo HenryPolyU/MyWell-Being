@@ -1,17 +1,115 @@
+import base64
+from pathlib import Path
 from unittest.mock import Mock
 
 import transformers
 
-from inference.services import LazyMultimodalService, ModelManager, QwenOmniService
+from inference.services import (
+    LazyMultimodalService,
+    ModelManager,
+    NvidiaNimMultimodalService,
+    QwenOmniService,
+)
 
 
-def test_model_manager_configures_qwen_omni_for_8bit():
+def test_model_manager_configures_nvidia_nim_multimodal_provider():
     manager = ModelManager()
 
     service = manager.multimodal_service()
 
     assert isinstance(service, LazyMultimodalService)
+    assert service.provider == "nvidia_nim"
+    assert service.settings["model"] == "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
     assert service.quantization == "8bit"
+
+
+def test_nvidia_nim_multimodal_sends_audio_and_video_data_urls(tmp_path, monkeypatch):
+    video_path = tmp_path / "source.mp4"
+    audio_path = tmp_path / "audio.wav"
+    prompt_path = tmp_path / "prompt.txt"
+    prepared_video_content = b"small prepared mp4"
+    video_path.write_bytes(b"source video")
+    audio_path.write_bytes(b"RIFF audio bytes")
+    prompt_path.write_text("Return an evidence JSON object.", encoding="utf-8")
+
+    monkeypatch.setattr(NvidiaNimMultimodalService, "_video_duration_seconds", lambda _self, _path: 2.0)
+
+    def prepare_video(command, **kwargs):
+        assert "120" in command
+        assert "fps=2,scale=w='min(1280,iw)':h=-2" in command
+        assert "256" in command
+        Path(command[-1]).write_bytes(prepared_video_content)
+        return Mock(returncode=0)
+
+    monkeypatch.setattr("inference.services.subprocess.run", prepare_video)
+    response = Mock()
+    response.json.return_value = {
+        "choices": [{
+            "finish_reason": "stop",
+            "message": {"content": '{"evidence":[],"pattern_mapping":{},"audit_flags":[]}'},
+        }]
+    }
+    post = Mock(return_value=response)
+    monkeypatch.setattr("inference.services.httpx.post", post)
+    service = NvidiaNimMultimodalService(
+        model_id="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        api_key="test-key",
+        video_fps=2,
+    )
+
+    result = service.analyze(
+        str(video_path),
+        str(audio_path),
+        str(prompt_path),
+        {"generation": {"multimodal_max_new_tokens": 4096}},
+    )
+
+    assert result["model_response"]["pattern_mapping"] == {}
+    request = post.call_args
+    assert request.args[0].endswith("/chat/completions")
+    assert request.kwargs["headers"]["Authorization"] == "Bearer test-key"
+    payload = request.kwargs["json"]
+    assert payload["model"] == "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    assert payload["max_tokens"] == 4096
+    assert payload["chat_template_kwargs"] == {"enable_thinking": False}
+    content = payload["messages"][0]["content"]
+    assert content[0]["type"] == "video_url"
+    assert content[0]["video_url"]["url"] == (
+        "data:video/mp4;base64," + base64.b64encode(prepared_video_content).decode("ascii")
+    )
+    assert content[1]["type"] == "audio_url"
+    assert content[1]["audio_url"]["url"].startswith("data:audio/wav;base64,")
+    assert content[2] == {"type": "text", "text": "Return an evidence JSON object."}
+
+
+def test_nvidia_nim_multimodal_supports_audio_only_requests(tmp_path, monkeypatch):
+    audio_path = tmp_path / "audio.wav"
+    prompt_path = tmp_path / "prompt.txt"
+    audio_path.write_bytes(b"RIFF audio bytes")
+    prompt_path.write_text("Transcribe speech.", encoding="utf-8")
+    response = Mock()
+    response.json.return_value = {
+        "choices": [{"message": {"content": "Speech transcription."}}]
+    }
+    post = Mock(return_value=response)
+    monkeypatch.setattr("inference.services.httpx.post", post)
+    service = NvidiaNimMultimodalService(
+        model_id="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        api_key="test-key",
+    )
+
+    result = service.analyze(None, str(audio_path), str(prompt_path), {})
+
+    assert result["raw_response"] == "Speech transcription."
+    content = post.call_args.kwargs["json"]["messages"][0]["content"]
+    assert [part["type"] for part in content] == ["audio_url", "text"]
+    assert content[0]["audio_url"]["url"].startswith("data:audio/wav;base64,")
+
+
+def test_lazy_multimodal_service_can_keep_qwen_omni_provider():
+    service = LazyMultimodalService("qwen_omni", "models/Qwen2.5-Omni-3B", "8bit")
+
+    assert service.provider == "qwen_omni"
 
 
 def test_qwen_omni_passes_8bit_quantization_to_transformers(monkeypatch):

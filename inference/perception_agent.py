@@ -263,7 +263,7 @@ class PerceptionAgent(InferenceEngine):
         answers: Dict[str, Any],
         run_model: Callable[..., str],
     ) -> Dict[str, Any]:
-        """Run Qwen text perception for a text-only assessment."""
+        """Run text perception for a text-only assessment."""
         prompt_path = self.prompt_file
         with open(prompt_path, "r", encoding="utf-8") as prompt_file:
             prompt = prompt_file.read().strip()

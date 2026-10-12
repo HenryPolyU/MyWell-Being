@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import base64
 import gc
 import json
 import os
+import subprocess
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Sequence
+from threading import Lock
+from typing import Any, Iterator, Sequence
 
 import httpx
 import torch
@@ -120,6 +125,45 @@ class Qwen3TextService(TextGenerationService):
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+
+
+class LazyQwen3TextService(TextGenerationService):
+    def __init__(self, model_path: str, generation: dict[str, int] | None = None):
+        self.model_path = model_path
+        self.generation = generation or {}
+        self._service: Qwen3TextService | None = None
+        self._service_lock = Lock()
+
+    def _get_service(self) -> Qwen3TextService:
+        if self._service is None:
+            with self._service_lock:
+                if self._service is None:
+                    self._service = Qwen3TextService(self.model_path, self.generation)
+        return self._service
+
+    def generate(
+        self,
+        system_prompt: str,
+        user_input: str,
+        history: Sequence[tuple[str, str]] | None = None,
+        max_new_tokens: int | None = None,
+        do_sample: bool = True,
+        temperature: float = 0.7,
+    ) -> str:
+        return self._get_service().generate(
+            system_prompt=system_prompt,
+            user_input=user_input,
+            history=history,
+            max_new_tokens=max_new_tokens,
+            do_sample=do_sample,
+            temperature=temperature,
+        )
+
+    def close(self) -> None:
+        with self._service_lock:
+            if self._service is not None:
+                self._service.close()
+                self._service = None
 
 
 class NvidiaNimTextService(TextGenerationService):
@@ -303,6 +347,179 @@ class QwenOmniService(MultimodalService):
             torch.cuda.empty_cache()
 
 
+class NvidiaNimMultimodalService(MultimodalService):
+    def __init__(
+        self,
+        model_id: str,
+        base_url: str | None = None,
+        api_key: str | None = None,
+        max_new_tokens: int = 4096,
+        max_video_duration_seconds: int = 120,
+        video_fps: int = 2,
+        max_video_frames: int = 256,
+        chat_template_kwargs: dict[str, Any] | None = None,
+    ):
+        project_root = Path(__file__).resolve().parents[1]
+        load_dotenv(project_root / ".env")
+        self.api_key = api_key or os.environ.get("NVIDIA_API_KEY", "").strip()
+        if not self.api_key:
+            raise RuntimeError("NVIDIA_API_KEY is required for the NVIDIA NIM provider")
+        self.model_id = model_id
+        self.base_url = (
+            base_url
+            or os.environ.get("NVIDIA_NIM_BASE_URL")
+            or "https://integrate.api.nvidia.com/v1"
+        ).rstrip("/")
+        self.max_new_tokens = max_new_tokens
+        self.max_video_duration_seconds = max_video_duration_seconds
+        self.video_fps = video_fps
+        self.max_video_frames = max_video_frames
+        self.chat_template_kwargs = chat_template_kwargs or {"enable_thinking": False}
+
+    @staticmethod
+    def _video_duration_seconds(video_path: str) -> float:
+        import cv2
+
+        capture = cv2.VideoCapture(video_path)
+        try:
+            fps = capture.get(cv2.CAP_PROP_FPS)
+            frame_count = capture.get(cv2.CAP_PROP_FRAME_COUNT)
+            return frame_count / fps if fps > 0 and frame_count > 0 else 0.0
+        finally:
+            capture.release()
+
+    @contextmanager
+    def _prepared_video(self, video_path: str | None) -> Iterator[Path | None]:
+        if not video_path:
+            yield None
+            return
+
+        duration = self._video_duration_seconds(video_path)
+        if duration and duration < 1 / self.video_fps:
+            yield Path(video_path)
+            return
+
+        with tempfile.TemporaryDirectory(prefix="mywellbeing-nim-video-") as temp_dir:
+            prepared_path = Path(temp_dir) / "recording.mp4"
+            command = [
+                "ffmpeg",
+                "-nostdin",
+                "-y",
+                "-i",
+                video_path,
+                "-t",
+                str(self.max_video_duration_seconds),
+                "-vf",
+                f"fps={self.video_fps},scale=w='min(1280,iw)':h=-2",
+                "-frames:v",
+                str(self.max_video_frames),
+                "-an",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "ultrafast",
+                "-crf",
+                "28",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+                str(prepared_path),
+            ]
+            try:
+                result = subprocess.run(
+                    command,
+                    capture_output=True,
+                    text=True,
+                    timeout=180,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired as error:
+                raise RuntimeError("NVIDIA NIM video preparation timed out") from error
+            if result.returncode != 0 or not prepared_path.is_file() or not prepared_path.stat().st_size:
+                raise RuntimeError("Unable to prepare video for NVIDIA NIM")
+            yield prepared_path
+
+    @staticmethod
+    def _data_url(path: Path, mime_type: str) -> str:
+        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+        return f"data:{mime_type};base64,{encoded}"
+
+    def analyze(
+        self,
+        video_path: str | None,
+        audio_path: str,
+        prompt_path: str,
+        config: dict[str, Any],
+    ) -> dict[str, Any]:
+        prompt = Path(prompt_path).read_text(encoding="utf-8").strip()
+        audio_url = self._data_url(Path(audio_path), "audio/wav")
+
+        with self._prepared_video(video_path) as prepared_video:
+            content: list[dict[str, Any]] = []
+            if prepared_video is not None:
+                content.append({
+                    "type": "video_url",
+                    "video_url": {"url": self._data_url(prepared_video, "video/mp4")},
+                })
+            content.extend([
+                {"type": "audio_url", "audio_url": {"url": audio_url}},
+                {"type": "text", "text": prompt},
+            ])
+            payload = {
+                "model": self.model_id,
+                "messages": [{"role": "user", "content": content}],
+                "max_tokens": self.max_new_tokens,
+                "temperature": 0.2,
+                "top_k": 1,
+                "chat_template_kwargs": self.chat_template_kwargs,
+                "mm_processor_kwargs": {"use_audio_in_video": False},
+                "stream": False,
+            }
+            try:
+                response = httpx.post(
+                    f"{self.base_url}/chat/completions",
+                    headers={"Authorization": f"Bearer {self.api_key}"},
+                    json=payload,
+                    timeout=180.0,
+                )
+                response.raise_for_status()
+                result = response.json()
+            except httpx.HTTPStatusError as error:
+                raise RuntimeError(
+                    "NVIDIA NIM multimodal request failed "
+                    f"(HTTP {error.response.status_code})"
+                ) from None
+            except (httpx.RequestError, ValueError) as error:
+                raise RuntimeError(
+                    f"NVIDIA NIM multimodal request failed ({type(error).__name__})"
+                ) from None
+
+        choices = result.get("choices", []) if isinstance(result, dict) else []
+        if not choices or not isinstance(choices[0], dict):
+            raise RuntimeError("NVIDIA NIM returned no multimodal completion choices")
+        choice = choices[0]
+        message = choice.get("message", {})
+        raw_response = message.get("content", "") if isinstance(message, dict) else ""
+        if not isinstance(raw_response, str) or not raw_response.strip():
+            raise RuntimeError(
+                "NVIDIA NIM returned no final multimodal text "
+                f"(finish_reason={choice.get('finish_reason', 'unknown')})"
+            )
+
+        output: dict[str, Any] = {"raw_response": raw_response.strip()}
+        first_brace = raw_response.find("{")
+        last_brace = raw_response.rfind("}")
+        if first_brace >= 0 and last_brace > first_brace:
+            try:
+                parsed = json.loads(raw_response[first_brace:last_brace + 1])
+            except json.JSONDecodeError:
+                parsed = None
+            if isinstance(parsed, dict):
+                output["model_response"] = parsed
+        return output
+
+
 class MiniCPMService(MultimodalService):
     def __init__(self, model_path: str):
         self.model_path = model_path
@@ -372,10 +589,17 @@ class MiniCPMService(MultimodalService):
 
 
 class LazyMultimodalService(MultimodalService):
-    def __init__(self, provider: str, model_path: str, quantization: str = "none"):
+    def __init__(
+        self,
+        provider: str,
+        model_path: str,
+        quantization: str = "none",
+        settings: dict[str, Any] | None = None,
+    ):
         self.provider = provider
         self.model_path = model_path
         self.quantization = quantization
+        self.settings = settings or {}
         self._service: MultimodalService | None = None
 
     def _get_service(self) -> MultimodalService:
@@ -384,6 +608,22 @@ class LazyMultimodalService(MultimodalService):
                 self._service = QwenOmniService(self.model_path, self.quantization)
             elif self.provider == "minicpm":
                 self._service = MiniCPMService(self.model_path)
+            elif self.provider == "nvidia_nim":
+                self._service = NvidiaNimMultimodalService(
+                    model_id=self.settings.get(
+                        "model", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+                    ),
+                    base_url=self.settings.get("base_url"),
+                    max_new_tokens=self.settings.get("max_new_tokens", 4096),
+                    max_video_duration_seconds=self.settings.get(
+                        "max_video_duration_seconds", 120
+                    ),
+                    video_fps=self.settings.get("video_fps", 2),
+                    max_video_frames=self.settings.get("max_video_frames", 256),
+                    chat_template_kwargs=self.settings.get(
+                        "chat_template_kwargs", {"enable_thinking": False}
+                    ),
+                )
             else:
                 raise ValueError(f"Unsupported multimodal provider: {self.provider}")
         return self._service
@@ -409,10 +649,25 @@ class ModelManager:
     def text_service(self) -> TextGenerationService:
         if self._text_service is None:
             settings = self.config.get("models", {}).get("text", {})
-            self._text_service = Qwen3TextService(
-                settings.get("path", "./models/Qwen3-4B-FP8"),
-                self.config.get("generation", {}),
-            )
+            provider = str(settings.get("provider", "qwen3")).strip().lower()
+            if provider == "nvidia_nim":
+                self._text_service = NvidiaNimTextService(
+                    model_id=settings.get(
+                        "model", "nvidia/nemotron-3.5-lightning-30b-a3b"
+                    ),
+                    generation={
+                        "max_new_tokens": settings.get("max_new_tokens", 4096)
+                    },
+                    base_url=settings.get("base_url"),
+                    chat_template_kwargs=settings.get("chat_template_kwargs"),
+                )
+            elif provider == "qwen3":
+                self._text_service = LazyQwen3TextService(
+                    settings.get("path", "./models/Qwen3-4B-FP8"),
+                    self.config.get("generation", {}),
+                )
+            else:
+                raise ValueError(f"Unsupported text provider: {provider}")
         return self._text_service
 
     def _configured_text_service(self, role: str) -> TextGenerationService:
@@ -432,13 +687,14 @@ class ModelManager:
             text_settings = self.config.get("models", {}).get("text", {})
             default_path = text_settings.get("path", "./models/Qwen3-4B-FP8")
             path = settings.get("path", default_path)
-            if path == default_path:
+            text_provider = str(text_settings.get("provider", "qwen3")).strip().lower()
+            if path == default_path and text_provider == "qwen3":
                 service = self.text_service()
             else:
-                service = Qwen3TextService(
-                path,
-                self.config.get("generation", {}),
-            )
+                service = LazyQwen3TextService(
+                    path,
+                    self.config.get("generation", {}),
+                )
         else:
             raise ValueError(f"Unsupported {role} text provider: {provider}")
 
@@ -460,6 +716,7 @@ class ModelManager:
                 provider,
                 path,
                 settings.get("quantization", "none"),
+                settings,
             )
         return self._multimodal_service
 

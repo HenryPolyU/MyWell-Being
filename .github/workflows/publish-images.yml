@@ -79,6 +79,6 @@ jobs:
           file: ./frontend/tdg-showcase-demo/Dockerfile
           push: true
           build-args: |
-            NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+            NEXT_PUBLIC_API_BASE_URL=/api
           tags: ${{ steps.meta-frontend.outputs.tags }}
           labels: ${{ steps.meta-frontend.outputs.labels }}

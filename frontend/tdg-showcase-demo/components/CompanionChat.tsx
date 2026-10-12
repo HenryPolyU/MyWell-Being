@@ -52,6 +52,8 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
   const [sampleLoading, setSampleLoading] = useState(false);
   const [sampleIndex, setSampleIndex] = useState(0);
   const [conversationFinished, setConversationFinished] = useState(false);
+  const messagesViewportRef = useRef<HTMLDivElement>(null);
+  const reportLoadingRef = useRef<HTMLElement>(null);
   const startRequestRef = useRef<{
     mode: CompanionMode;
     promise: ReturnType<typeof startConversation>;
@@ -86,6 +88,18 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
       active = false;
     };
   }, [mode]);
+  useEffect(() => {
+    const viewport = messagesViewportRef.current;
+    if (viewport) {
+      viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
+    }
+  }, [messages, sending]);
+  useEffect(() => {
+    if (reportLoading) {
+      reportLoadingRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [reportLoading]);
+
   const prompts = useMemo(() => {
     const source = mode === "Deep" ? deeperPrompts : stayLightPrompts;
     const order = mode === "Deep" ? deepIntentOrder : shallowIntentOrder;
@@ -199,18 +213,34 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
     send("Voice reflection captured. In this demo, I will add a short text note to continue.");
   }
 
+  if (reportLoading) {
+    return (
+      <section
+        aria-live="polite"
+        className={cx(
+          "flex h-[22rem] items-center justify-center rounded-[2rem] border p-6 shadow-[0_24px_80px_rgba(14,54,72,0.16)] backdrop-blur-2xl",
+          mode === "Deep" ? "border-sky-200/20 bg-[#071f34]/95 text-sky-50" : "border-white/55 bg-[#edf8f7] text-ink"
+        )}
+        ref={reportLoadingRef}
+        role="status"
+      >
+        <div className={cx("flex max-w-sm flex-col items-center rounded-[1.5rem] border px-8 py-7 text-center", mode === "Deep" ? "border-sky-100/20 bg-[#0b2d45] shadow-[0_24px_90px_rgba(4,25,42,0.4)]" : "border-reef/18 bg-white shadow-[0_24px_90px_rgba(17,67,83,0.18)]")}>
+          <LoaderCircle aria-hidden="true" className={cx("h-10 w-10 animate-spin", mode === "Deep" ? "text-cyan-100" : "text-reef")} />
+          <p className={cx("mt-4 text-lg font-semibold", mode === "Deep" ? "text-white" : "text-ink")}>Generating your report</p>
+          <p className={cx("mt-2 text-sm leading-6", mode === "Deep" ? "text-sky-50/68" : "text-ink/58")}>Your conversation is being analyzed. This may take a moment.</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={cx("relative rounded-[2rem] border p-4 shadow-[0_24px_80px_rgba(14,54,72,0.16)] backdrop-blur-2xl md:p-5", mode === "Deep" ? "border-sky-200/20 bg-[#071f34]/82 text-sky-50" : "border-white/55 bg-white/66 text-ink")}>
-      {reportLoading && (
-        <div className={cx("absolute inset-0 z-30 flex items-center justify-center rounded-[2rem] px-5", mode === "Deep" ? "bg-[#071f34]" : "bg-[#edf8f7]")} role="status" aria-live="polite">
-          <div className={cx("flex max-w-sm flex-col items-center rounded-[1.5rem] border px-8 py-7 text-center", mode === "Deep" ? "border-sky-100/20 bg-[#0b2d45] shadow-[0_24px_90px_rgba(4,25,42,0.4)]" : "border-reef/18 bg-white shadow-[0_24px_90px_rgba(17,67,83,0.18)]")}>
-            <LoaderCircle aria-hidden="true" className={cx("h-10 w-10 animate-spin", mode === "Deep" ? "text-cyan-100" : "text-reef")} />
-            <p className={cx("mt-4 text-lg font-semibold", mode === "Deep" ? "text-white" : "text-ink")}>Generating your report</p>
-            <p className={cx("mt-2 text-sm leading-6", mode === "Deep" ? "text-sky-50/68" : "text-ink/58")}>Your conversation is being analyzed. This may take a moment.</p>
-          </div>
-        </div>
-      )}
-      <div className="min-h-[22rem] space-y-4">
+      <div
+        aria-label="Conversation messages"
+        className="max-h-[55vh] min-h-[16rem] space-y-4 overflow-y-auto overscroll-contain pr-1 md:min-h-[22rem]"
+        ref={messagesViewportRef}
+        role="log"
+      >
         <AnimatePresence initial={false}>
           {messages.map((message, index) => (
             <motion.div

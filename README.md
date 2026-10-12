@@ -21,7 +21,7 @@ MyWellBeing is an actively developed wellbeing-support application. It combines 
 flowchart LR
 	Browser[Next.js browser app] -->|HTTP + auth cookie| API[FastAPI app]
 	API --> ConversationText[Conversation text service: NVIDIA NIM or Qwen3]
-	API --> SurveyText[Qwen3 survey text service]
+	API --> SurveyText[Survey text service: NVIDIA NIM or Qwen3]
 	API --> Omni[Lazy multimodal service]
 	API --> Graph[LangGraph workflows]
 	Graph --> Perception[Perception and scoring]
@@ -31,11 +31,11 @@ flowchart LR
 	API --> KB[PolyU resource retriever]
 ```
 
-The backend creates the conversation and survey text services, their agents, and the knowledge retriever during application startup. Conversation and survey use the providers selected under `models.conversation` and `models.survey`; text assessment continues to use the local Qwen3 service under `models.text`. The multimodal model is wrapped in a lazy service and is loaded when an audio/video analysis first needs it. Conversation, assessment, and report steps are implemented in `inference/` and generally coordinated by LangGraph.
+The backend creates the conversation, survey, and general text services, their agents, and the knowledge retriever during application startup. Conversation, survey, and text perception use the providers selected under `models.conversation`, `models.survey`, and `models.text`. Audio/video perception uses the provider selected under `models.multimodal` and is loaded lazily. `ReportAgent` deterministically formats perception results and does not call a language model. Conversation, assessment, and report steps are implemented in `inference/` and generally coordinated by LangGraph.
 
 ### Conversation Text Provider
 
-Conversation and survey currently use NVIDIA NIM with `nvidia/nemotron-3.5-lightning-30b-a3b`. Set `NVIDIA_API_KEY` in the local `.env` file (start from `.env.example`); Docker Compose passes it to the backend container without adding `.env` to the image. To switch either agent back to the local model, change its provider (`models.conversation.provider` or `models.survey.provider`) in `config/config.yaml` to `qwen3`. The configured `path` selects the local Qwen3 weights. Text assessment continues to use `models.text` either way.
+Conversation, survey, and text perception use NVIDIA NIM with `nvidia/nemotron-3.5-lightning-30b-a3b`. Audio/video perception uses NVIDIA NIM with `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`. Set `NVIDIA_API_KEY` in the local `.env` file (start from `.env.example`); Docker Compose passes it to the backend container without adding `.env` to the image. To switch a role back to a local model, set its provider in `config/config.yaml` to `qwen3` for text roles or `qwen_omni` for multimodal; the configured local `path` selects the weights. The Omni NIM service sends WAV/MP4 as data URLs and caps video preprocessing at 120 seconds and 1 FPS. NVIDIA documents the model's speech input as English-only; Chinese/Cantonese speech has not been validated and may be less reliable. `ReportAgent` is deterministic post-processing, not a model call.
 
 Run a one-turn conversation through the configured `ConversationAgent` with:
 
@@ -98,7 +98,8 @@ There is no self-service account-registration endpoint or full session-history e
 - Node.js `20.20.2` and npm `10.8.2` (pinned in `.nvmrc` and the frontend package metadata)
 - PostgreSQL `16` for account/session/report persistence
 - `ffmpeg` for recorded audio/video normalization
-- Local model files at the configured paths; CUDA is required by the currently configured Qwen Omni `8bit` inference path
+- NVIDIA NIM API key in `.env` for the configured text and multimodal providers
+- Local Qwen model files and CUDA only when switching back to local Qwen Omni `8bit`
 - For container use: Docker Engine and the Docker Compose plugin
 
 ## Models and Configuration
@@ -107,8 +108,8 @@ There is no self-service account-registration endpoint or full session-history e
 
 | Role | Current setting | Notes |
 | --- | --- | --- |
-| Text/conversation/survey | `Qwen3-4B-FP8` at `./models/Qwen3-4B-FP8` | Loaded during backend startup; used by text assessments too |
-| Audio/video perception | `Qwen2.5-Omni-3B` at `./models/Qwen2.5-Omni-3B`, `quantization: 8bit` | Loaded on first multimodal request; this quantization requires CUDA |
+| Conversation/survey/text perception | NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b` | Uses `NVIDIA_API_KEY`; model thinking is disabled for bounded structured output |
+| Audio/video perception | NVIDIA NIM `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | WAV audio and MP4 video are sent as data URLs; video is limited to 120 seconds at 1 FPS; speech support is documented as English-only |
 
 Download model weights from the model publishers and put each repository's files in the configured directory. Candidate model repositories present in the project setup include:
 
@@ -118,7 +119,7 @@ Download model weights from the model publishers and put each repository's files
 | Qwen2.5-Omni-3B | [Qwen/Qwen2.5-Omni-3B](https://huggingface.co/Qwen/Qwen2.5-Omni-3B) | `models/Qwen2.5-Omni-3B` |
 | MiniCPM-o-4_5-BNB-Int4 | [ericleigh007/MiniCPM-o-4_5-BNB-Int4](https://huggingface.co/ericleigh007/MiniCPM-o-4_5-BNB-Int4) | `models/MiniCPM-o-4_5-BNB-Int4` |
 
-Change `config/config.yaml` if selecting a different provider, path, quantization, generation length, frame count, or maximum media duration. `requirements-models.txt` contains optional local multimodal utility packages. The API limits each uploaded file to 250 MB and analysis duration to five minutes. The checked-in Dockerfile installs CPU PyTorch, so the default Compose image cannot run the configured CUDA-only Qwen Omni 8-bit path without a CUDA-capable image/runtime and matching dependencies. Text-only operation and multimodal GPU operation have different hardware requirements.
+Change `config/config.yaml` if selecting a different provider, path, generation length, or media limits. `requirements-models.txt` contains optional local multimodal utility packages. The API limits each uploaded file to 250 MB; the configured Nemotron Omni provider further trims video input to 120 seconds and samples at 2 FPS (up to 256 frames). NVIDIA currently documents speech input as English-only. The local Qwen Omni fallback with 8-bit quantization requires a CUDA-capable image/runtime and matching dependencies; the default Dockerfile installs CPU PyTorch.
 
 ## Local Development
 
@@ -167,7 +168,14 @@ The password utility prompts interactively. Do not enable development account se
 
 ### 4. Run the backend
 
-From the repository root, in one terminal:
+Each time you start the local app, make sure PostgreSQL is running first. From the repository root, run this if the database is stopped; it is safe to run when the container is already up:
+
+```bash
+docker compose up -d database
+docker compose ps
+```
+
+Wait until `database` reports `healthy`. Keep it running while using the app. Then, from the repository root in a separate terminal, start the backend:
 
 ```bash
 set -a && . ./.env && set +a
@@ -187,7 +195,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The conversation page is `/companion`; other routes include `/login`, `/welcome`, `/experience`, `/survey-intro`, `/survey`, `/assessment`, `/report`, and `/memory`. The frontend API base URL defaults to `http://localhost:8000` and can be changed with `NEXT_PUBLIC_API_BASE_URL` at build time.
+Open `http://localhost:3000`. The conversation page is `/companion`; other routes include `/login`, `/welcome`, `/experience`, `/survey-intro`, `/survey`, `/assessment`, `/report`, and `/memory`. The browser calls the same-origin `/api` path; the Next.js server proxies requests to `BACKEND_API_URL` (defaults to `http://127.0.0.1:8000` for local development), so the browser does not need a separate forwarded backend port.
 
 ## Docker Compose
 
@@ -200,7 +208,7 @@ docker compose up --build -d
 docker compose exec backend alembic upgrade head
 ```
 
-Open `http://localhost:3000`. The checked-in Compose/Docker setup is for local CPU-oriented development and does not provide a CUDA-enabled inference image. Configure a suitable GPU runtime and image before expecting the current Qwen Omni 8-bit voice/video route to work in containers. The published frontend image is currently built with `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`; adjust that build argument for a remote deployment.
+Open `http://localhost:3000`. The checked-in Compose/Docker setup uses NVIDIA NIM for text and multimodal inference and does not need local inference GPUs for those providers. If switching back to local Qwen Omni 8-bit, configure a suitable CUDA runtime and image. Compose configures the frontend proxy target as `http://backend:8000` inside the Docker network.
 
 ## Environment Variables
 
@@ -211,7 +219,7 @@ Open `http://localhost:3000`. The checked-in Compose/Docker setup is for local C
 | `APP_ENV` | Runtime mode; development mode relaxes secure-cookie behavior for local HTTP |
 | `DEV_TEST_USER_EMAIL` | Email used only by development account setup utilities |
 | `CORS_ORIGINS` | Comma-separated trusted frontend origins |
-| `NEXT_PUBLIC_API_BASE_URL` | Frontend API origin, supplied at frontend build time |
+| `BACKEND_API_URL` | Backend URL used server-side by the Next.js `/api/*` proxy; defaults to `http://127.0.0.1:8000` locally |
 | `MEDIA_STORAGE_DIR` | Optional override for original uploaded-media storage directory |
 | `MYWELLBEING_SYSTEM_LOG` | Optional override for backend system/workflow log path |
 | `SURVEY_MODEL_PATH`, `SURVEY_MODEL_BACKEND` | Optional survey model path/backend overrides when the survey agent runs independently |

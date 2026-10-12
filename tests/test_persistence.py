@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 
 import app.persistence as persistence
@@ -9,6 +9,11 @@ from app.models import Base, MediaArtifact, Report, User, UserMemoryItem, Wellbe
 
 def test_persist_wellbeing_result_stores_payload_report_and_private_media(tmp_path, monkeypatch):
     engine = create_engine("sqlite:///:memory:")
+
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(connection, _record):
+        connection.execute("PRAGMA foreign_keys=ON")
+
     Base.metadata.create_all(engine)
     user = User(email="tdg@polyu.edu.hk", password_hash="test-only")
     with Session(engine) as database:

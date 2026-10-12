@@ -501,14 +501,19 @@ def submit_video_assessment(
         _save_assessment_upload(audio, audio_source_path)
         if video_path.stat().st_size == 0 or audio_source_path.stat().st_size == 0:
             raise HTTPException(status_code=422, detail="Video and audio recordings must not be empty")
-        _convert_assessment_video(video_path, normalized_video_path)
+        multimodal_service = model_manager.multimodal_service()
+        if getattr(multimodal_service, "provider", None) == "nvidia_nim":
+            analysis_video_path = video_path
+        else:
+            _convert_assessment_video(video_path, normalized_video_path)
+            analysis_video_path = normalized_video_path
         _convert_assessment_audio(audio_source_path, audio_path)
 
         workflow_result = run_assessment_pipeline(
-            str(normalized_video_path),
+            str(analysis_video_path),
             str(audio_path),
             str(prompt_path),
-            multimodal_service=model_manager.multimodal_service(),
+            multimodal_service=multimodal_service,
         )
         answers = AssessmentAnswersRequest().model_dump()
         backend_report = workflow_result["report"]

@@ -13,6 +13,7 @@ import { blankAnswers, buildAndSaveReport, saveAssessmentAnswers } from "@/lib/d
 import { cx } from "@/lib/utils";
 
 type Modality = "video" | "voice" | "text";
+const MAX_RECORDING_SECONDS = 120;
 
 const visibleQuestions = assessmentQuestions.filter((item) => item.id !== "freeReflection");
 
@@ -74,6 +75,10 @@ export function AssessmentStepper() {
   const voiceAudioContext = useRef<AudioContext | null>(null);
   const videoChunks = useRef<Blob[]>([]);
   const audioChunks = useRef<Blob[]>([]);
+  const videoBlobRef = useRef<Blob | null>(null);
+  const audioBlobRef = useRef<Blob | null>(null);
+  const autoSubmitVideoRef = useRef(false);
+  const autoSubmitVoiceRef = useRef(false);
   const recordingStartedAt = useRef(0);
   const question = visibleQuestions[step];
   const clarity = useMemo(() => 0.62 + step * 0.08, [step]);
@@ -101,13 +106,15 @@ export function AssessmentStepper() {
     const timer = window.setInterval(() => {
       const elapsed = Math.floor((Date.now() - recordingStartedAt.current) / 1000);
       setRecordingSeconds(elapsed);
-      if (elapsed >= 300) {
+      if (elapsed >= MAX_RECORDING_SECONDS) {
+        setRecordingSeconds(MAX_RECORDING_SECONDS);
+        autoSubmitVideoRef.current = true;
         if (videoRecorder.current?.state === "recording") videoRecorder.current.stop();
         if (audioRecorder.current?.state === "recording") audioRecorder.current.stop();
         cameraStream?.getTracks().forEach((track) => track.stop());
         setCameraStream(null);
       }
-    }, 500);
+    }, 250);
     return () => window.clearInterval(timer);
   }, [recording, cameraStream]);
 
@@ -145,11 +152,13 @@ export function AssessmentStepper() {
     const timer = window.setInterval(() => {
       const elapsed = Math.floor((Date.now() - recordingStartedAt.current) / 1000);
       setRecordingSeconds(elapsed);
-      if (elapsed >= 300) {
+      if (elapsed >= MAX_RECORDING_SECONDS) {
+        setRecordingSeconds(MAX_RECORDING_SECONDS);
+        autoSubmitVoiceRef.current = true;
         if (voiceRecorder.current?.state === "recording") voiceRecorder.current.stop();
         voiceStream?.getTracks().forEach((track) => track.stop());
       }
-    }, 500);
+    }, 250);
     return () => window.clearInterval(timer);
   }, [voiceRecording, voiceStream]);
 
@@ -182,9 +191,18 @@ export function AssessmentStepper() {
     voiceStream?.getTracks().forEach((track) => track.stop());
   }
 
+  function submitVideoWhenReady() {
+    const video = videoBlobRef.current;
+    const audio = audioBlobRef.current;
+    if (!autoSubmitVideoRef.current || !video || !audio) return;
+    autoSubmitVideoRef.current = false;
+    void submitRecording(video, audio);
+  }
+
   async function startVoiceRecording() {
     setRecordingError("");
     setVoiceBlob(null);
+    autoSubmitVoiceRef.current = false;
     setRecordingSeconds(0);
     setVoiceLevels(Array(32).fill(0));
 
@@ -210,7 +228,13 @@ export function AssessmentStepper() {
       };
       recorder.onstop = () => {
         const blob = new Blob(voiceChunks.current, { type: recorder.mimeType || "audio/webm" });
-        if (blob.size) setVoiceBlob(blob);
+        if (blob.size) {
+          setVoiceBlob(blob);
+          if (autoSubmitVoiceRef.current) {
+            autoSubmitVoiceRef.current = false;
+            void submitVoiceRecording(blob);
+          }
+        }
         setVoiceRecording(false);
         setVoiceLevels(Array(32).fill(0));
         setVoiceStream(null);
@@ -230,12 +254,12 @@ export function AssessmentStepper() {
     }
   }
 
-  async function submitVoiceRecording() {
-    if (!voiceBlob) return;
+  async function submitVoiceRecording(recordingBlob = voiceBlob) {
+    if (!recordingBlob) return;
     setFinishing(true);
     setRecordingError("");
     try {
-      await submitVoiceAssessment(voiceBlob);
+      await submitVoiceAssessment(recordingBlob);
       window.sessionStorage.setItem("tdg-last-report-kind", "assessment");
       window.setTimeout(() => router.push("/report"), 520);
     } catch (error) {
@@ -248,6 +272,9 @@ export function AssessmentStepper() {
     setRecordingError("");
     setVideoBlob(null);
     setAudioBlob(null);
+    videoBlobRef.current = null;
+    audioBlobRef.current = null;
+    autoSubmitVideoRef.current = false;
     setRecordingSeconds(0);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl("");
@@ -283,13 +310,18 @@ export function AssessmentStepper() {
       videoMediaRecorder.onstop = () => {
         const blob = new Blob(videoChunks.current, { type: videoMediaRecorder.mimeType || "video/webm" });
         if (blob.size) {
+          videoBlobRef.current = blob;
           setVideoBlob(blob);
           setPreviewUrl(URL.createObjectURL(blob));
         }
         setRecording(false);
+        submitVideoWhenReady();
       };
       audioMediaRecorder.onstop = () => {
-        setAudioBlob(new Blob(audioChunks.current, { type: audioMediaRecorder.mimeType || "audio/webm" }));
+        const blob = new Blob(audioChunks.current, { type: audioMediaRecorder.mimeType || "audio/webm" });
+        audioBlobRef.current = blob;
+        setAudioBlob(blob);
+        submitVideoWhenReady();
       };
 
       videoRecorder.current = videoMediaRecorder;
@@ -306,12 +338,12 @@ export function AssessmentStepper() {
     }
   }
 
-  async function submitRecording() {
-    if (!videoBlob || !audioBlob) return;
+  async function submitRecording(video = videoBlob, audio = audioBlob) {
+    if (!video || !audio) return;
     setFinishing(true);
     setRecordingError("");
     try {
-      await submitVideoAssessment(videoBlob, audioBlob);
+      await submitVideoAssessment(video, audio);
       window.sessionStorage.setItem("tdg-last-report-kind", "assessment");
       window.setTimeout(() => router.push("/report"), 520);
     } catch (error) {
@@ -325,6 +357,9 @@ export function AssessmentStepper() {
     setPreviewUrl("");
     setVideoBlob(null);
     setAudioBlob(null);
+    videoBlobRef.current = null;
+    audioBlobRef.current = null;
+    autoSubmitVideoRef.current = false;
     setRecordingSeconds(0);
   }
 
@@ -440,7 +475,7 @@ export function AssessmentStepper() {
                 <span className="inline-flex items-center gap-2"><Video aria-hidden="true" className="h-4 w-4 text-reef" /> Camera</span>
                 <span aria-hidden="true" className="text-ink/25">/</span>
                 <span className="inline-flex items-center gap-2"><Mic aria-hidden="true" className="h-4 w-4 text-reef" /> Microphone</span>
-                {recording && <span className="ml-1 inline-flex items-center gap-2 font-semibold tabular-nums text-[#bd493e]"><Circle aria-hidden="true" className="h-3 w-3 fill-current" /> {recordingTime} / 5:00</span>}
+                {recording && <span className="ml-1 inline-flex items-center gap-2 font-semibold tabular-nums text-[#bd493e]"><Circle aria-hidden="true" className="h-3 w-3 fill-current" /> {recordingTime} / 2:00</span>}
                 {videoBlob && !recording && <span className="font-semibold text-reef">Recording ready</span>}
               </div>
 
@@ -462,7 +497,7 @@ export function AssessmentStepper() {
                     <Button disabled={finishing} onClick={discardRecording} variant="ghost">
                       <RotateCcw aria-hidden="true" className="h-4 w-4" /> Record again
                     </Button>
-                    <Button disabled={finishing || !audioBlob} onClick={submitRecording}>
+                    <Button disabled={finishing || !audioBlob} onClick={() => submitRecording()}>
                       {finishing ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> Sending...</> : "Send for assessment"}
                       {!finishing && <ArrowRight aria-hidden="true" className="h-4 w-4" />}
                     </Button>
@@ -497,7 +532,7 @@ export function AssessmentStepper() {
 
               <div className="mt-4 flex items-center justify-center gap-3 text-sm text-ink/62">
                 <Waves aria-hidden="true" className="h-4 w-4 text-reef" />
-                <span>{voiceRecording ? `${recordingTime} / 5:00` : voiceBlob ? "Recording ready" : "Microphone only"}</span>
+                <span>{voiceRecording ? `${recordingTime} / 2:00` : voiceBlob ? "Recording ready" : "Microphone only"}</span>
               </div>
 
               {recordingError && <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#a13531]" role="alert">{recordingError}</p>}
@@ -518,7 +553,7 @@ export function AssessmentStepper() {
                     <Button disabled={finishing} onClick={() => setVoiceBlob(null)} variant="ghost">
                       <RotateCcw aria-hidden="true" className="h-4 w-4" /> Record again
                     </Button>
-                    <Button disabled={finishing} onClick={submitVoiceRecording}>
+                    <Button disabled={finishing} onClick={() => submitVoiceRecording()}>
                       {finishing ? <><LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> Sending...</> : "Send for assessment"}
                       {!finishing && <ArrowRight aria-hidden="true" className="h-4 w-4" />}
                     </Button>

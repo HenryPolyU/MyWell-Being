@@ -42,6 +42,7 @@ def persist_wellbeing_result(
                 input_data=input_data,
                 result_data=result_data,
             ))
+            database.flush()
             for media in stored_media:
                 database.add(MediaArtifact(
                     session_id=session_id,

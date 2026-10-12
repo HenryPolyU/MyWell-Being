@@ -31,7 +31,7 @@ def _perceive_node(state: AssessmentState) -> AssessmentState:
     if isinstance(text_answers, dict):
         text_run_model = state.get("text_run_model")
         if not callable(text_run_model):
-            raise ValueError("text assessment requires a Qwen text model runner")
+            raise ValueError("text assessment requires a text model runner")
         perception_result = PerceptionAgent().perceive_text(text_answers, text_run_model)
         state["perception_result"] = perception_result
         state["scores"] = perception_result.get("scores", {})
