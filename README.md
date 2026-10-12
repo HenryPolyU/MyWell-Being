@@ -20,7 +20,8 @@ MyWellBeing is an actively developed wellbeing-support application. It combines 
 ```mermaid
 flowchart LR
 	Browser[Next.js browser app] -->|HTTP + auth cookie| API[FastAPI app]
-	API --> Text[Qwen3 text service]
+	API --> ConversationText[Conversation text service: NVIDIA NIM or Qwen3]
+	API --> SurveyText[Qwen3 survey text service]
 	API --> Omni[Lazy multimodal service]
 	API --> Graph[LangGraph workflows]
 	Graph --> Perception[Perception and scoring]
@@ -30,7 +31,17 @@ flowchart LR
 	API --> KB[PolyU resource retriever]
 ```
 
-The backend creates the text model, conversation agent, survey agent, and knowledge retriever during application startup. The multimodal model is wrapped in a lazy service and is loaded when an audio/video analysis first needs it. Conversation, assessment, and report steps are implemented in `inference/` and generally coordinated by LangGraph.
+The backend creates the conversation and survey text services, their agents, and the knowledge retriever during application startup. Conversation and survey use the providers selected under `models.conversation` and `models.survey`; text assessment continues to use the local Qwen3 service under `models.text`. The multimodal model is wrapped in a lazy service and is loaded when an audio/video analysis first needs it. Conversation, assessment, and report steps are implemented in `inference/` and generally coordinated by LangGraph.
+
+### Conversation Text Provider
+
+Conversation and survey currently use NVIDIA NIM with `nvidia/nemotron-3.5-lightning-30b-a3b`. Set `NVIDIA_API_KEY` in the local `.env` file (start from `.env.example`); Docker Compose passes it to the backend container without adding `.env` to the image. To switch either agent back to the local model, change its provider (`models.conversation.provider` or `models.survey.provider`) in `config/config.yaml` to `qwen3`. The configured `path` selects the local Qwen3 weights. Text assessment continues to use `models.text` either way.
+
+Run a one-turn conversation through the configured `ConversationAgent` with:
+
+```bash
+mywellbeing/bin/python tests/chat_nvidia_nim.py
+```
 
 ### Main User Flows
 

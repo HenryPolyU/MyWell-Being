@@ -43,6 +43,7 @@ Pygments>=2.18.0
 pydantic>=2.11.0
 numpy>=2.2.0
 PyYAML>=6.0.2
+python-dotenv>=1.0.0
 
 # Utilities
 tqdm>=4.67.0

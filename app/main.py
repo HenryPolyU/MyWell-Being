@@ -77,9 +77,10 @@ async def lifespan(_: FastAPI):
     global conversation_agent, polyu_resource_retriever, survey_agent, model_manager
     polyu_resource_retriever = PolyUResourceRetriever()
     model_manager = ModelManager()
-    text_service = model_manager.text_service()
-    conversation_agent = ConversationAgent(text_service=text_service)
-    survey_agent = SurveyAgent(text_service=text_service)
+    conversation_agent = ConversationAgent(
+        text_service=model_manager.conversation_text_service()
+    )
+    survey_agent = SurveyAgent(text_service=model_manager.survey_text_service())
     yield
     model_manager.close()
     model_manager = None

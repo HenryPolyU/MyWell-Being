@@ -1,4 +1,18 @@
 models:
+  conversation:
+    provider: nvidia_nim
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    path: ./models/Qwen3-4B-FP8
+    max_new_tokens: 1024
+    chat_template_kwargs:
+      enable_thinking: false
+  survey:
+    provider: nvidia_nim
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    path: ./models/Qwen3-4B-FP8
+    max_new_tokens: 1024
+    chat_template_kwargs:
+      enable_thinking: false
   text:
     provider: qwen3
     path: ./models/Qwen3-4B-FP8
