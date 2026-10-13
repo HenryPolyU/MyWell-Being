@@ -92,7 +92,7 @@ flowchart LR
 
 ## 模型與設定
 
-目前文字流程使用 NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b`；音訊／影片感知使用 NVIDIA NIM `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`。請在 `.env` 設定 `NVIDIA_API_KEY`。Omni NIM 使用 WAV/MP4 data URL，影片會限制為最多 120 秒、每秒 1 格。NVIDIA 文件標示語音輸入僅支援英文；中文／粵語語音尚未驗證，辨識效果可能較不可靠。若需切回本機模型，可在 `config/config.yaml` 將文字 provider 改成 `qwen3`，或將多模態 provider 改成 `qwen_omni`；本機路徑仍保留在設定中。
+目前文字流程使用 NVIDIA NIM `nvidia/nemotron-3.5-lightning-30b-a3b`；音訊／影片感知使用 NVIDIA NIM `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`。請在 `.env` 設定 `NVIDIA_API_KEY`。若要讓對話模型搜尋網路，另外設定 `TAVILY_API_KEY`；每輪最多搜尋兩次，搜尋來源會以 citations 回傳。未設定此 key 時，對話仍以一般模式運作。Omni NIM 使用 WAV/MP4 data URL，影片會限制為最多 120 秒、每秒 1 格。NVIDIA 文件標示語音輸入僅支援英文；中文／粵語語音尚未驗證，辨識效果可能較不可靠。若需切回本機模型，可在 `config/config.yaml` 將文字 provider 改成 `qwen3`，或將多模態 provider 改成 `qwen_omni`；本機路徑仍保留在設定中。
 
 目前由 `config/config.yaml` 指定模型與推論限制：
 

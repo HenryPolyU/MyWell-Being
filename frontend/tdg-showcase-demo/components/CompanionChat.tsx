@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FileText, LoaderCircle, Mic, Send, Sparkles, Square, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   ChatMessage,
-  CompanionPrompt,
-  CompanionMode,
-  deeperPrompts,
-  stayLightPrompts
+  CompanionMode
 } from "@/data/demoCompanion";
 import {
   CompanionSessionReport,
@@ -21,8 +20,6 @@ import {
 import { positiveCompanionSample } from "@/data/companionSample";
 import { cx } from "@/lib/utils";
 
-const shallowIntentOrder = ["small_step", "reaction_map", "alternative_view"];
-const deepIntentOrder = ["pattern_lens", "deeper_question", "small_step"];
 const retrievalTestSamples = [
   {
     label: "Counselling sample",
@@ -31,6 +28,10 @@ const retrievalTestSamples = [
   {
     label: "Coffee sample",
     message: "推薦喝咖啡的地方"
+  },
+  {
+    label: "Search campus events",
+    message: "請搜尋港理工本週有哪些校園活動，列出活動名稱、日期及官方來源連結。"
   }
 ];
 type InputMode = "text" | "voice";
@@ -45,7 +46,6 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
   const [recording, setRecording] = useState(false);
   const [voiceCaptured, setVoiceCaptured] = useState(false);
   const [fallbackNotice, setFallbackNotice] = useState("");
-  const [activeTool, setActiveTool] = useState<CompanionPrompt | null>(null);
   const [sessionReport, setSessionReport] = useState<CompanionSessionReport | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
@@ -70,7 +70,6 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
     setDraft("");
     setSampleIndex(0);
     setConversationFinished(false);
-    setActiveTool(null);
     setFallbackNotice("Connecting to conversation backend...");
     startRequest
       .then((result) => {
@@ -100,14 +99,6 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
     }
   }, [reportLoading]);
 
-  const prompts = useMemo(() => {
-    const source = mode === "Deep" ? deeperPrompts : stayLightPrompts;
-    const order = mode === "Deep" ? deepIntentOrder : shallowIntentOrder;
-    return order
-      .map((intent) => source.find((prompt) => prompt.intent === intent))
-      .filter(Boolean) as CompanionPrompt[];
-  }, [mode]);
-
   async function send(content: string, promptIntent?: string) {
     const trimmed = content.trim();
     if (!trimmed || sending || !sessionId || conversationFinished) return;
@@ -122,7 +113,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         ...current,
         {
           role: "companion",
-          content: shortenResponse(result.reply),
+          content: result.reply,
           meta: {
             source: "backend",
             mode,
@@ -138,11 +129,6 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
     }
   }
 
-  function sendPrompt(prompt: CompanionPrompt) {
-    setActiveTool(prompt);
-    send(prompt.message, prompt.intent);
-  }
-
   async function loadSampleConversation() {
     if (!sessionId || sending || sampleLoading || conversationFinished || sampleIndex >= positiveCompanionSample.length) return;
     const sampleMessage = positiveCompanionSample[sampleIndex];
@@ -155,7 +141,7 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         ...current,
         {
           role: "companion",
-          content: shortenResponse(result.reply),
+          content: result.reply,
           meta: {
             source: "backend",
             mode,
@@ -207,7 +193,6 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
   }
 
   function sendVoicePlaceholder() {
-    setActiveTool(null);
     setVoiceCaptured(false);
     setRecording(false);
     send("Voice reflection captured. In this demo, I will add a short text note to continue.");
@@ -253,15 +238,34 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
             >
               <div
                 className={cx(
-                  "max-w-[82%] whitespace-pre-line rounded-[1.35rem] px-5 py-4 text-lg leading-[1.62] shadow-soft",
+                  "max-w-[82%] whitespace-pre-line rounded-[1.35rem] px-5 py-4 shadow-soft",
                   message.role === "user"
-                    ? "bg-reef text-white"
+                    ? "bg-reef text-lg leading-[1.62] text-white"
                     : mode === "Deep"
-                      ? "border border-sky-200/16 bg-[#0b2d45]/86 text-sky-50/90"
-                      : "border border-white/62 bg-white/76 text-ink/72"
+                      ? "border border-sky-200/16 bg-[#0b2d45]/86 text-base leading-6 text-sky-50/90"
+                      : "border border-white/62 bg-white/76 text-base leading-6 text-ink/72"
                 )}
               >
-                {message.content}
+                <div className="text-base leading-[0] [&_ol]:[counter-reset:activity] [&_ol]:grid [&_ol]:grid-cols-1 [&_ol]:gap-y-1 [&_ol]:list-none [&_ol]:pl-0 [&_ol>li]:grid [&_ol>li]:grid-cols-[1.25rem_minmax(0,1fr)] [&_ol>li]:[counter-increment:activity] [&_ol>li]:before:col-start-1 [&_ol>li]:before:row-start-1 [&_ol>li]:before:content-[counter(activity)'.'] [&_ol>li>p]:col-start-2 [&_ol>li>ul]:col-start-2 [&_ol>li>ul]:grid [&_ol>li>ul]:grid-cols-1 [&_ol>li>ul]:list-none [&_ol>li>ul]:gap-x-4 [&_ol>li>ul]:gap-y-1 [&_ol>li>ul]:pl-3 [&_ol>li>ul>li]:text-sm [&_ol>li>ul>li]:leading-5 [&_ol>li>p]:leading-5 [&_ol>li>p]:mb-1">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    p: ({ children }) => <p className="mb-1 leading-5 last:mb-0">{children}</p>,
+                    h1: ({ children }) => <h1 className="mb-1.5 text-base font-semibold leading-6">{children}</h1>,
+                    h2: ({ children }) => <h2 className="mb-1 mt-3 text-sm font-semibold leading-5 first:mt-0">{children}</h2>,
+                    h3: ({ children }) => <h3 className="mb-1 mt-2 text-sm font-semibold leading-5">{children}</h3>,
+                    ul: ({ children }) => <ul className="mb-1 list-disc space-y-0 pl-4 last:mb-0">{children}</ul>,
+                    ol: ({ children }) => <ol className="mb-1 pl-0 last:mb-0">{children}</ol>,
+                    li: ({ children }) => <li className="pl-0 leading-4">{children}</li>,
+                    a: ({ href, children }) => href && /^https?:\/\//i.test(href)
+                      ? <a className="font-semibold underline underline-offset-2" href={href} rel="noreferrer" target="_blank">{children}</a>
+                      : <span>{children}</span>,
+                    strong: ({ children }) => <strong className="font-semibold text-current">{children}</strong>,
+                  }}
+                >
+                  {message.content}
+                </ReactMarkdown>
+                </div>
                 {message.role === "companion" && Boolean(message.meta?.citations?.length) && (
                   <div className={cx("mt-4 border-t pt-3 text-xs leading-5", mode === "Deep" ? "border-sky-100/15 text-sky-50/65" : "border-ink/10 text-ink/60")}>
                     <p className="font-semibold">Sources</p>
@@ -275,7 +279,10 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
                         >
                           {citation.name}
                         </a>
-                        <span> · {citation.source_name} · Verified {citation.verified_at}</span>
+                        <span>
+                          {citation.source_name === "Web search" ? " · Retrieved " : " · Verified "}
+                          {citation.verified_at}
+                        </span>
                       </p>
                     ))}
                   </div>
@@ -328,32 +335,11 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
             disabled={sending || sampleLoading || conversationFinished || !sessionId}
             key={sample.label}
             onClick={() => {
-              setActiveTool(null);
               send(sample.message);
             }}
             type="button"
           >
             {sample.label}
-          </button>
-        ))}
-        {prompts.map((prompt) => (
-          <button
-            className={cx(
-              "rounded-full border px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60",
-              mode === "Deep"
-                ? activeTool?.intent === prompt.intent
-                  ? "border-cyan-100/36 bg-cyan-100/16 text-white"
-                  : "border-sky-100/16 bg-white/7 text-sky-50/68 hover:bg-white/12"
-                : activeTool?.intent === prompt.intent
-                  ? "border-reef/28 bg-reef/12 text-reef"
-                  : "border-white/58 bg-white/46 text-ink/56 hover:bg-white/72"
-            )}
-            disabled={sending || sampleLoading || conversationFinished}
-            key={prompt.intent}
-            onClick={() => sendPrompt(prompt)}
-            type="button"
-          >
-            {prompt.label}
           </button>
         ))}
       </div>
@@ -406,7 +392,6 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         className={cx("mt-4", inputMode === "text" ? "flex gap-2" : "hidden")}
         onSubmit={(event) => {
           event.preventDefault();
-          setActiveTool(null);
           send(draft);
         }}
       >
@@ -472,12 +457,6 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
       )}
     </section>
   );
-}
-
-function shortenResponse(response: string) {
-  const cleaned = response.replace(/\n{2,}/g, "\n").trim();
-  const parts = cleaned.split(/(?<=[.!?])\s+/).filter(Boolean);
-  return parts.slice(0, 4).join(" ");
 }
 
 function SessionReportModal({

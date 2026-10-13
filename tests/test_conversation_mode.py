@@ -78,6 +78,35 @@ def test_deep_conversation_returns_progress_without_polluting_history():
     ]
 
 
+def test_conversation_workflow_uses_web_search_and_returns_citations():
+    class SearchTextService:
+        last_search_citations = [{
+            "name": "Research source",
+            "source_name": "Web search",
+            "source_url": "https://example.org/source",
+            "verified_at": "Retrieved just now",
+        }]
+
+        def generate(self, **_kwargs):
+            raise AssertionError("The regular generate method should not be used")
+
+        def generate_with_web_search(self, **_kwargs):
+            return "A response grounded in current web sources."
+
+    agent = ConversationAgent(text_service=SearchTextService())
+    agent.history = []
+
+    result = run_conversation_pipeline(
+        conversation_agent=agent,
+        perception_agent=object(),
+        report_agent=object(),
+        message={"type": "converse", "text": "What is the latest research?"},
+    )
+
+    assert result["reply"] == "A response grounded in current web sources."
+    assert result["citations"] == SearchTextService.last_search_citations
+
+
 def test_companion_modes_load_distinct_opening_messages():
     shallow_agent = ConversationAgent(
         text_service=object(),

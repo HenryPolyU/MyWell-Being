@@ -3,7 +3,9 @@ import warnings
 import json
 import os
 import re
+from datetime import datetime
 from typing import Any, Optional, Dict
+from zoneinfo import ZoneInfo
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging as hf_logging
@@ -41,6 +43,23 @@ _RESOURCE_FOLLOW_UP_TERMS = (
     "eligibility",
     "contact them",
 )
+_WEB_SEARCH_INTENT_TERMS = (
+    "搜尋",
+    "搜索",
+    "上網查",
+    "網上查",
+    "網路查",
+    "search online",
+    "web search",
+    "look up",
+)
+_CURRENT_EVENT_TERMS = (
+    "校園活動",
+    "活動",
+    "event",
+    "events",
+)
+_RECENCY_TERMS = ("this week", "本週", "這週", "近期", "最新", "upcoming", "today", "今天")
 
 
 # Silence known third-party warnings that are noisy in this CLI flow.
@@ -342,9 +361,18 @@ class ConversationAgent:
         max_new_tokens: int | None,
         do_sample: bool = True,
         temperature: float = 0.7,
+        enable_tools: bool = False,
     ) -> str:
         if self.text_service is not None:
-            return self.text_service.generate(
+            generate_with_web_search = getattr(
+                self.text_service, "generate_with_web_search", None
+            )
+            generate = (
+                generate_with_web_search
+                if enable_tools and callable(generate_with_web_search)
+                else self.text_service.generate
+            )
+            return generate(
                 system_prompt=system_prompt,
                 user_input=user_input,
                 history=history,
@@ -452,6 +480,7 @@ class ConversationAgent:
             max_new_tokens,
             do_sample=True,
             temperature=0.7,
+            enable_tools=True,
         )
 
     def generate_response_with_progress(
@@ -467,6 +496,7 @@ class ConversationAgent:
             max_new_tokens,
             do_sample=True,
             temperature=0.7,
+            enable_tools=True,
         )
         parsed = self._parse_json_dict(raw_response)
         if not isinstance(parsed, dict):
@@ -500,6 +530,20 @@ class ConversationAgent:
             "businesses, services, phone numbers, locations, or opening hours. Do not "
             "reuse records from an earlier, unrelated topic."
         )
+        if self._is_web_search_request(user_input):
+            self.last_retrieved_resources = []
+            today = datetime.now(ZoneInfo("Asia/Hong_Kong")).date().isoformat()
+            return (
+                f"{self.system_prompt.rstrip()}\n\n"
+                f"Today's date in Hong Kong is {today}. This request needs current web information. "
+                "Use the web_search tool and base the answer only on its results. Do not use or "
+                "cite local knowledge-base records. For event requests, list only events whose "
+                "event dates are after today's date and are explicitly supported by a source; "
+                "do not include events dated today or earlier, and do not confuse a page's "
+                "publication date with the event date. If no future event can be verified, say so "
+                "instead of listing past, same-day, or undated events. Include dates "
+                "and source links only when supported by the search results."
+            )
         retriever = getattr(self, "resource_retriever", None)
         if retriever is None:
             return grounded_prompt
@@ -539,6 +583,15 @@ class ConversationAgent:
         normalized = user_input.casefold().strip()
         return any(term.casefold() in normalized for term in _RESOURCE_FOLLOW_UP_TERMS)
 
+    @staticmethod
+    def _is_web_search_request(user_input: str) -> bool:
+        normalized = user_input.casefold().strip()
+        if any(term.casefold() in normalized for term in _WEB_SEARCH_INTENT_TERMS):
+            return True
+        asks_about_events = any(term.casefold() in normalized for term in _CURRENT_EVENT_TERMS)
+        asks_for_recent_information = any(term in normalized for term in _RECENCY_TERMS)
+        return asks_about_events and asks_for_recent_information
+
     def get_last_citations(self) -> list[dict[str, str]]:
         citations = []
         for record in getattr(self, "last_retrieved_resources", []):
@@ -551,6 +604,13 @@ class ConversationAgent:
                 "source_url": source_url,
                 "verified_at": record.get("verified_at") or "Unknown",
             })
+        service_citations = getattr(
+            getattr(self, "text_service", None), "last_search_citations", []
+        )
+        if isinstance(service_citations, list):
+            for citation in service_citations:
+                if isinstance(citation, dict) and citation not in citations:
+                    citations.append(citation)
         return citations
 
     def get_start_message(self) -> str | None:

@@ -56,6 +56,204 @@ def test_nvidia_nim_service_reports_http_status_without_response_body(monkeypatc
         raise AssertionError("Expected an HTTP error")
 
 
+def test_nvidia_nim_service_runs_web_search_tool_and_collects_citations(monkeypatch):
+    monkeypatch.setenv("TAVILY_API_KEY", "tavily-test-key")
+    tool_response = Mock()
+    tool_response.json.return_value = {
+        "choices": [{
+            "message": {
+                "content": None,
+                "tool_calls": [{
+                    "id": "call-search-1",
+                    "type": "function",
+                    "function": {
+                        "name": "web_search",
+                        "arguments": '{"query":"current wellbeing research"}',
+                    },
+                }],
+            },
+            "finish_reason": "tool_calls",
+        }]
+    }
+    final_response = Mock()
+    final_response.json.return_value = {
+        "choices": [{"message": {"content": "Here is the current information."}}]
+    }
+    search_response = Mock()
+    search_response.json.return_value = {
+        "results": [{
+            "title": "Research summary",
+            "url": "https://example.org/research",
+            "content": "A current research summary.",
+        }]
+    }
+    nim_post = Mock(side_effect=[tool_response, final_response])
+    search_post = Mock(return_value=search_response)
+
+    def post(url, **kwargs):
+        if url.endswith("/chat/completions"):
+            return nim_post(url, **kwargs)
+        return search_post(url, **kwargs)
+
+    monkeypatch.setattr("inference.services.httpx.post", post)
+    service = NvidiaNimTextService(model_id="test-model", api_key="nvidia-test-key")
+
+    result = service.generate_with_web_search("Be helpful.", "What is new?")
+
+    assert result == "Here is the current information."
+    assert nim_post.call_count == 2
+    first_payload = nim_post.call_args_list[0].kwargs["json"]
+    assert first_payload["tools"][0]["function"]["name"] == "web_search"
+    follow_up_messages = nim_post.call_args_list[1].kwargs["json"]["messages"]
+    assert follow_up_messages[-1] == {
+        "role": "tool",
+        "tool_call_id": "call-search-1",
+        "content": '[{"title": "Research summary", "url": "https://example.org/research", '
+        '"content": "A current research summary."}]',
+    }
+    assert service.last_search_citations == [{
+        "name": "Research summary",
+        "source_name": "Web search",
+        "source_url": "https://example.org/research",
+        "verified_at": service._today_hong_kong(),
+    }]
+
+
+def test_nvidia_nim_service_synthesizes_after_search_limit(monkeypatch):
+    monkeypatch.setenv("TAVILY_API_KEY", "tavily-test-key")
+
+    def tool_call(call_id):
+        response = Mock()
+        response.json.return_value = {
+            "choices": [{
+                "message": {
+                    "content": None,
+                    "tool_calls": [{
+                        "id": call_id,
+                        "type": "function",
+                        "function": {
+                            "name": "web_search",
+                            "arguments": '{"query":"PolyU current events"}',
+                        },
+                    }],
+                },
+                "finish_reason": "tool_calls",
+            }]
+        }
+        return response
+
+    final_response = Mock()
+    final_response.json.return_value = {
+        "choices": [{"message": {"content": "Here is the event summary."}}]
+    }
+    nim_post = Mock(side_effect=[
+        tool_call("search-1"),
+        tool_call("search-2"),
+        tool_call("search-3"),
+        final_response,
+    ])
+    search_response = Mock()
+    search_response.json.return_value = {
+        "results": [{
+            "title": "Official events",
+            "url": "https://example.org/events",
+            "content": "Current university events.",
+        }]
+    }
+    search_post = Mock(return_value=search_response)
+
+    def post(url, **kwargs):
+        if url.endswith("/chat/completions"):
+            return nim_post(url, **kwargs)
+        return search_post(url, **kwargs)
+
+    monkeypatch.setattr("inference.services.httpx.post", post)
+    service = NvidiaNimTextService(model_id="test-model", api_key="nvidia-test-key")
+
+    result = service.generate_with_web_search(
+        "Use web search.", "Find upcoming events this week."
+    )
+
+    assert result == "Here is the event summary."
+    assert nim_post.call_count == 4
+    assert search_post.call_count == 2
+    search_payload = search_post.call_args_list[0].kwargs["json"]
+    assert search_payload["include_domains"] == ["polyu.edu.hk"]
+    assert f"after {service._today_hong_kong()}" in search_payload["query"]
+    capped_tool_messages = nim_post.call_args_list[3].kwargs["json"]["messages"]
+    assert "search limit has been reached" in capped_tool_messages[-1]["content"]
+
+
+def test_nvidia_nim_service_retries_answers_with_past_event_dates(monkeypatch):
+    monkeypatch.setenv("TAVILY_API_KEY", "tavily-test-key")
+
+    tool_response = Mock()
+    tool_response.json.return_value = {
+        "choices": [{
+            "message": {
+                "content": None,
+                "tool_calls": [{
+                    "id": "event-search",
+                    "type": "function",
+                    "function": {
+                        "name": "web_search",
+                        "arguments": '{"query":"PolyU events"}',
+                    },
+                }],
+            },
+            "finish_reason": "tool_calls",
+        }]
+    }
+    stale_response = Mock()
+    stale_response.json.return_value = {
+        "choices": [{"message": {"content": "Events: 2026-10-13 and 2026-10-15."}}]
+    }
+    corrected_response = Mock()
+    corrected_response.json.return_value = {
+        "choices": [{"message": {"content": "Upcoming event: 2026-10-15."}}]
+    }
+    nim_post = Mock(side_effect=[tool_response, stale_response, corrected_response])
+    search_response = Mock()
+    search_response.json.return_value = {
+        "results": [{
+            "title": "Official events",
+            "url": "https://example.org/events",
+            "content": "Events on October 15.",
+        }]
+    }
+
+    def post(url, **kwargs):
+        if url.endswith("/chat/completions"):
+            return nim_post(url, **kwargs)
+        return search_response
+
+    monkeypatch.setattr("inference.services.httpx.post", post)
+    service = NvidiaNimTextService(model_id="test-model", api_key="nvidia-test-key")
+    monkeypatch.setattr(service, "_today_hong_kong", lambda: "2026-10-13")
+
+    result = service.generate_with_web_search(
+        "Use current sources.", "Find upcoming PolyU events this week."
+    )
+
+    assert result == "Upcoming event: 2026-10-15."
+    assert nim_post.call_count == 3
+    correction = nim_post.call_args_list[2].kwargs["json"]["messages"][-1]["content"]
+    assert "remove every event" in correction
+
+
+def test_event_date_guard_detects_english_month_names(monkeypatch):
+    monkeypatch.setattr(
+        NvidiaNimTextService,
+        "_today_hong_kong",
+        staticmethod(lambda: "2026-10-13"),
+    )
+
+    assert NvidiaNimTextService._contains_non_future_event_date("Event on 28 September 2026")
+    assert NvidiaNimTextService._contains_non_future_event_date("Event on October 7, 2026")
+    assert NvidiaNimTextService._contains_non_future_event_date("Event on 13 Oct 2026")
+    assert not NvidiaNimTextService._contains_non_future_event_date("Event on October 15, 2026")
+
+
 def test_model_manager_selects_nim_for_conversation_and_survey_only(tmp_path, monkeypatch):
     config_path = tmp_path / "config.yaml"
     config_path.write_text(

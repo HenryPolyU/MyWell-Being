@@ -4,12 +4,15 @@ import base64
 import gc
 import json
 import os
+import re
 import subprocess
 import tempfile
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 from threading import Lock
 from typing import Any, Iterator, Sequence
+from zoneinfo import ZoneInfo
 
 import httpx
 import torch
@@ -178,6 +181,8 @@ class NvidiaNimTextService(TextGenerationService):
         project_root = Path(__file__).resolve().parents[1]
         load_dotenv(project_root / ".env")
         self.api_key = api_key or os.environ.get("NVIDIA_API_KEY", "").strip()
+        self.tavily_api_key = os.environ.get("TAVILY_API_KEY", "").strip()
+        self.last_search_citations: list[dict[str, str]] = []
         if not self.api_key:
             raise RuntimeError("NVIDIA_API_KEY is required for the NVIDIA NIM provider")
         self.model_id = model_id
@@ -219,6 +224,257 @@ class NvidiaNimTextService(TextGenerationService):
         if self.chat_template_kwargs:
             payload["chat_template_kwargs"] = self.chat_template_kwargs
 
+        choice = self._request_chat_completion(payload)
+        message = choice.get("message", {})
+        content = message.get("content", "") if isinstance(message, dict) else ""
+        if not isinstance(content, str) or not content.strip():
+            raise RuntimeError(
+                "NVIDIA NIM returned no final assistant text "
+                f"(finish_reason={choice.get('finish_reason', 'unknown')})"
+            )
+        return content.strip()
+
+    def generate_with_web_search(
+        self,
+        system_prompt: str,
+        user_input: str,
+        history: Sequence[tuple[str, str]] | None = None,
+        max_new_tokens: int | None = None,
+        do_sample: bool = True,
+        temperature: float = 0.7,
+    ) -> str:
+        self.last_search_citations = []
+        if not self.tavily_api_key:
+            return self.generate(
+                system_prompt, user_input, history, max_new_tokens, do_sample, temperature
+            )
+
+        messages = [{"role": "system", "content": system_prompt}]
+        for old_user, old_reply in history or ():
+            messages.extend([
+                {"role": "user", "content": old_user},
+                {"role": "assistant", "content": old_reply},
+            ])
+        messages.append({"role": "user", "content": user_input})
+        tools = [{
+            "type": "function",
+            "function": {
+                "name": "web_search",
+                "description": "Search the public web for current or factual information.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"query": {"type": "string"}},
+                    "required": ["query"],
+                    "additionalProperties": False,
+                },
+            },
+        }]
+        max_tokens = max_new_tokens or self.generation.get(
+            "max_new_tokens", self.generation.get("conversation_max_new_tokens", 1024)
+        )
+        search_count = 0
+        current_event_request = self._is_current_event_request(user_input)
+        freshness_retry_used = False
+        for _tool_round in range(5):
+            payload: dict[str, Any] = {
+                "model": self.model_id,
+                "messages": messages,
+                "max_tokens": max_tokens,
+                "stream": False,
+            }
+            if do_sample:
+                payload["temperature"] = max(temperature, 1e-5)
+            if self.chat_template_kwargs:
+                payload["chat_template_kwargs"] = self.chat_template_kwargs
+            if search_count < 2:
+                payload["tools"] = tools
+                payload["tool_choice"] = "auto"
+
+            choice = self._request_chat_completion(payload)
+            message = choice.get("message", {})
+            if not isinstance(message, dict):
+                raise RuntimeError("NVIDIA NIM returned an invalid assistant message")
+            tool_calls = message.get("tool_calls")
+            if not isinstance(tool_calls, list) or not tool_calls:
+                content = message.get("content", "")
+                if isinstance(content, str) and content.strip():
+                    if current_event_request and self._contains_non_future_event_date(content):
+                        if not freshness_retry_used:
+                            today = self._today_hong_kong()
+                            messages.extend([
+                                {"role": "assistant", "content": content.strip()},
+                                {
+                                    "role": "user",
+                                    "content": (
+                                        f"Today's date is {today}. Rewrite your answer and remove "
+                                        "every event dated today or earlier. Do not "
+                                        "mention expired events even as exclusions. Include only "
+                                        "events after today explicitly supported by the search "
+                                        "results; if none remain, say no upcoming events could be verified."
+                                    ),
+                                },
+                            ])
+                            freshness_retry_used = True
+                            continue
+                        return (
+                            f"I couldn't verify upcoming PolyU events after "
+                            f"{self._today_hong_kong()}. Please review the official sources below."
+                        )
+                    return content.strip()
+                raise RuntimeError(
+                    "NVIDIA NIM returned no final assistant text "
+                    f"(finish_reason={choice.get('finish_reason', 'unknown')})"
+                )
+            messages.append({
+                "role": "assistant",
+                "content": message.get("content"),
+                "tool_calls": tool_calls,
+            })
+            processed_tool_call = False
+            for tool_call in tool_calls:
+                if not isinstance(tool_call, dict):
+                    continue
+                call_id = tool_call.get("id")
+                if not isinstance(call_id, str):
+                    continue
+                processed_tool_call = True
+                function = tool_call.get("function", {})
+                result: list[dict[str, str]]
+                if not isinstance(function, dict) or function.get("name") != "web_search":
+                    result = [{"error": "Unsupported tool."}]
+                elif search_count >= 2:
+                    result = [{"message": "The per-turn web search limit has been reached."}]
+                else:
+                    try:
+                        arguments = json.loads(function.get("arguments", "{}"))
+                    except (TypeError, json.JSONDecodeError):
+                        arguments = {}
+                    query = arguments.get("query") if isinstance(arguments, dict) else None
+                    if not isinstance(query, str) or not query.strip():
+                        result = [{"error": "A non-empty query is required."}]
+                    else:
+                        result = self._search_web(
+                            query.strip(),
+                            current_events=self._is_current_event_request(user_input),
+                        )
+                        search_count += 1
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": call_id,
+                    "content": json.dumps(result, ensure_ascii=False),
+                })
+            if not processed_tool_call:
+                content = message.get("content", "")
+                if isinstance(content, str) and content.strip():
+                    return content.strip()
+                return "I couldn't complete the web search for that question."
+        if self.last_search_citations:
+            return "I found web sources but couldn't produce a reliable summary. Please review the cited pages."
+        return "I couldn't complete the web search for that question."
+
+    @staticmethod
+    def _today_hong_kong() -> str:
+        return datetime.now(ZoneInfo("Asia/Hong_Kong")).date().isoformat()
+
+    @staticmethod
+    def _is_current_event_request(user_input: str) -> bool:
+        normalized = user_input.casefold()
+        asks_about_events = any(term in normalized for term in ("活動", "event", "events"))
+        asks_for_recent_information = any(
+            term in normalized
+            for term in ("this week", "本週", "這週", "近期", "最新", "upcoming", "today", "今天")
+        )
+        return asks_about_events and asks_for_recent_information
+
+    @classmethod
+    def _contains_non_future_event_date(cls, content: str) -> bool:
+        today = datetime.strptime(cls._today_hong_kong(), "%Y-%m-%d").date()
+        date_pattern = re.compile(
+            r"(?<!\d)(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})日?"
+        )
+        for match in date_pattern.finditer(content):
+            try:
+                event_date = datetime(*(int(part) for part in match.groups())).date()
+            except ValueError:
+                continue
+            if event_date <= today:
+                return True
+
+        month_name = (
+            r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+            r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|"
+            r"Nov(?:ember)?|Dec(?:ember)?"
+        )
+        day_month_year = re.compile(
+            rf"\b(\d{{1,2}})\s+({month_name})\s+(20\d{{2}})\b", re.IGNORECASE
+        )
+        month_day_year = re.compile(
+            rf"\b({month_name})\s+(\d{{1,2}}),?\s+(20\d{{2}})\b", re.IGNORECASE
+        )
+        for pattern, day_group, month_group, year_group in (
+            (day_month_year, 1, 2, 3),
+            (month_day_year, 2, 1, 3),
+        ):
+            for match in pattern.finditer(content):
+                try:
+                    month = datetime.strptime(match.group(month_group)[:3], "%b").month
+                    event_date = datetime(
+                        int(match.group(year_group)),
+                        month,
+                        int(match.group(day_group)),
+                    ).date()
+                except ValueError:
+                    continue
+                if event_date <= today:
+                    return True
+        return False
+
+    def _search_web(self, query: str, current_events: bool = False) -> list[dict[str, str]]:
+        search_payload: dict[str, Any] = {
+            "api_key": self.tavily_api_key,
+            "query": query,
+            "max_results": 5,
+            "search_depth": "basic",
+            "include_answer": False,
+        }
+        if current_events:
+            today = self._today_hong_kong()
+            search_payload["query"] = f"{query} upcoming PolyU events after {today}"
+            search_payload["include_domains"] = ["polyu.edu.hk"]
+        try:
+            response = httpx.post(
+                "https://api.tavily.com/search",
+                json=search_payload,
+                timeout=15.0,
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except (httpx.HTTPError, ValueError) as error:
+            return [{"error": f"Web search failed ({type(error).__name__})."}]
+
+        results = payload.get("results", []) if isinstance(payload, dict) else []
+        formatted: list[dict[str, str]] = []
+        for item in results[:5] if isinstance(results, list) else []:
+            if not isinstance(item, dict):
+                continue
+            title = item.get("title")
+            url = item.get("url")
+            content = item.get("content")
+            if not all(isinstance(value, str) and value.strip() for value in (title, url, content)):
+                continue
+            formatted.append({"title": title.strip(), "url": url.strip(), "content": content.strip()})
+            if url.startswith(("https://", "http://")) and not any(
+                citation["source_url"] == url for citation in self.last_search_citations
+            ):
+                self.last_search_citations.append({
+                    "name": title.strip(),
+                    "source_name": "Web search",
+                    "source_url": url.strip(),
+                    "verified_at": self._today_hong_kong(),
+                })
+        return formatted or [{"message": "No useful search results were found."}]
+
+    def _request_chat_completion(self, payload: dict[str, Any]) -> dict[str, Any]:
         try:
             response = httpx.post(
                 f"{self.base_url}/chat/completions",
@@ -240,15 +496,7 @@ class NvidiaNimTextService(TextGenerationService):
         choices = result.get("choices", []) if isinstance(result, dict) else []
         if not choices or not isinstance(choices[0], dict):
             raise RuntimeError("NVIDIA NIM returned no chat completion choices")
-        choice = choices[0]
-        message = choice.get("message", {})
-        content = message.get("content", "") if isinstance(message, dict) else ""
-        if not isinstance(content, str) or not content.strip():
-            raise RuntimeError(
-                "NVIDIA NIM returned no final assistant text "
-                f"(finish_reason={choice.get('finish_reason', 'unknown')})"
-            )
-        return content.strip()
+        return choices[0]
 
 
 class QwenOmniService(MultimodalService):

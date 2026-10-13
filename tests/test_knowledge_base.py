@@ -95,6 +95,37 @@ def test_unrelated_turn_clears_previous_citations():
     assert agent.get_last_citations() == []
 
 
+def test_current_campus_event_search_skips_local_knowledge_and_citations():
+    class StubRetriever:
+        queries = []
+
+        def retrieve(self, query):
+            self.queries.append(query)
+            return [{
+                "name_en": "Unrelated counselling service",
+                "rag_text": "Book a counselling appointment.",
+                "source_name": "PolyU Student Affairs Office",
+                "source_url": "https://example.org/counselling",
+                "verified_at": "2026-08-26",
+            }]
+
+    agent = ConversationAgent.__new__(ConversationAgent)
+    agent.system_prompt = "Base prompt"
+    agent.resource_retriever = StubRetriever()
+
+    prompt = agent._system_prompt_for_query(
+        "請搜尋港理工本週有哪些校園活動，列出活動名稱、日期及官方來源連結。"
+    )
+
+    assert agent.resource_retriever.queries == []
+    assert "Use the web_search tool" in prompt
+    assert "Do not use or cite local knowledge-base records" in prompt
+    assert "Today's date in Hong Kong is" in prompt
+    assert "event dates are after today's date" in prompt
+    assert "counselling" not in prompt
+    assert agent.get_last_citations() == []
+
+
 def test_new_cafe_topic_does_not_reuse_previous_counselling_records():
     retriever = PolyUResourceRetriever()
     agent = ConversationAgent.__new__(ConversationAgent)
