@@ -28,7 +28,7 @@ from app.auth import (
     verify_browser_origin,
 )
 from app.database import get_engine
-from app.models import Report, User, WellbeingSession
+from app.models import EmotionEntry, Report, User, WellbeingSession
 from app.persistence import MediaSource, persist_wellbeing_result
 from inference.conversation_agent import ConversationAgent
 from inference.conversation_workflow import run_conversation_pipeline
@@ -134,6 +134,32 @@ class SurveyRoutingRequest(BaseModel):
     version: str | None = None
     description: str | None = None
     test_inputs: list[SurveyTestInput]
+
+
+class EmotionEntryRequest(BaseModel):
+    date: str  # ISO format date string
+    emotion: str
+    intensity: int = 5  # 1-10 scale
+    notes: str | None = None
+    tags: list[str] = []
+
+
+class EmotionEntryResponse(BaseModel):
+    id: str
+    date: str
+    emotion: str
+    intensity: int
+    notes: str | None
+    tags: list[str]
+    created_at: str
+    updated_at: str
+
+
+class EmotionStatsResponse(BaseModel):
+    total_entries: int
+    average_intensity: float
+    emotion_distribution: dict[str, int]
+    recent_entries: list[EmotionEntryResponse]
 
 
 class LoginRequest(BaseModel):
@@ -322,6 +348,210 @@ def route_survey(
         result_data={key: value for key, value in result.items() if key != "input_payload"},
     )
     return {"source": "backend", "routing": result["routing"]}
+
+
+@app.post("/emotions")
+def create_emotion_entry(
+    request: EmotionEntryRequest,
+    user: User = Depends(get_authenticated_user),
+) -> EmotionEntryResponse:
+    """Create or update an emotion entry for a specific date."""
+    try:
+        entry_date = datetime.fromisoformat(request.date.replace('Z', '+00:00'))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail="Invalid date format. Use ISO format (YYYY-MM-DD)") from error
+    
+    if not 1 <= request.intensity <= 10:
+        raise HTTPException(status_code=422, detail="Intensity must be between 1 and 10")
+    
+    if not request.emotion.strip():
+        raise HTTPException(status_code=422, detail="Emotion is required")
+    
+    try:
+        with Session(get_engine()) as database:
+            # Check if entry already exists for this date
+            existing = database.scalar(
+                select(EmotionEntry).where(
+                    EmotionEntry.user_id == user.id,
+                    EmotionEntry.date == entry_date
+                )
+            )
+            
+            if existing:
+                # Update existing entry
+                existing.emotion = request.emotion.strip()
+                existing.intensity = request.intensity
+                existing.notes = request.notes
+                existing.tags = request.tags
+                existing.updated_at = datetime.now(timezone.utc)
+                database.commit()
+                database.refresh(existing)
+                entry = existing
+            else:
+                # Create new entry
+                entry = EmotionEntry(
+                    user_id=user.id,
+                    date=entry_date,
+                    emotion=request.emotion.strip(),
+                    intensity=request.intensity,
+                    notes=request.notes,
+                    tags=request.tags
+                )
+                database.add(entry)
+                database.commit()
+                database.refresh(entry)
+            
+            return EmotionEntryResponse(
+                id=str(entry.id),
+                date=entry.date.isoformat(),
+                emotion=entry.emotion,
+                intensity=entry.intensity,
+                notes=entry.notes,
+                tags=entry.tags,
+                created_at=entry.created_at.isoformat(),
+                updated_at=entry.updated_at.isoformat()
+            )
+    except SQLAlchemyError as error:
+        logger.exception("failed to create/update emotion entry")
+        raise HTTPException(status_code=503, detail="Unable to save emotion entry") from error
+
+
+@app.get("/emotions")
+def get_emotion_entries(
+    user: User = Depends(get_authenticated_user),
+    start_date: str | None = None,
+    end_date: str | None = None,
+    limit: int = 100,
+) -> list[EmotionEntryResponse]:
+    """Get emotion entries for the user, optionally filtered by date range."""
+    try:
+        with Session(get_engine()) as database:
+            query = select(EmotionEntry).where(EmotionEntry.user_id == user.id)
+            
+            if start_date:
+                try:
+                    start = datetime.fromisoformat(start_date.replace('Z', '+00:00'))
+                    query = query.where(EmotionEntry.date >= start)
+                except ValueError:
+                    raise HTTPException(status_code=422, detail="Invalid start_date format")
+            
+            if end_date:
+                try:
+                    end = datetime.fromisoformat(end_date.replace('Z', '+00:00'))
+                    query = query.where(EmotionEntry.date <= end)
+                except ValueError:
+                    raise HTTPException(status_code=422, detail="Invalid end_date format")
+            
+            query = query.order_by(EmotionEntry.date.desc()).limit(limit)
+            entries = database.scalars(query).all()
+            
+            return [
+                EmotionEntryResponse(
+                    id=str(entry.id),
+                    date=entry.date.isoformat(),
+                    emotion=entry.emotion,
+                    intensity=entry.intensity,
+                    notes=entry.notes,
+                    tags=entry.tags,
+                    created_at=entry.created_at.isoformat(),
+                    updated_at=entry.updated_at.isoformat()
+                )
+                for entry in entries
+            ]
+    except SQLAlchemyError as error:
+        logger.exception("failed to load emotion entries")
+        raise HTTPException(status_code=503, detail="Unable to load emotion entries") from error
+
+
+@app.get("/emotions/stats")
+def get_emotion_stats(
+    user: User = Depends(get_authenticated_user),
+    days: int = 30,
+) -> EmotionStatsResponse:
+    """Get emotion statistics for the user over the specified number of days."""
+    from datetime import timedelta
+    
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=days)
+    
+    try:
+        with Session(get_engine()) as database:
+            entries = database.scalars(
+                select(EmotionEntry)
+                .where(EmotionEntry.user_id == user.id)
+                .where(EmotionEntry.date >= cutoff_date)
+                .order_by(EmotionEntry.date.desc())
+            ).all()
+            
+            if not entries:
+                return EmotionStatsResponse(
+                    total_entries=0,
+                    average_intensity=0.0,
+                    emotion_distribution={},
+                    recent_entries=[]
+                )
+            
+            total_entries = len(entries)
+            average_intensity = sum(e.intensity for e in entries) / total_entries
+            
+            emotion_distribution = {}
+            for entry in entries:
+                emotion_distribution[entry.emotion] = emotion_distribution.get(entry.emotion, 0) + 1
+            
+            recent_entries = [
+                EmotionEntryResponse(
+                    id=str(entry.id),
+                    date=entry.date.isoformat(),
+                    emotion=entry.emotion,
+                    intensity=entry.intensity,
+                    notes=entry.notes,
+                    tags=entry.tags,
+                    created_at=entry.created_at.isoformat(),
+                    updated_at=entry.updated_at.isoformat()
+                )
+                for entry in entries[:10]
+            ]
+            
+            return EmotionStatsResponse(
+                total_entries=total_entries,
+                average_intensity=round(average_intensity, 2),
+                emotion_distribution=emotion_distribution,
+                recent_entries=recent_entries
+            )
+    except SQLAlchemyError as error:
+        logger.exception("failed to load emotion stats")
+        raise HTTPException(status_code=503, detail="Unable to load emotion statistics") from error
+
+
+@app.delete("/emotions/{date}")
+def delete_emotion_entry(
+    date: str,
+    user: User = Depends(get_authenticated_user),
+) -> dict[str, str]:
+    """Delete an emotion entry for a specific date."""
+    try:
+        entry_date = datetime.fromisoformat(date.replace('Z', '+00:00'))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail="Invalid date format. Use ISO format (YYYY-MM-DD)") from error
+    
+    try:
+        with Session(get_engine()) as database:
+            entry = database.scalar(
+                select(EmotionEntry).where(
+                    EmotionEntry.user_id == user.id,
+                    EmotionEntry.date == entry_date
+                )
+            )
+            
+            if entry is None:
+                raise HTTPException(status_code=404, detail="Emotion entry not found")
+            
+            database.delete(entry)
+            database.commit()
+            
+            return {"message": "Emotion entry deleted successfully"}
+    except SQLAlchemyError as error:
+        logger.exception("failed to delete emotion entry")
+        raise HTTPException(status_code=503, detail="Unable to delete emotion entry") from error
 
 
 @app.get("/conversation/latest-report")
