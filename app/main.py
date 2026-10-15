@@ -357,7 +357,7 @@ def create_emotion_entry(
 ) -> EmotionEntryResponse:
     """Create or update an emotion entry for a specific date."""
     try:
-        entry_date = datetime.fromisoformat(request.date.replace('Z', '+00:00'))
+        entry_date = datetime.strptime(request.date, "%Y-%m-%d")
     except ValueError as error:
         raise HTTPException(status_code=422, detail="Invalid date format. Use ISO format (YYYY-MM-DD)") from error
     
