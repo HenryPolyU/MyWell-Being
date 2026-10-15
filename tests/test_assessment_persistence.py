@@ -220,7 +220,7 @@ def test_voice_assessment_persists_original_media_and_metadata(persistence_datab
     monkeypatch.setattr(
         main_module,
         "_convert_assessment_audio",
-        lambda source, destination: destination.write_bytes(source.read_bytes()),
+        lambda source, destination, max_duration_seconds=300: destination.write_bytes(source.read_bytes()),
     )
     monkeypatch.setattr(
         main_module,

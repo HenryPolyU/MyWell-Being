@@ -654,14 +654,18 @@ def _save_assessment_upload(upload: UploadFile, destination: Path) -> None:
             output.write(chunk)
 
 
-def _convert_assessment_audio(source: Path, destination: Path) -> None:
+def _convert_assessment_audio(
+    source: Path,
+    destination: Path,
+    max_duration_seconds: int = 300,
+) -> None:
     if shutil.which("ffmpeg") is None:
         raise HTTPException(status_code=503, detail="ffmpeg is required to process recorded audio")
 
     try:
         result = subprocess.run(
             [
-                "ffmpeg", "-nostdin", "-y", "-i", str(source), "-vn", "-t", "300",
+                "ffmpeg", "-nostdin", "-y", "-i", str(source), "-vn", "-t", str(max_duration_seconds),
                 "-ac", "1", "-ar", "16000", "-f", "wav", str(destination),
             ],
             capture_output=True,
@@ -725,6 +729,13 @@ def submit_video_assessment(
         _save_assessment_upload(audio, audio_source_path)
         if video_path.stat().st_size == 0 or audio_source_path.stat().st_size == 0:
             raise HTTPException(status_code=422, detail="Video and audio recordings must not be empty")
+        logger.info(
+            "received video assessment media video_type=%s video_bytes=%d audio_type=%s audio_bytes=%d",
+            video.content_type,
+            video_path.stat().st_size,
+            audio.content_type,
+            audio_source_path.stat().st_size,
+        )
         multimodal_service = model_manager.multimodal_service()
         if getattr(multimodal_service, "provider", None) == "nvidia_nim":
             analysis_video_path = video_path

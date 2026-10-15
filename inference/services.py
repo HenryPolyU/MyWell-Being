@@ -3,10 +3,14 @@ from __future__ import annotations
 import base64
 import gc
 import json
+import logging
+import math
 import os
 import re
 import subprocess
 import tempfile
+import time
+import wave
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -21,6 +25,9 @@ from transformers import AutoModel, AutoModelForCausalLM, AutoTokenizer, BitsAnd
 
 from .media import ensure_frame_count, load_audio, load_frames, resize_frames
 from .model_contracts import MultimodalService, TextGenerationService
+
+
+logger = logging.getLogger(__name__)
 
 
 class Qwen3TextService(TextGenerationService):
@@ -596,6 +603,9 @@ class QwenOmniService(MultimodalService):
 
 
 class NvidiaNimMultimodalService(MultimodalService):
+    _MAX_REQUEST_ATTEMPTS = 3
+    _RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
     def __init__(
         self,
         model_id: str,
@@ -636,10 +646,73 @@ class NvidiaNimMultimodalService(MultimodalService):
         finally:
             capture.release()
 
+    @staticmethod
+    def _audio_duration_seconds(audio_path: str) -> float | None:
+        try:
+            with wave.open(audio_path, "rb") as audio_file:
+                sample_rate = audio_file.getframerate()
+                if sample_rate <= 0:
+                    return None
+                return audio_file.getnframes() / sample_rate
+        except (EOFError, OSError, wave.Error):
+            return None
+
     @contextmanager
-    def _prepared_video(self, video_path: str | None) -> Iterator[Path | None]:
+    def _prepared_video(
+        self,
+        video_path: str | None,
+        audio_path: str | None = None,
+    ) -> Iterator[Path | None]:
         if not video_path:
-            yield None
+            duration = self._audio_duration_seconds(audio_path) if audio_path else None
+            if duration is None or duration <= 0:
+                yield None
+                return
+
+            duration = min(
+                duration,
+                self.max_video_duration_seconds,
+                self.max_video_frames / self.video_fps,
+            )
+            frame_count = max(1, min(self.max_video_frames, math.ceil(duration * self.video_fps)))
+            with tempfile.TemporaryDirectory(prefix="mywellbeing-nim-audio-placeholder-") as temp_dir:
+                prepared_path = Path(temp_dir) / "audio-placeholder.mp4"
+                command = [
+                    "ffmpeg",
+                    "-nostdin",
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    f"color=c=black:s=320x240:r={self.video_fps}:d={duration:.3f}",
+                    "-frames:v",
+                    str(frame_count),
+                    "-an",
+                    "-c:v",
+                    "libx264",
+                    "-preset",
+                    "ultrafast",
+                    "-crf",
+                    "28",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-movflags",
+                    "+faststart",
+                    str(prepared_path),
+                ]
+                try:
+                    result = subprocess.run(
+                        command,
+                        capture_output=True,
+                        text=True,
+                        timeout=60,
+                        check=False,
+                    )
+                except subprocess.TimeoutExpired as error:
+                    raise RuntimeError("NVIDIA NIM black video preparation timed out") from error
+                if result.returncode != 0 or not prepared_path.is_file() or not prepared_path.stat().st_size:
+                    raise RuntimeError("Unable to prepare black video for audio-only NIM request")
+                yield prepared_path
             return
 
         duration = self._video_duration_seconds(video_path)
@@ -702,8 +775,15 @@ class NvidiaNimMultimodalService(MultimodalService):
     ) -> dict[str, Any]:
         prompt = Path(prompt_path).read_text(encoding="utf-8").strip()
         audio_url = self._data_url(Path(audio_path), "audio/wav")
+        generation = config.get("generation", {})
+        max_tokens = min(
+            self.max_new_tokens,
+            generation.get("multimodal_max_new_tokens", self.max_new_tokens),
+        )
 
-        with self._prepared_video(video_path) as prepared_video:
+        with self._prepared_video(video_path, audio_path) as prepared_video:
+            video_size_bytes = prepared_video.stat().st_size if prepared_video is not None else 0
+            audio_size_bytes = Path(audio_path).stat().st_size
             content: list[dict[str, Any]] = []
             if prepared_video is not None:
                 content.append({
@@ -717,31 +797,60 @@ class NvidiaNimMultimodalService(MultimodalService):
             payload = {
                 "model": self.model_id,
                 "messages": [{"role": "user", "content": content}],
-                "max_tokens": self.max_new_tokens,
+                "max_tokens": max_tokens,
                 "temperature": 0.2,
                 "top_k": 1,
                 "chat_template_kwargs": self.chat_template_kwargs,
                 "mm_processor_kwargs": {"use_audio_in_video": False},
                 "stream": False,
             }
-            try:
-                response = httpx.post(
-                    f"{self.base_url}/chat/completions",
-                    headers={"Authorization": f"Bearer {self.api_key}"},
-                    json=payload,
-                    timeout=180.0,
-                )
-                response.raise_for_status()
-                result = response.json()
-            except httpx.HTTPStatusError as error:
-                raise RuntimeError(
-                    "NVIDIA NIM multimodal request failed "
-                    f"(HTTP {error.response.status_code})"
-                ) from None
-            except (httpx.RequestError, ValueError) as error:
-                raise RuntimeError(
-                    f"NVIDIA NIM multimodal request failed ({type(error).__name__})"
-                ) from None
+            logger.info(
+                "NIM multimodal request input video_bytes=%d audio_bytes=%d video_url_chars=%d audio_url_chars=%d",
+                video_size_bytes,
+                audio_size_bytes,
+                len(content[0]["video_url"]["url"]) if prepared_video is not None else 0,
+                len(audio_url),
+            )
+            for attempt in range(self._MAX_REQUEST_ATTEMPTS):
+                try:
+                    response = httpx.post(
+                        f"{self.base_url}/chat/completions",
+                        headers={"Authorization": f"Bearer {self.api_key}"},
+                        json=payload,
+                        timeout=180.0,
+                    )
+                    response.raise_for_status()
+                    result = response.json()
+                    break
+                except httpx.HTTPStatusError as error:
+                    status_code = error.response.status_code
+                    logger.warning(
+                        "NIM multimodal request returned HTTP %d on attempt %d/%d",
+                        status_code,
+                        attempt + 1,
+                        self._MAX_REQUEST_ATTEMPTS,
+                    )
+                    if (
+                        status_code not in self._RETRYABLE_STATUS_CODES
+                        or attempt + 1 == self._MAX_REQUEST_ATTEMPTS
+                    ):
+                        raise RuntimeError(
+                            "NVIDIA NIM multimodal request failed "
+                            f"(HTTP {status_code})"
+                        ) from None
+                except httpx.RequestError as error:
+                    if attempt + 1 == self._MAX_REQUEST_ATTEMPTS:
+                        raise RuntimeError(
+                            f"NVIDIA NIM multimodal request failed ({type(error).__name__})"
+                        ) from None
+                except ValueError as error:
+                    raise RuntimeError(
+                        f"NVIDIA NIM multimodal request failed ({type(error).__name__})"
+                    ) from None
+
+                time.sleep(0.5 * (2**attempt))
+            else:
+                raise RuntimeError("NVIDIA NIM multimodal request failed after retries")
 
         choices = result.get("choices", []) if isinstance(result, dict) else []
         if not choices or not isinstance(choices[0], dict):

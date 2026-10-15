@@ -17,6 +17,31 @@ const MAX_RECORDING_SECONDS = 120;
 
 const visibleQuestions = assessmentQuestions.filter((item) => item.id !== "freeReflection");
 
+function ReflectionModeHeader({
+  icon: Icon,
+  label,
+  title,
+  description
+}: {
+  icon: typeof Video;
+  label: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="mx-auto mb-7 max-w-xl text-center">
+      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-reef/14 bg-white/70 text-reef shadow-soft">
+        <Icon aria-hidden="true" className="h-5 w-5" />
+      </span>
+      <p className="mt-3 text-sm font-semibold text-reef">{label}</p>
+      <h2 className="mt-2 text-balance text-3xl font-semibold leading-tight text-ink md:text-4xl">
+        {title}
+      </h2>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-ink/54">{description}</p>
+    </div>
+  );
+}
+
 const modalities: Array<{
   id: Modality;
   title: string;
@@ -96,10 +121,13 @@ export function AssessmentStepper() {
 
   useEffect(() => () => {
     voiceStream?.getTracks().forEach((track) => track.stop());
+  }, [voiceStream]);
+
+  useEffect(() => () => {
     if (voiceAudioContext.current && voiceAudioContext.current.state !== "closed") {
       void voiceAudioContext.current.close();
     }
-  }, [voiceStream]);
+  }, []);
 
   useEffect(() => {
     if (!recording) return;
@@ -128,11 +156,21 @@ export function AssessmentStepper() {
 
     function update(now: number) {
       if (!active) return;
+      if (voiceAudioContext.current?.state === "suspended") {
+        void voiceAudioContext.current.resume();
+      }
       analyser.getByteFrequencyData(spectrum);
       if (now - lastUpdate >= 70) {
         const bars = Array.from({ length: 32 }, (_, index) => {
-          const bin = Math.floor((index / 32) * spectrum.length);
-          return spectrum[bin] / 255;
+          const start = Math.max(1, Math.floor((index / 32) * spectrum.length));
+          const end = Math.max(start + 1, Math.floor(((index + 1) / 32) * spectrum.length));
+          let energy = 0;
+          for (let bin = start; bin < end; bin += 1) {
+            const magnitude = spectrum[bin] / 255;
+            energy += magnitude * magnitude;
+          }
+          const bandLevel = Math.sqrt(energy / (end - start));
+          return bandLevel <= 0.035 ? 0 : Math.min(1, (bandLevel - 0.035) * 3.5);
         });
         setVoiceLevels(bars);
         lastUpdate = now;
@@ -218,9 +256,19 @@ export function AssessmentStepper() {
         .find((type) => MediaRecorder.isTypeSupported(type));
       const recorder = new MediaRecorder(stream, audioType ? { mimeType: audioType } : undefined);
       const context = new AudioContext();
+      voiceAudioContext.current = context;
+      await context.resume();
       const analyser = context.createAnalyser();
-      analyser.fftSize = 128;
-      context.createMediaStreamSource(stream).connect(analyser);
+      analyser.fftSize = 1024;
+      analyser.minDecibels = -85;
+      analyser.maxDecibels = -25;
+      analyser.smoothingTimeConstant = 0.55;
+      const source = context.createMediaStreamSource(stream);
+      const silentOutput = context.createGain();
+      silentOutput.gain.value = 0;
+      source.connect(analyser);
+      analyser.connect(silentOutput);
+      silentOutput.connect(context.destination);
 
       voiceChunks.current = [];
       recorder.ondataavailable = (event) => {
@@ -238,17 +286,24 @@ export function AssessmentStepper() {
         setVoiceRecording(false);
         setVoiceLevels(Array(32).fill(0));
         setVoiceStream(null);
+        voiceAnalyser.current = null;
+        const context = voiceAudioContext.current;
+        voiceAudioContext.current = null;
+        if (context && context.state !== "closed") void context.close();
       };
 
       voiceRecorder.current = recorder;
       voiceAnalyser.current = analyser;
-      voiceAudioContext.current = context;
       setVoiceStream(stream);
       recordingStartedAt.current = Date.now();
       recorder.start(1000);
       setVoiceRecording(true);
     } catch (error) {
       stream?.getTracks().forEach((track) => track.stop());
+      if (voiceAudioContext.current && voiceAudioContext.current.state !== "closed") {
+        void voiceAudioContext.current.close();
+        voiceAudioContext.current = null;
+      }
       const message = error instanceof Error ? error.message : "Microphone access was not available.";
       setRecordingError(message);
     }
@@ -420,7 +475,7 @@ export function AssessmentStepper() {
             return (
               <button
                 className={cx(
-                  "min-h-[12rem] rounded-[1.7rem] border p-5 text-left shadow-[0_22px_70px_rgba(17,67,83,0.12)] backdrop-blur-2xl transition hover:-translate-y-0.5",
+                  "flex h-full min-h-[12rem] flex-col rounded-[1.7rem] border p-5 text-left shadow-[0_22px_70px_rgba(17,67,83,0.12)] backdrop-blur-2xl transition hover:-translate-y-0.5",
                   active
                     ? "border-reef/28 bg-white/74"
                     : "border-white/58 bg-white/42 hover:bg-white/58"
@@ -432,12 +487,18 @@ export function AssessmentStepper() {
                 }}
                 type="button"
               >
-                <span className={cx("flex h-12 w-12 items-center justify-center rounded-2xl", active ? "bg-reef text-white" : "bg-white/62 text-reef")}>
+                <span className={cx(
+                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl",
+                  active ? "bg-reef text-white" : "bg-reef/10 text-reef"
+                )}>
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
-                <h2 className="mt-6 text-2xl font-semibold text-ink">{item.title}</h2>
-                <p className="mt-2 text-sm leading-6 text-ink/58">{item.line}</p>
-                <p className={cx("mt-4 inline-flex rounded-full px-3 py-1 text-xs font-semibold", item.id === "text" ? "bg-reef/10 text-reef" : "bg-white/58 text-ink/42")}>
+                <h2 className="mt-5 text-2xl font-semibold text-ink">{item.title}</h2>
+                <p className="mt-2 min-h-12 text-sm leading-6 text-ink/58">{item.line}</p>
+                <p className={cx(
+                  "mt-auto inline-flex min-h-7 items-center self-start rounded-full px-3 py-1 text-xs font-semibold",
+                  "bg-reef/10 text-reef"
+                )}>
                   {item.status}
                 </p>
               </button>
@@ -448,13 +509,12 @@ export function AssessmentStepper() {
         <MirrorPanel clarity={clarity} className="mx-auto w-full max-w-3xl">
           {modality === "video" ? (
             <div className="py-6 text-center">
-              <p className="text-sm font-semibold text-reef">Video reflection</p>
-              <h2 className="mx-auto mt-3 max-w-xl text-balance text-3xl font-semibold leading-tight text-ink md:text-4xl">
-                Record a moment in your own words.
-              </h2>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-ink/54">
-                Camera and microphone stay on this page. Recordings are sent to the assessment service when you submit.
-              </p>
+              <ReflectionModeHeader
+                icon={Video}
+                label="Video reflection"
+                title="Record a moment in your own words."
+                description="Camera and microphone stay on this page. Recordings are sent to the assessment service when you submit."
+              />
 
               <div className="mx-auto mt-6 max-w-2xl overflow-hidden rounded-xl border border-white/60 bg-[#122a32] shadow-soft">
                 {previewUrl ? (
@@ -510,21 +570,23 @@ export function AssessmentStepper() {
             </div>
           ) : modality === "voice" ? (
             <div className="py-6 text-center">
-              <p className="text-sm font-semibold text-reef">Voice reflection</p>
-              <h2 className="mx-auto mt-3 max-w-xl text-balance text-3xl font-semibold leading-tight text-ink md:text-4xl">
-                Let your voice take shape.
-              </h2>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-ink/54">
-                Only your microphone is used. The live sound pattern responds to your voice while you record.
-              </p>
+              <ReflectionModeHeader
+                icon={Mic}
+                label="Voice reflection"
+                title="Let your voice take shape."
+                description="Only your microphone is used. The live sound pattern responds to your voice while you record."
+              />
 
               <div className="mx-auto mt-8 flex aspect-[16/8] max-w-2xl items-center justify-center overflow-hidden rounded-xl border border-white/60 bg-[#173b42] px-8 shadow-soft">
                 <div aria-label="Live sound visualization" className="flex h-full w-full items-center justify-center gap-1.5" role="img">
                   {voiceLevels.map((level, index) => (
                     <span
-                      className="w-1.5 rounded-full bg-[#9ce4d6] transition-[height,opacity] duration-100"
+                      className="w-1.5 rounded-full bg-[#9ce4d6] transition-[height,opacity] duration-75"
                       key={index}
-                      style={{ height: `${Math.max(5, 8 + level * 118)}px`, opacity: 0.45 + level * 0.55 }}
+                      style={{
+                        height: `${Math.max(4, level * 112)}px`,
+                        opacity: 0.28 + level * 0.72
+                      }}
                     />
                   ))}
                 </div>
@@ -566,6 +628,12 @@ export function AssessmentStepper() {
             </div>
           ) : (
             <>
+              <ReflectionModeHeader
+                icon={FileText}
+                label="Text reflection"
+                title="Put your thoughts into words."
+                description="Move through each prompt at your own pace. Your answers shape the reflection report."
+              />
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-1 gap-1.5">
                   {visibleQuestions.map((item, index) => (

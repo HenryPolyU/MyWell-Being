@@ -294,14 +294,15 @@ def test_voice_assessment_upload_runs_audio_only_workflow(monkeypatch):
         def multimodal_service(self):
             return "multimodal-service"
 
-    def convert_audio(source, destination):
+    def convert_audio(source, destination, max_duration_seconds=300):
         assert source.read_bytes() == b"audio bytes"
+        assert max_duration_seconds == 300
         destination.write_bytes(b"wav bytes")
 
     def run_workflow(video_path, audio_path, prompt_path, multimodal_service):
         assert video_path is None
         assert Path(audio_path).read_bytes() == b"wav bytes"
-        assert Path(prompt_path).is_file()
+        assert Path(prompt_path).name == "perception_prompts.txt"
         assert multimodal_service == "multimodal-service"
         return {
             "perception_result": {"model_response": {"evidence": []}},

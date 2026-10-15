@@ -12,6 +12,7 @@ Important rules:
 - If evidence is uncertain, say so in audit_flags.
 - Do not make psychological diagnoses.
 - Use only observable behavioral cues from the video, audio and text.
+- If video frames are uniformly black synthetic placeholders, treat visual evidence as unavailable and do not infer visual behavior.
 - If a field is unavailable, use an empty string or empty array, but still include the field.
 - Score and interpret only the six indicators listed below.
 - Use conservative judgments when evidence is limited.
