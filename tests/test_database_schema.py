@@ -11,6 +11,7 @@ def test_schema_creates_expected_tables_and_user_ownership_keys() -> None:
 
         assert set(inspector.get_table_names()) == {
             "auth_sessions",
+            "emotion_entries",
             "media_artifacts",
             "reports",
             "users",
@@ -39,5 +40,10 @@ def test_schema_creates_expected_tables_and_user_ownership_keys() -> None:
         )
         assert memory_source_fk["constrained_columns"] == ["source_session_id", "user_id"]
         assert memory_source_fk["referred_columns"] == ["id", "user_id"]
+
+        emotion_fks = inspector.get_foreign_keys("emotion_entries")
+        emotion_owner_fk = next(fk for fk in emotion_fks if fk["referred_table"] == "users")
+        assert emotion_owner_fk["constrained_columns"] == ["user_id"]
+        assert emotion_owner_fk["referred_columns"] == ["id"]
     finally:
         engine.dispose()

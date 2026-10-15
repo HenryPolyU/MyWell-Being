@@ -164,7 +164,7 @@ class EmotionEntry(Base):
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid(as_uuid=True), nullable=False, index=True
     )
     date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     emotion: Mapped[str] = mapped_column(String(50), nullable=False)

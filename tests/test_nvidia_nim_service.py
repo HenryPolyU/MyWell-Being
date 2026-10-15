@@ -229,7 +229,11 @@ def test_nvidia_nim_service_retries_answers_with_past_event_dates(monkeypatch):
 
     monkeypatch.setattr("inference.services.httpx.post", post)
     service = NvidiaNimTextService(model_id="test-model", api_key="nvidia-test-key")
-    monkeypatch.setattr(service, "_today_hong_kong", lambda: "2026-10-13")
+    monkeypatch.setattr(
+        NvidiaNimTextService,
+        "_today_hong_kong",
+        staticmethod(lambda: "2026-10-13"),
+    )
 
     result = service.generate_with_web_search(
         "Use current sources.", "Find upcoming PolyU events this week."

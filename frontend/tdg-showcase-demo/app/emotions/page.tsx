@@ -62,10 +62,6 @@ function formatDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function parseDate(dateStr: string): Date {
-  return new Date(dateStr + "T00:00:00");
-}
-
 function getMonthName(month: number): string {
   return new Date(2000, month).toLocaleString("default", { month: "long" });
 }
@@ -109,7 +105,7 @@ export default function EmotionsPage() {
       const data = await response.json();
       if (generation !== requestGeneration.current) return;
       setEntries(data);
-    } catch (err) {
+    } catch {
       if (generation === requestGeneration.current) {
         setError("Failed to load entries");
       }
@@ -129,7 +125,7 @@ export default function EmotionsPage() {
       const data = await response.json();
       if (generation !== requestGeneration.current) return;
       setStats(data);
-    } catch (err) {
+    } catch {
       if (generation === requestGeneration.current) {
         setError("Failed to load stats");
       }
@@ -176,7 +172,7 @@ export default function EmotionsPage() {
           setError(errorData.detail || "Failed to save emotion");
         }
       }
-    } catch (err) {
+    } catch {
       if (generation === requestGeneration.current) {
         setError("Failed to save emotion");
       }
@@ -205,7 +201,7 @@ export default function EmotionsPage() {
           setError("Failed to delete entry");
         }
       }
-    } catch (err) {
+    } catch {
       if (generation === requestGeneration.current) {
         setError("Failed to delete entry");
       }
@@ -442,6 +438,7 @@ export default function EmotionsPage() {
           {/* History Tab */}
           {activeTab === "history" && (
             <div className="bg-white/60 rounded-2xl p-6 backdrop-blur-xl border border-white/60 shadow-soft">
+              {loading && <p className="mb-4 text-sm text-ink/60" role="status">Loading entries...</p>}
               <div className="flex items-center justify-between mb-6">
                 <button
                   onClick={() => changeMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))}
