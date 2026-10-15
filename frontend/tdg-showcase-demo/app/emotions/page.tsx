@@ -115,12 +115,13 @@ export default function EmotionsPage() {
   const fetchStats = async () => {
     try {
       const response = await fetch("/api/emotions/stats");
-      if (response.ok) {
-        const data = await response.json();
-        setStats(data);
+      if (!response.ok) {
+        throw new Error("Failed to load stats");
       }
+      const data = await response.json();
+      setStats(data);
     } catch (err) {
-      console.error("Failed to load stats");
+      setError("Failed to load stats");
     }
   };
 
