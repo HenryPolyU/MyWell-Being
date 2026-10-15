@@ -58,6 +58,9 @@ export async function POST(request: NextRequest) {
       headers: {
         "Cookie": authCookie,
         "Content-Type": "application/json",
+        ...(request.headers.has("origin")
+          ? { Origin: request.headers.get("origin")! }
+          : {}),
       },
       body: JSON.stringify(body),
     });
