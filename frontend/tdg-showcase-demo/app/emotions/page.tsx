@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Heart, TrendingUp, Plus, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { DemoStatusPanel } from "@/components/DemoStatusPanel";
@@ -84,18 +84,21 @@ export default function EmotionsPage() {
   const [activeTab, setActiveTab] = useState<"log" | "history" | "stats">("log");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const requestGeneration = useRef(0);
 
   // Fetch entries on mount and when date/month changes
   useEffect(() => {
-    fetchEntries();
-    fetchStats();
+    const generation = requestGeneration.current;
+    fetchEntries(generation, currentMonth);
+    fetchStats(generation);
   }, [currentMonth]);
 
-  const fetchEntries = async () => {
+  const fetchEntries = async (generation: number, month: Date) => {
+    if (generation !== requestGeneration.current) return;
     setLoading(true);
     try {
-      const startOfMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
-      const endOfMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
+      const startOfMonth = new Date(month.getFullYear(), month.getMonth(), 1);
+      const endOfMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0);
       
       const response = await fetch(
         `/api/emotions?start_date=${formatDate(startOfMonth)}&end_date=${formatDate(endOfMonth)}`
@@ -104,24 +107,32 @@ export default function EmotionsPage() {
         throw new Error("Failed to load entries");
       }
       const data = await response.json();
+      if (generation !== requestGeneration.current) return;
       setEntries(data);
     } catch (err) {
-      setError("Failed to load entries");
+      if (generation === requestGeneration.current) {
+        setError("Failed to load entries");
+      }
     } finally {
-      setLoading(false);
+      if (generation === requestGeneration.current) {
+        setLoading(false);
+      }
     }
   };
 
-  const fetchStats = async () => {
+  const fetchStats = async (generation: number) => {
     try {
       const response = await fetch("/api/emotions/stats");
       if (!response.ok) {
         throw new Error("Failed to load stats");
       }
       const data = await response.json();
+      if (generation !== requestGeneration.current) return;
       setStats(data);
     } catch (err) {
-      setError("Failed to load stats");
+      if (generation === requestGeneration.current) {
+        setError("Failed to load stats");
+      }
     }
   };
 
@@ -131,6 +142,8 @@ export default function EmotionsPage() {
       return;
     }
 
+    const generation = requestGeneration.current;
+    const month = currentMonth;
     setSaving(true);
     setError(null);
     setSuccess(null);
@@ -149,19 +162,24 @@ export default function EmotionsPage() {
       });
 
       if (response.ok) {
+        if (generation !== requestGeneration.current) return;
         setSuccess("Emotion saved successfully!");
         setSelectedEmotion("");
         setIntensity(5);
         setNotes("");
         setTags([]);
-        fetchEntries();
-        fetchStats();
+        fetchEntries(generation, month);
+        fetchStats(generation);
       } else {
         const errorData = await response.json();
-        setError(errorData.detail || "Failed to save emotion");
+        if (generation === requestGeneration.current) {
+          setError(errorData.detail || "Failed to save emotion");
+        }
       }
     } catch (err) {
-      setError("Failed to save emotion");
+      if (generation === requestGeneration.current) {
+        setError("Failed to save emotion");
+      }
     } finally {
       setSaving(false);
     }
@@ -170,20 +188,27 @@ export default function EmotionsPage() {
   const deleteEntry = async (date: string) => {
     if (!confirm("Are you sure you want to delete this entry?")) return;
 
+    const generation = requestGeneration.current;
+    const month = currentMonth;
     try {
       const response = await fetch(`/api/emotions/${date}`, {
         method: "DELETE",
       });
 
       if (response.ok) {
+        if (generation !== requestGeneration.current) return;
         setSuccess("Entry deleted");
-        fetchEntries();
-        fetchStats();
+        fetchEntries(generation, month);
+        fetchStats(generation);
       } else {
-        setError("Failed to delete entry");
+        if (generation === requestGeneration.current) {
+          setError("Failed to delete entry");
+        }
       }
     } catch (err) {
-      setError("Failed to delete entry");
+      if (generation === requestGeneration.current) {
+        setError("Failed to delete entry");
+      }
     }
   };
 
@@ -193,6 +218,11 @@ export default function EmotionsPage() {
         ? selectedTags.filter((selectedTag) => selectedTag !== tag)
         : [...selectedTags, tag]
     );
+  };
+
+  const changeMonth = (month: Date) => {
+    requestGeneration.current += 1;
+    setCurrentMonth(month);
   };
 
   const getEntryForDate = (date: string): EmotionEntry | undefined => {
@@ -414,7 +444,7 @@ export default function EmotionsPage() {
             <div className="bg-white/60 rounded-2xl p-6 backdrop-blur-xl border border-white/60 shadow-soft">
               <div className="flex items-center justify-between mb-6">
                 <button
-                  onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))}
+                  onClick={() => changeMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))}
                   className="p-2 rounded-lg hover:bg-white/50 transition"
                 >
                   <ChevronLeft className="h-5 w-5 text-ink" />
@@ -423,7 +453,7 @@ export default function EmotionsPage() {
                   {getMonthName(currentMonth.getMonth())} {currentMonth.getFullYear()}
                 </h2>
                 <button
-                  onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))}
+                  onClick={() => changeMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))}
                   className="p-2 rounded-lg hover:bg-white/50 transition"
                 >
                   <ChevronRight className="h-5 w-5 text-ink" />
