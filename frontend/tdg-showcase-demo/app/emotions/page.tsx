@@ -292,7 +292,7 @@ export default function EmotionsPage() {
 
           {/* Log Emotion Tab */}
           {activeTab === "log" && (
-            <div className="space-y-6">
+            <div className="mx-auto w-full max-w-[540px] space-y-6">
               {/* Date Selector */}
               <div className="bg-white/60 rounded-2xl p-6 backdrop-blur-xl border border-white/60 shadow-soft">
                 <h2 className="text-lg font-semibold text-ink mb-4">Select Date</h2>
