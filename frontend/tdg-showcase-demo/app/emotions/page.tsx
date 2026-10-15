@@ -100,10 +100,11 @@ export default function EmotionsPage() {
       const response = await fetch(
         `/api/emotions?start_date=${formatDate(startOfMonth)}&end_date=${formatDate(endOfMonth)}`
       );
-      if (response.ok) {
-        const data = await response.json();
-        setEntries(data);
+      if (!response.ok) {
+        throw new Error("Failed to load entries");
       }
+      const data = await response.json();
+      setEntries(data);
     } catch (err) {
       setError("Failed to load entries");
     } finally {
