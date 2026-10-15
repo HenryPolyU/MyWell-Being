@@ -15,6 +15,8 @@ from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, Up
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as postgresql_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -368,39 +370,31 @@ def create_emotion_entry(
         raise HTTPException(status_code=422, detail="Emotion is required")
     
     try:
-        with Session(get_engine()) as database:
-            # Check if entry already exists for this date
-            existing = database.scalar(
-                select(EmotionEntry).where(
-                    EmotionEntry.user_id == user.id,
-                    EmotionEntry.date == entry_date
-                )
+        engine = get_engine()
+        insert = postgresql_insert if engine.dialect.name == "postgresql" else sqlite_insert
+        with Session(engine) as database:
+            statement = insert(EmotionEntry).values(
+                user_id=user.id,
+                date=entry_date,
+                emotion=request.emotion.strip(),
+                intensity=request.intensity,
+                notes=request.notes,
+                tags=request.tags,
             )
-            
-            if existing:
-                # Update existing entry
-                existing.emotion = request.emotion.strip()
-                existing.intensity = request.intensity
-                existing.notes = request.notes
-                existing.tags = request.tags
-                existing.updated_at = datetime.now(timezone.utc)
-                database.commit()
-                database.refresh(existing)
-                entry = existing
-            else:
-                # Create new entry
-                entry = EmotionEntry(
-                    user_id=user.id,
-                    date=entry_date,
-                    emotion=request.emotion.strip(),
-                    intensity=request.intensity,
-                    notes=request.notes,
-                    tags=request.tags
-                )
-                database.add(entry)
-                database.commit()
-                database.refresh(entry)
-            
+            statement = statement.on_conflict_do_update(
+                index_elements=[EmotionEntry.user_id, EmotionEntry.date],
+                set_={
+                    "emotion": request.emotion.strip(),
+                    "intensity": request.intensity,
+                    "notes": request.notes,
+                    "tags": request.tags,
+                    "updated_at": datetime.now(timezone.utc),
+                },
+            ).returning(EmotionEntry)
+            entry = database.scalars(statement).one()
+            database.commit()
+            database.refresh(entry)
+
             return EmotionEntryResponse(
                 id=str(entry.id),
                 date=entry.date.isoformat(),

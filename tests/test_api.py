@@ -375,3 +375,22 @@ def test_conversation_finish_rejects_unknown_session():
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Conversation session not found"
+
+
+def test_emotion_save_upserts_existing_daily_entry():
+    client = TestClient(main_module.app)
+    first_response = client.post(
+        "/emotions",
+        json={"date": "2026-10-15", "emotion": "Anxious", "intensity": 4},
+    )
+    second_response = client.post(
+        "/emotions",
+        json={"date": "2026-10-15", "emotion": "Calm", "intensity": 7},
+    )
+
+    assert first_response.status_code == 200
+    assert second_response.status_code == 200
+    assert second_response.json()["id"] == first_response.json()["id"]
+    assert second_response.json()["emotion"] == "Calm"
+    assert second_response.json()["intensity"] == 7
+    assert len(client.get("/emotions").json()) == 1
