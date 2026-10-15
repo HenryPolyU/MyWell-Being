@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FileText, MessageCircle } from "lucide-react";
+import { ArrowRight, FileText, MessageCircle, Heart } from "lucide-react";
 import { DemoStatusPanel } from "@/components/DemoStatusPanel";
 import { LogoutLink } from "@/components/LogoutLink";
 import { OceanScene } from "@/components/OceanScene";
@@ -16,6 +16,12 @@ const doors = [
     title: "Continue with Companion",
     subtitle: "Talk, reflect, and gently explore patterns over time.",
     icon: MessageCircle
+  },
+  {
+    href: "/emotions",
+    title: "Track Your Emotions",
+    subtitle: "Log daily moods and discover patterns over time.",
+    icon: Heart
   }
 ];
 

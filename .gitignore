@@ -40,3 +40,9 @@ __pycache__/
 tmp/
 cache/
 wandb/
+
+# Generated MindDoc analysis artifacts
+/MindDoc_Static_Analysis_Report.md
+/minddoc_apk_extracted/
+/minddoc_main.apk
+/split_extracted/
