@@ -32,6 +32,7 @@ COPY package-lock.json ./package-lock.json
 RUN npm ci --omit=dev
 RUN npm cache clean --force
 COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
 
 USER node
 EXPOSE 3000
