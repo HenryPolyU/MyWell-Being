@@ -29,6 +29,7 @@ from app.auth import (
     revoke_auth_session,
     verify_browser_origin,
 )
+from app.account import router as account_router
 from app.database import get_engine
 from app.models import EmotionEntry, Report, User, WellbeingSession
 from app.persistence import MediaSource, persist_wellbeing_result
@@ -93,6 +94,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(account_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(allowed_origins()),

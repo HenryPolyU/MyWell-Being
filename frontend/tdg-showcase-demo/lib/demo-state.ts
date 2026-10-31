@@ -10,6 +10,22 @@ export const answerStorageKey = "tdg-mirror-assessment";
 export const reportStorageKey = "tdg-mirror-report";
 export const depthStorageKey = "tdg-mirror-depth";
 
+export function clearAppBrowserStorage(): void {
+  const keys = [
+    answerStorageKey,
+    reportStorageKey,
+    depthStorageKey,
+    "tdg-conversation-report",
+    "tdg-last-report-kind",
+    "tdg-survey-safety-cleared",
+    "tdg-survey-student-choice",
+    "tdg-counselling-survey"
+  ];
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    for (const key of keys) storage.removeItem(key);
+  }
+}
+
 export function blankAnswers(): AssessmentAnswers {
   return { ...emptyAssessmentAnswers };
 }

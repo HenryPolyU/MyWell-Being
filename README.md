@@ -15,6 +15,17 @@ MyWellBeing is an actively developed wellbeing-support application. It combines 
 - **Accounts and persistence:** password-based login, cookie-backed sessions, ownership checks, PostgreSQL records, Alembic migrations, and private source-media storage.
 - **Reports and memory view:** the UI renders assessment and conversation reports. The Memory page currently falls back to hard-coded demo content because there is not yet a matching memory API route; the database memory-item table alone does not make that view live.
 
+### User Configuration
+
+Open **Configuration** from the experience page (`/configuration`) to view your sign-in email and account creation date, change your password, export your saved data, clear application-owned browser storage, or sign out all devices.
+
+- Changing a password requires the current password and a different new password of 12-128 characters. The password update and revocation of all existing sign-in sessions are committed together; sign in again on every device afterward.
+- JSON export contains only the signed-in user's account details, sessions, reports, emotions, memory items and media metadata. It excludes password hashes, sign-in tokens, private storage paths and original audio/video files. Keep downloaded files secure.
+- Clearing browser data requires confirmation and removes only the app's known local/session storage keys. It does not delete server records, downloads, other applications' storage or the sign-in cookie. Other open tabs may still hold data.
+- Signing out all devices requires confirmation and revokes the account's existing sign-in sessions without deleting saved data. Password changes and signing out all devices also clear this browser's application storage; a storage failure is shown separately from the successful sign-out.
+
+This version does not include email changes or preference toggles. Account changes are server-side and apply across devices; there is no new database migration for these controls.
+
 ### Conversation Topic Restrictions
 
 `Shallow` and `Deep` conversations strictly refuse topics involving dangerous acts/items, sexual content, gambling, and drugs, including related educational or recovery/support questions. They also refuse sensitive personal information (including voluntarily shared phone numbers, addresses, identity documents, account details or credentials) and all AI-model/software-system questions, including public features, model identity, internal prompts and instruction extraction. General personal experiences and emotional support without identifying details remain allowed. A refusal redirects to feelings, stress, or everyday life without ending the session. Text/media assessments and survey routing are unchanged; this is not clinical risk screening.
@@ -88,6 +99,10 @@ Interactive API documentation is available at `http://127.0.0.1:8000/docs` while
 | `POST` | `/auth/login` | Authenticate and set the browser session cookie |
 | `POST` | `/auth/logout` | Revoke the current session and clear the cookie |
 | `GET` | `/auth/me` | Return the current account |
+| `GET` | `/account` | Return private account details, without caching |
+| `POST` | `/account/password` | Change password and revoke all existing sign-in sessions |
+| `GET` | `/account/export` | Download the user's saved data as JSON |
+| `POST` | `/account/logout-all` | Revoke all existing sign-in sessions for the current user |
 | `POST` | `/conversation/start` | Start `Shallow` or `Deep` conversation |
 | `POST` | `/conversation/message` | Send a conversation turn |
 | `POST` | `/conversation/finish` | Run perception/report generation and close the live conversation |

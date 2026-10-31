@@ -21,6 +21,17 @@ export type AuthUser = {
   email: string;
 };
 
+export type AccountDetails = AuthUser & {
+  created_at: string;
+};
+
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export type BackendSession = {
   id: string;
   sessionType?: string;
@@ -221,6 +232,25 @@ export async function logoutUser(): Promise<void> {
   return backendFetch<void>("/auth/logout", { method: "POST" });
 }
 
+export async function fetchAccountDetails(): Promise<AccountDetails> {
+  return backendFetch<AccountDetails>("/account", { cache: "no-store" });
+}
+
+export async function changeAccountPassword(currentPassword: string, newPassword: string): Promise<void> {
+  return backendFetch<void>("/account/password", {
+    method: "POST",
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword })
+  });
+}
+
+export async function exportAccountData(): Promise<Record<string, unknown>> {
+  return backendFetch<Record<string, unknown>>("/account/export", { cache: "no-store" });
+}
+
+export async function logoutAllDevices(): Promise<void> {
+  return backendFetch<void>("/account/logout-all", { method: "POST" });
+}
+
 export async function submitAssessment(answers: AssessmentAnswers): Promise<AssessmentApiResponse> {
   return backendFetch<AssessmentApiResponse>("/assessment", {
     method: "POST",
@@ -318,7 +348,10 @@ async function backendFetch<T>(path: string, init: RequestInit = {}): Promise<T>
 
     if (!response.ok) {
       const detail = await response.json().catch(() => null) as { detail?: string } | null;
-      throw new Error(detail?.detail || `Backend request failed: ${response.status}`);
+      throw new ApiError(
+        typeof detail?.detail === "string" ? detail.detail : `Backend request failed: ${response.status}`,
+        response.status
+      );
     }
 
     if (response.status === 204) return undefined as T;
