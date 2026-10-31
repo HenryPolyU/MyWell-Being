@@ -33,6 +33,7 @@ from app.database import get_engine
 from app.models import EmotionEntry, Report, User, WellbeingSession
 from app.persistence import MediaSource, persist_wellbeing_result
 from inference.conversation_agent import ConversationAgent
+from inference.conversation_safety import ConversationSafetyUnavailable, WITHHELD_MESSAGE
 from inference.conversation_workflow import run_conversation_pipeline
 from inference.knowledge_base import PolyUResourceRetriever
 from inference.perception_agent import PerceptionAgent
@@ -282,6 +283,7 @@ def _public_result(result: dict[str, Any]) -> dict[str, Any]:
             "error",
             "workflow_step",
             "citations",
+            "blocked",
         }
     }
 
@@ -953,11 +955,18 @@ def conversation_message(
 ) -> dict[str, Any]:
     logger.info("conversation message received for session=%s", request.session_id)
     session = _get_session(request.session_id, user.id)
-    result = _run(session, {
-        "type": "converse",
-        "text": request.text,
-        "mode": session.get("mode", "Shallow"),
-    })
+    try:
+        result = _run(session, {
+            "type": "converse",
+            "text": request.text,
+            "mode": session.get("mode", "Shallow"),
+        })
+    except ConversationSafetyUnavailable as error:
+        logger.warning("conversation safety check unavailable for session=%s", request.session_id)
+        raise HTTPException(
+            status_code=503,
+            detail="Conversation safety check unavailable. Please try again.",
+        ) from error
     if result.get("error"):
         logger.warning("conversation message failed for session=%s: %s", request.session_id, result["error"])
         raise HTTPException(status_code=400, detail=result["error"])
@@ -983,7 +992,12 @@ def conversation_message(
             session["workflow_step"] = workflow_step
             result["workflow_step"] = workflow_step
     public_result = _public_result(result)
-    _persist_conversation_turn(request.session_id, session, request.text, public_result.get("reply"))
+    _persist_conversation_turn(
+        request.session_id,
+        session,
+        WITHHELD_MESSAGE if result.get("blocked") is True else request.text,
+        public_result.get("reply"),
+    )
     logger.info("conversation message processed for session=%s", request.session_id)
     return {"session_id": request.session_id, **public_result}
 

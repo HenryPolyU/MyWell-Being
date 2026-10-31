@@ -58,11 +58,16 @@ def test_deep_conversation_returns_progress_without_polluting_history():
     agent = ConversationAgent.__new__(ConversationAgent)
     agent.system_prompt = "deep CBT prompt"
     agent.history = []
-    agent._run_model = lambda *_args, **_kwargs: json.dumps({
-        "phase": 2,
-        "question_number": 3,
-        "response": "That sounds important. What did you do next?",
-    })
+    def run_model(*_args, **kwargs):
+        if kwargs.get("max_new_tokens") == 8:
+            return "ALLOW"
+        return json.dumps({
+            "phase": 2,
+            "question_number": 3,
+            "response": "That sounds important. What did you do next?",
+        })
+
+    agent._run_model = run_model
 
     result = run_conversation_pipeline(
         conversation_agent=agent,
@@ -88,7 +93,8 @@ def test_conversation_workflow_uses_web_search_and_returns_citations():
         }]
 
         def generate(self, **_kwargs):
-            raise AssertionError("The regular generate method should not be used")
+            assert _kwargs["max_new_tokens"] == 8
+            return "ALLOW"
 
         def generate_with_web_search(self, **_kwargs):
             return "A response grounded in current web sources."

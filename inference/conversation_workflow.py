@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any, Dict, Optional, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from inference.report_agent import ReportAgent
+from inference.conversation_safety import is_restricted_topic, refusal_reply
 from inference.system_logging import log_workflow_event, log_workflow_node
 
 
@@ -23,6 +25,7 @@ class ConversationState(TypedDict, total=False):
     report: Dict[str, Any]
     workflow_step: Dict[str, int]
     citations: list[Dict[str, str]]
+    blocked: bool
 
 
 @log_workflow_node("conversation", "start")
@@ -47,6 +50,13 @@ def _converse_node(state: ConversationState) -> ConversationState:
         return {"error": "Missing 'text' for type='converse'."}
 
     conversation_agent = state["conversation_agent"]
+    history = conversation_agent.history
+    if is_restricted_topic(
+        user_text, conversation_agent._run_model, context=history, stage="input"
+    ):
+        reply = refusal_reply(user_text)
+        return {"reply": reply, "raw_response": reply, "blocked": True}
+
     workflow_step = None
     if message.get("mode") == "Deep" and callable(
         getattr(conversation_agent, "generate_response_with_progress", None)
@@ -58,13 +68,22 @@ def _converse_node(state: ConversationState) -> ConversationState:
     else:
         reply = conversation_agent.generate_response(user_text, history=conversation_agent.history)
         raw_response = reply
-    conversation_agent.history.append((user_text, reply))
     result: ConversationState = {"reply": reply, "raw_response": raw_response}
     get_last_citations = getattr(conversation_agent, "get_last_citations", None)
     if callable(get_last_citations):
         citations = get_last_citations()
         if citations:
             result["citations"] = citations
+    if is_restricted_topic(
+        json.dumps(result, ensure_ascii=False),
+        conversation_agent._run_model,
+        context=[*history, (user_text, "")],
+        stage="output",
+    ):
+        reply = refusal_reply(user_text)
+        return {"reply": reply, "raw_response": reply, "blocked": True}
+
+    conversation_agent.history.append((user_text, reply))
     if workflow_step is not None:
         result["workflow_step"] = workflow_step
     return result

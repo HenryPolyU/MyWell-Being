@@ -15,6 +15,14 @@ MyWellBeing is an actively developed wellbeing-support application. It combines 
 - **Accounts and persistence:** password-based login, cookie-backed sessions, ownership checks, PostgreSQL records, Alembic migrations, and private source-media storage.
 - **Reports and memory view:** the UI renders assessment and conversation reports. The Memory page currently falls back to hard-coded demo content because there is not yet a matching memory API route; the database memory-item table alone does not make that view live.
 
+### Conversation Topic Restrictions
+
+`Shallow` and `Deep` conversations strictly refuse topics involving dangerous acts/items, sexual content, gambling, and drugs, including related educational or recovery/support questions. They also refuse sensitive personal information (including voluntarily shared phone numbers, addresses, identity documents, account details or credentials) and all AI-model/software-system questions, including public features, model identity, internal prompts and instruction extraction. General personal experiences and emotional support without identifying details remain allowed. A refusal redirects to feelings, stress, or everyday life without ending the session. Text/media assessments and survey routing are unchanged; this is not clinical risk screening.
+
+The conversation workflow checks input before response generation or web search and checks generated replies, raw responses and citation metadata before returning them. It combines normalized Chinese/English keywords and common personal-data formats with a tool-free model classification using conversation context. Keyword/format matches are refused locally; other text is sent to the configured conversation provider for classification, so this is not a guarantee that all personal data stays local. Accepted turns can require two additional model calls. A blocked turn returns HTTP 200 with `blocked: true` and the refusal in `reply`/`raw_response`; it has no citations or progress update. Only `[Message withheld by conversation topic policy]` and the refusal are saved in the transcript, not the blocked original message. Neither is added to model/perception history, and rejected generated content is not returned. This applies to new blocked turns only; existing records are not deleted, and the browser still displays the user's own submitted message. Classification failure or an invalid decision returns HTTP 503 without advancing the conversation; retry is allowed.
+
+Semantic coverage depends on the configured conversation model: these safeguards are not a guarantee against all evasions, and strict topic matching can over-block benign questions. Validate multilingual and adversarial cases with the deployed model before wider use.
+
 ## Architecture
 
 ```mermaid
