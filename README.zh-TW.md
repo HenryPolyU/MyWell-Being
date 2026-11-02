@@ -265,6 +265,8 @@ npm run build
 
 GitHub Actions 會在推送到 `main`／`master` 及 Pull Request 時執行後端測試，以及前端型別、lint 與正式建置檢查。測試使用 mock／單元測試路徑，不必下載正式模型權重。
 
+後端 CI runner 固定使用 Ubuntu 24.04，以相容於 `actions/setup-python` 使用的 Python 3.10.19 建置版本。
+
 ## 映像發布
 
 推送如 `v0.2.0` 的版本標籤會觸發 `.github/workflows/publish-images.yml`，建置後將後端與前端映像發布到 GHCR，並加上版本與 `latest` 標籤。發布映像**不會**自動部署到伺服器；部署、GPU 設定、密鑰、資料庫遷移與持久化儲存仍由營運者負責。

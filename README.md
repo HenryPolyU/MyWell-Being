@@ -275,6 +275,8 @@ npm run build
 
 GitHub Actions runs backend tests and frontend type, lint, and production-build checks for pushes to `main`/`master` and pull requests. Tests do not require downloaded production model weights for their mocked/unit paths.
 
+The backend CI runner is pinned to Ubuntu 24.04 for compatibility with the Python 3.10.19 build used by `actions/setup-python`.
+
 ## Image Publishing
 
 Pushing a version tag such as `v0.2.0` triggers `.github/workflows/publish-images.yml`, which builds and pushes backend and frontend images to GHCR with version and `latest` tags. Publishing images does **not** deploy them to a server; deployment, GPU configuration, secrets, database migrations, and persistent storage remain operator responsibilities.
