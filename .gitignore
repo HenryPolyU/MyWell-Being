@@ -33,6 +33,7 @@ __pycache__/
 *.pyo
 
 *.tmp
+*.dump
 .DS_Store
 *.env
 .env*

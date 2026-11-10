@@ -52,6 +52,7 @@ Field guidance:
 - If an indicator has no valid supporting evidence in the current list, use an empty array for supporting_evidence_ids.
 - Never guess missing IDs. Never use IDs that are not present in the current `evidence` array.
 - audit_flags: include at least one uncertainty or scope limitation note.
+- Keep evidence IDs only in evidence_id and supporting_evidence_ids. In rationale, observed_behavior, possible_interpretation, behavioral_summary and audit_flags, describe observations in plain language without IDs or citation markers; these descriptions may appear in the student-facing report.
 
 Scoring guidance for pattern_mapping.level:
 - high: strong observable evidence suggests this indicator is healthy or present at a high level.

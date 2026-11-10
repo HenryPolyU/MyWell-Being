@@ -1,4 +1,7 @@
 import json
+from copy import deepcopy
+
+import pytest
 
 from inference.report_agent import ReportAgent
 
@@ -195,3 +198,74 @@ def test_report_agent_handles_unknown_only_pattern_mapping():
     )
 
     assert "limited information" in report["overall_summary"].lower()
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("You reported fatigue (E1).", "You reported fatigue."),
+        ("You reported fatigue [E1, E2].", "You reported fatigue."),
+        ("You reported fatigue (Evidence IDs: E1 and E2).", "You reported fatigue."),
+        ("E1 suggests fatigue.", "This observation suggests fatigue."),
+        ("Evidence E1 and E2 suggest fatigue.", "These observations suggest fatigue."),
+        ("Based on E1/E2, rest may help.", "Based on these observations, rest may help."),
+        ("Fatigue [E1-E6] may affect focus.", "Fatigue may affect focus."),
+        ("Rest (E12) may help.", "Rest may help."),
+        ("Rest may help.", "Rest may help."),
+        ("Vitamin B12 may affect energy.", "Vitamin B12 may affect energy."),
+        ("CODE1 and E1example stay unchanged.", "CODE1 and E1example stay unchanged."),
+    ],
+)
+def test_report_agent_translates_internal_evidence_references(text, expected):
+    assert ReportAgent._user_facing_text(text) == expected
+
+
+@pytest.mark.parametrize("as_list", [False, True])
+def test_report_agent_keeps_evidence_ids_internal_across_report_sections(as_list):
+    perception = deepcopy(POSITIVE_ENGAGEMENT_PERCEPTION)
+    payload = perception["model_response"]
+    payload["pattern_mapping"]["energy"]["rationale"] = "You reported fatigue (E1, E2)."
+    payload["pattern_mapping"]["focus"]["rationale"] = "E1 suggests sustained interest."
+    payload["evidence"][0]["observed_behavior"] = "You leaned forward [E1] and spoke with energy."
+    payload["audit_flags"] = [{"message": "E2 is uncertain."}, "Context varies (E1)."]
+    if as_list:
+        payload["pattern_mapping"] = [
+            {"indicator": dimension, **item}
+            for dimension, item in payload["pattern_mapping"].items()
+        ]
+    original = deepcopy(perception)
+
+    report = ReportAgent().generate_report(perception)
+
+    assert "E1" not in json.dumps(report)
+    assert "E2" not in json.dumps(report)
+    assert "You reported fatigue." in " ".join(report["areas_worth_noticing"])
+    assert "This observation suggests sustained interest." in str(report["well_being_profile"])
+    assert report["personal_resources"] == ["A strength you described: You leaned forward and spoke with energy."]
+    assert report["limitations"] == ["This observation is uncertain.", "Context varies."]
+    assert perception == original
+
+
+@pytest.mark.parametrize("level", ["low", "medium", "high"])
+def test_report_agent_uses_existing_defaults_when_only_citations_remain(level):
+    report = ReportAgent().generate_report(
+        {
+            "evidence": [{"evidence_id": "E1", "observed_behavior": "[E1]"}],
+            "pattern_mapping": {
+                "energy": {
+                    "level": level,
+                    "rationale": "(E1)",
+                    "supporting_evidence_ids": ["E1"],
+                },
+            },
+            "audit_flags": ["[E1]"],
+        }
+    )
+
+    assert report["well_being_profile"][0]["summary"].endswith("this conversation.")
+    assert report["personal_resources"] == [
+        "This conversation did not include enough information to identify a clear personal strength."
+    ]
+    assert report["limitations"] == ["This reflection is limited to the information available in this session."]
+    if level in {"low", "medium"}:
+        assert report["areas_worth_noticing"] == ["Your energy may be worth noticing based on this conversation."]

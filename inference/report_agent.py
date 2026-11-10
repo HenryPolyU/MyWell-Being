@@ -1,6 +1,15 @@
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, Iterable, List, Optional
+
+
+_EVIDENCE_ID = r"(?<![A-Za-z0-9_])E\d+(?![A-Za-z0-9_])"
+_EVIDENCE_REFERENCE = (
+    r"(?:evidence(?:\s+(?:ids?|items?|references?))?\s*:?\s*)?"
+    + _EVIDENCE_ID
+    + rf"(?:\s*(?:[,;/&+\-]|\band\b|\bor\b)\s*{_EVIDENCE_ID})*"
+)
 
 
 DIMENSION_LABELS = {
@@ -130,6 +139,24 @@ class ReportAgent:
 
     @staticmethod
     def _user_facing_text(text: str) -> str:
+        # Drop citation-only brackets, but translate references used as prose.
+        text = re.sub(
+            rf"\(\s*{_EVIDENCE_REFERENCE}\s*\)|\[\s*{_EVIDENCE_REFERENCE}\s*\]",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
+
+        def describe_observations(match: re.Match[str]) -> str:
+            count = len(re.findall(_EVIDENCE_ID, match.group(), flags=re.IGNORECASE))
+            description = "this observation" if count == 1 else "these observations"
+            if not text[:match.start()].strip() or re.search(r"[.!?]\s*$", text[:match.start()]):
+                return description.capitalize()
+            return description
+
+        text = re.sub(_EVIDENCE_REFERENCE, describe_observations, text, flags=re.IGNORECASE)
+        text = re.sub(r"\s+([.,;:!?])", r"\1", text)
+        text = re.sub(r"[ \t]+", " ", text).strip()
         return (
             text.replace("User states", "You said")
             .replace("User mentions", "You mentioned")
@@ -213,20 +240,23 @@ class ReportAgent:
 
     def _low_level_summary(self, dimension: str, rationale: str) -> str:
         label = DIMENSION_LABELS.get(dimension, dimension)
+        rationale = self._user_facing_text(rationale)
         if rationale:
-            return f"Your {label} may be under strain right now. {self._user_facing_text(rationale)}"
+            return f"Your {label} may be under strain right now. {rationale}"
         return f"Your {label} may be under strain based on this conversation."
 
     def _medium_level_summary(self, dimension: str, rationale: str) -> str:
         label = DIMENSION_LABELS.get(dimension, dimension)
+        rationale = self._user_facing_text(rationale)
         if rationale:
-            return f"Your {label} seems mixed or variable right now. {self._user_facing_text(rationale)}"
+            return f"Your {label} seems mixed or variable right now. {rationale}"
         return f"Your {label} seems mixed or variable in this conversation."
 
     def _high_level_summary(self, dimension: str, rationale: str) -> str:
         label = DIMENSION_LABELS.get(dimension, dimension)
+        rationale = self._user_facing_text(rationale)
         if rationale:
-            return f"Your {label} appears to be a strength right now. {self._user_facing_text(rationale)}"
+            return f"Your {label} appears to be a strength right now. {rationale}"
         return f"Your {label} appears to be a strength in this conversation."
 
     def _reflection_question_for_dimension(self, dimension: str, status: str) -> str:
@@ -266,9 +296,11 @@ class ReportAgent:
                 evidence_key = str(evidence_id)
                 if evidence_key in used_evidence_ids:
                     continue
-                observed = str(evidence_by_id.get(evidence_key, {}).get("observed_behavior") or "").strip()
+                observed = self._user_facing_text(
+                    str(evidence_by_id.get(evidence_key, {}).get("observed_behavior") or "")
+                )
                 if observed:
-                    resources.append(f"A strength you described: {self._user_facing_text(observed)}")
+                    resources.append(f"A strength you described: {observed}")
                     used_evidence_ids.add(evidence_key)
                     break
 
@@ -288,9 +320,9 @@ class ReportAgent:
                 if dimension == "sleep":
                     if level == "unknown":
                         continue
-                rationale = str(item.get("rationale") or "").strip()
+                rationale = self._user_facing_text(str(item.get("rationale") or ""))
                 if rationale:
-                    areas.append(f"Your {label} may be worth noticing: {self._user_facing_text(rationale)}")
+                    areas.append(f"Your {label} may be worth noticing: {rationale}")
                 else:
                     areas.append(f"Your {label} may be worth noticing based on this conversation.")
         return areas[:4]
@@ -338,6 +370,9 @@ class ReportAgent:
     def _build_limitations(self, audit_flags: List[str], pattern_mapping: Dict[str, Dict[str, Any]]) -> List[str]:
         limitations: List[str] = []
         for flag in audit_flags:
+            flag = self._user_facing_text(flag)
+            if not flag:
+                continue
             lowered = flag.lower()
             if "short video clip" in lowered or "short segment" in lowered:
                 limitations.append("This reflection is based on a short video clip, so it may not capture the full context of your experience.")
