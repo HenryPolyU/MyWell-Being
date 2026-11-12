@@ -36,6 +36,9 @@ services:
       APP_ENV: ${APP_ENV:-production}
       DEV_TEST_USER_EMAIL: ${DEV_TEST_USER_EMAIL:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      AI_MAX_ACTIVE: ${AI_MAX_ACTIVE:-4}
+      AI_MAX_QUEUED: ${AI_MAX_QUEUED:-10}
+      AI_QUEUE_TIMEOUT_SECONDS: ${AI_QUEUE_TIMEOUT_SECONDS:-120}
     depends_on:
       database:
         condition: service_healthy

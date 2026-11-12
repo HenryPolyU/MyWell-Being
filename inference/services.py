@@ -14,7 +14,7 @@ import wave
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from threading import Lock
+from threading import Lock, local
 from typing import Any, Iterator, Sequence
 from zoneinfo import ZoneInfo
 
@@ -143,6 +143,7 @@ class LazyQwen3TextService(TextGenerationService):
         self.generation = generation or {}
         self._service: Qwen3TextService | None = None
         self._service_lock = Lock()
+        self._generation_lock = Lock()
 
     def _get_service(self) -> Qwen3TextService:
         if self._service is None:
@@ -160,14 +161,15 @@ class LazyQwen3TextService(TextGenerationService):
         do_sample: bool = True,
         temperature: float = 0.7,
     ) -> str:
-        return self._get_service().generate(
-            system_prompt=system_prompt,
-            user_input=user_input,
-            history=history,
-            max_new_tokens=max_new_tokens,
-            do_sample=do_sample,
-            temperature=temperature,
-        )
+        with self._generation_lock:
+            return self._get_service().generate(
+                system_prompt=system_prompt,
+                user_input=user_input,
+                history=history,
+                max_new_tokens=max_new_tokens,
+                do_sample=do_sample,
+                temperature=temperature,
+            )
 
     def close(self) -> None:
         with self._service_lock:
@@ -189,7 +191,7 @@ class NvidiaNimTextService(TextGenerationService):
         load_dotenv(project_root / ".env")
         self.api_key = api_key or os.environ.get("NVIDIA_API_KEY", "").strip()
         self.tavily_api_key = os.environ.get("TAVILY_API_KEY", "").strip()
-        self.last_search_citations: list[dict[str, str]] = []
+        self._search_state = local()
         if not self.api_key:
             raise RuntimeError("NVIDIA_API_KEY is required for the NVIDIA NIM provider")
         self.model_id = model_id
@@ -200,6 +202,18 @@ class NvidiaNimTextService(TextGenerationService):
             or os.environ.get("NVIDIA_NIM_BASE_URL")
             or "https://integrate.api.nvidia.com/v1"
         ).rstrip("/")
+
+    @property
+    def last_search_citations(self) -> list[dict[str, str]]:
+        citations = getattr(self._search_state, "citations", None)
+        if citations is None:
+            citations = []
+            self._search_state.citations = citations
+        return citations
+
+    @last_search_citations.setter
+    def last_search_citations(self, citations: list[dict[str, str]]) -> None:
+        self._search_state.citations = citations
 
     def generate(
         self,
@@ -958,8 +972,14 @@ class LazyMultimodalService(MultimodalService):
         self.quantization = quantization
         self.settings = settings or {}
         self._service: MultimodalService | None = None
+        self._service_lock = Lock()
+        self._analysis_lock = Lock()
 
     def _get_service(self) -> MultimodalService:
+        with self._service_lock:
+            return self._load_service()
+
+    def _load_service(self) -> MultimodalService:
         if self._service is None:
             if self.provider == "qwen_omni":
                 self._service = QwenOmniService(self.model_path, self.quantization)
@@ -986,7 +1006,10 @@ class LazyMultimodalService(MultimodalService):
         return self._service
 
     def analyze(self, video_path: str, audio_path: str, prompt_path: str, config: dict[str, Any]) -> dict[str, Any]:
-        return self._get_service().analyze(video_path, audio_path, prompt_path, config)
+        if self.provider == "nvidia_nim":
+            return self._get_service().analyze(video_path, audio_path, prompt_path, config)
+        with self._analysis_lock:
+            return self._get_service().analyze(video_path, audio_path, prompt_path, config)
 
     def close(self) -> None:
         if self._service is not None and hasattr(self._service, "close"):
@@ -1002,6 +1025,7 @@ class ModelManager:
         self._text_service: TextGenerationService | None = None
         self._role_text_services: dict[str, TextGenerationService] = {}
         self._multimodal_service: MultimodalService | None = None
+        self._multimodal_lock = Lock()
 
     def text_service(self) -> TextGenerationService:
         if self._text_service is None:
@@ -1065,17 +1089,18 @@ class ModelManager:
         return self._configured_text_service("survey")
 
     def multimodal_service(self) -> MultimodalService:
-        if self._multimodal_service is None:
-            settings = self.config.get("models", {}).get("multimodal", {})
-            provider = settings.get("provider", "qwen_omni").lower()
-            path = settings.get("path", self.config.get("model_path"))
-            self._multimodal_service = LazyMultimodalService(
-                provider,
-                path,
-                settings.get("quantization", "none"),
-                settings,
-            )
-        return self._multimodal_service
+        with self._multimodal_lock:
+            if self._multimodal_service is None:
+                settings = self.config.get("models", {}).get("multimodal", {})
+                provider = settings.get("provider", "qwen_omni").lower()
+                path = settings.get("path", self.config.get("model_path"))
+                self._multimodal_service = LazyMultimodalService(
+                    provider,
+                    path,
+                    settings.get("quantization", "none"),
+                    settings,
+                )
+            return self._multimodal_service
 
     def close(self) -> None:
         closed_ids: set[int] = set()

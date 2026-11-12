@@ -122,8 +122,8 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
           }
         }
       ]);
-    } catch {
-      setFallbackNotice("Message could not be sent. Please try again.");
+    } catch (error) {
+      setFallbackNotice(error instanceof Error ? error.message : "Message could not be sent. Please try again.");
     } finally {
       setSending(false);
     }
@@ -153,8 +153,8 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
       const nextIndex = sampleIndex + 1;
       setSampleIndex(nextIndex);
       setFallbackNotice(nextIndex >= positiveCompanionSample.length ? "Sample conversation complete." : `Sample ${nextIndex} loaded.`);
-    } catch {
-      setFallbackNotice("Sample could not be loaded. Please try again.");
+    } catch (error) {
+      setFallbackNotice(error instanceof Error ? error.message : "Sample could not be loaded. Please try again.");
     } finally {
       setSampleLoading(false);
     }
@@ -175,8 +175,8 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
       setConversationFinished(true);
       setFallbackNotice("");
       router.push("/report");
-    } catch {
-      setFallbackNotice("Report could not be generated. Please try again.");
+    } catch (error) {
+      setFallbackNotice(error instanceof Error ? error.message : "Report could not be generated. Please try again.");
     } finally {
       setReportLoading(false);
     }

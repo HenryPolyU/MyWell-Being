@@ -223,6 +223,14 @@ docker compose exec backend alembic upgrade head
 
 開啟 `http://localhost:3000`。目前 Compose／Docker 設定使用 NVIDIA NIM 執行文字與多模態推論，這些 provider 不需要本機推論 GPU。若切回本機 Qwen Omni 8-bit，必須自行設定相容的 CUDA runtime 與映像。Compose 會在 Docker 網路內將前端代理目標設為 `http://backend:8000`。
 
+### 併發與容量
+
+- 先使用**單一後端容器及單一 Uvicorn worker**。即時對話狀態和容量限制都只存在各自的程序中，增加 workers／容器不會共享狀態或全域限制；後端重啟也不能恢復未完成的對話。
+- 對話訊息與結束、問卷路由及文字／語音／影片評估共用容量限制。預設最多同時執行 4 個工作，另容許 10 個等待，最多等待 120 秒；等待不保證先到先服務。這些是起始設定，不代表供應商支援此併發或保證 10 人的回應時間。
+- 佇列滿或等待逾時會回傳 HTTP 503 及 `Retry-After`，使用者可稍後重試；已開始的請求若在瀏覽器逾時，後端仍可能繼續執行，不應盲目重複提交。文字評估失敗時會顯示錯誤並保留頁面，不再建立示範報告冒充成功結果。
+- 容量記錄包含等待和執行時間，不包含使用者輸入。調整設定前，請以測試帳號和非敏感資料在目標主機測量 10 人混合負載，檢查成功率、排隊／端到端延遲、NIM 限額與錯誤、CPU、記憶體及磁碟使用。`tests/test_concurrent_capacity.py` 使用模擬推論和 SQLite，不能取代實際供應商與 PostgreSQL 壓測。
+- 若改成本機模型，本機推論會在各模型服務內序列化；GPU 顯存、模型效能及工作混合仍須另行測試。
+
 ## 環境變數
 
 | 變數 | 用途 |
@@ -236,6 +244,9 @@ docker compose exec backend alembic upgrade head
 | `MEDIA_STORAGE_DIR` | 可選，覆寫原始上傳媒體的儲存目錄 |
 | `MYWELLBEING_SYSTEM_LOG` | 可選，覆寫後端系統／工作流程紀錄路徑 |
 | `SURVEY_MODEL_PATH`、`SURVEY_MODEL_BACKEND` | Survey Agent 單獨執行時可選的模型路徑／後端覆寫值 |
+| `AI_MAX_ACTIVE` | 每個後端程序同時執行的 AI 工作上限，預設 4，須至少為 1 |
+| `AI_MAX_QUEUED` | 每個程序最多等待的 AI 工作數，預設 10，可設為 0 |
+| `AI_QUEUE_TIMEOUT_SECONDS` | 等待可用工作位置的最長秒數，預設 120，須大於 0 |
 
 ## 資料、隱私與安全
 

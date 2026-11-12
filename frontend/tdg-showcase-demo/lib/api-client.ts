@@ -358,7 +358,11 @@ async function backendFetch<T>(path: string, init: RequestInit = {}): Promise<T>
     return (await response.json()) as T;
   } catch (error) {
     if (timedOut) {
-      throw new Error("Assessment timed out after 15 minutes. The backend may still be processing the recording.");
+      throw new Error(
+        isMediaAssessment
+          ? "Assessment timed out after 15 minutes. The backend may still be processing the recording."
+          : "Request timed out after 5 minutes. The backend may still be processing your request."
+      );
     }
     throw error;
   } finally {

@@ -5,10 +5,10 @@ import shutil
 import subprocess
 import tempfile
 from threading import Lock
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Generator
 from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile, status
@@ -30,6 +30,7 @@ from app.auth import (
     verify_browser_origin,
 )
 from app.account import router as account_router
+from app.capacity import admit_ai_work, get_ai_capacity
 from app.database import get_engine
 from app.models import EmotionEntry, Report, User, WellbeingSession
 from app.persistence import MediaSource, persist_wellbeing_result
@@ -69,6 +70,7 @@ logger = _configure_logger()
 
 sessions: dict[str, dict[str, Any]] = {}
 conversation_start_lock = Lock()
+sessions_lock = Lock()
 conversation_agent: ConversationAgent | None = None
 survey_agent: SurveyAgent | None = None
 model_manager: ModelManager | None = None
@@ -79,6 +81,7 @@ MAX_ASSESSMENT_UPLOAD_BYTES = 250 * 1024 * 1024
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     global conversation_agent, polyu_resource_retriever, survey_agent, model_manager
+    get_ai_capacity()
     polyu_resource_retriever = PolyUResourceRetriever()
     model_manager = ModelManager()
     conversation_agent = ConversationAgent(
@@ -172,11 +175,18 @@ class LoginRequest(BaseModel):
     password: str
 
 
-def _get_session(session_id: str, user_id: UUID) -> dict[str, Any]:
-    session = sessions.get(session_id)
-    if session is None or session.get("user_id") != user_id:
-        raise HTTPException(status_code=404, detail="Conversation session not found")
-    return session
+@contextmanager
+def _locked_session(session_id: str, user_id: UUID) -> Generator[dict[str, Any], None, None]:
+    with sessions_lock:
+        session = sessions.get(session_id)
+        if session is None or session.get("user_id") != user_id:
+            raise HTTPException(status_code=404, detail="Conversation session not found")
+        lock = session.setdefault("_lock", Lock())
+    with lock:
+        with sessions_lock:
+            if sessions.get(session_id) is not session:
+                raise HTTPException(status_code=404, detail="Conversation session not found")
+        yield session
 
 
 def _persist_conversation_start(session_id: str, user_id: UUID) -> None:
@@ -336,6 +346,7 @@ def auth_me(user: User = Depends(get_authenticated_user)) -> dict[str, str]:
 def route_survey(
     request: SurveyRoutingRequest,
     user: User = Depends(get_authenticated_user),
+    _capacity: None = Depends(admit_ai_work),
 ) -> dict[str, Any]:
     if survey_agent is None:
         raise HTTPException(status_code=503, detail="Survey agent is still loading")
@@ -578,6 +589,7 @@ def latest_conversation_report(user: User = Depends(get_authenticated_user)) -> 
 def submit_assessment(
     request: AssessmentRequest,
     user: User = Depends(get_authenticated_user),
+    _capacity: None = Depends(admit_ai_work),
 ) -> dict[str, Any]:
 
     logger.info("assessment request received")
@@ -714,6 +726,7 @@ def submit_video_assessment(
     video: UploadFile = File(...),
     audio: UploadFile = File(...),
     user: User = Depends(get_authenticated_user),
+    _capacity: None = Depends(admit_ai_work),
 ) -> dict[str, Any]:
     if model_manager is None:
         raise HTTPException(status_code=503, detail="Multimodal model manager is still loading")
@@ -808,6 +821,7 @@ def submit_video_assessment(
 def submit_voice_assessment(
     audio: UploadFile = File(...),
     user: User = Depends(get_authenticated_user),
+    _capacity: None = Depends(admit_ai_work),
 ) -> dict[str, Any]:
     if model_manager is None:
         raise HTTPException(status_code=503, detail="Multimodal model manager is still loading")
@@ -932,7 +946,6 @@ def start_conversation(
             "user_id": user.id,
         }
         session_id = str(uuid4())
-        sessions[session_id] = session
         logger.info(
             "created %s conversation session %s with prompt %s",
             request.mode,
@@ -941,11 +954,9 @@ def start_conversation(
         )
 
         result = _run(session, {"type": "start"})
-        try:
-            _persist_conversation_start(session_id, user.id)
-        except HTTPException:
-            sessions.pop(session_id, None)
-            raise
+        _persist_conversation_start(session_id, user.id)
+        with sessions_lock:
+            sessions[session_id] = session
         logger.info("conversation start result keys=%s", sorted(result.keys()))
         return {"session_id": session_id, **_public_result(result)}
 
@@ -954,9 +965,17 @@ def start_conversation(
 def conversation_message(
     request: ConversationMessageRequest,
     user: User = Depends(get_authenticated_user),
+    _capacity: None = Depends(admit_ai_work),
+) -> dict[str, Any]:
+    with _locked_session(request.session_id, user.id) as session:
+        return _conversation_message(request, session)
+
+
+def _conversation_message(
+    request: ConversationMessageRequest,
+    session: dict[str, Any],
 ) -> dict[str, Any]:
     logger.info("conversation message received for session=%s", request.session_id)
-    session = _get_session(request.session_id, user.id)
     try:
         result = _run(session, {
             "type": "converse",
@@ -1008,15 +1027,24 @@ def conversation_message(
 def finish_conversation(
     request: ConversationFinishRequest,
     user: User = Depends(get_authenticated_user),
+    _capacity: None = Depends(admit_ai_work),
+) -> dict[str, Any]:
+    with _locked_session(request.session_id, user.id) as session:
+        return _finish_conversation(request, session)
+
+
+def _finish_conversation(
+    request: ConversationFinishRequest,
+    session: dict[str, Any],
 ) -> dict[str, Any]:
     logger.info("conversation finish requested for session=%s", request.session_id)
-    session = _get_session(request.session_id, user.id)
     result = _run(session, {"type": "perceive"})
     if result.get("error"):
         logger.warning("conversation finish failed for session=%s: %s", request.session_id, result["error"])
         raise HTTPException(status_code=400, detail=result["error"])
     public_result = _public_result(result)
     _persist_conversation_report(request.session_id, session, public_result)
-    sessions.pop(request.session_id, None)
+    with sessions_lock:
+        sessions.pop(request.session_id, None)
     logger.info("conversation session closed and saved: %s", request.session_id)
     return {"session_id": request.session_id, **public_result}

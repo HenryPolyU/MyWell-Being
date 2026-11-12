@@ -9,7 +9,7 @@ import { MirrorPanel } from "@/components/MirrorPanel";
 import { SurfaceRipples } from "@/components/SurfaceRipples";
 import { AssessmentAnswers, assessmentQuestions, sampleStudentReflection } from "@/data/demoAssessment";
 import { submitAssessment, submitVideoAssessment, submitVoiceAssessment } from "@/lib/api-client";
-import { blankAnswers, buildAndSaveReport, saveAssessmentAnswers } from "@/lib/demo-state";
+import { blankAnswers, saveAssessmentAnswers } from "@/lib/demo-state";
 import { cx } from "@/lib/utils";
 
 type Modality = "video" | "voice" | "text";
@@ -427,10 +427,10 @@ export function AssessmentStepper() {
       saveAssessmentAnswers(nextAnswers);
       window.sessionStorage.setItem("tdg-last-report-kind", "assessment");
       setFallbackNotice("Using local backend.");
-    } catch {
-      buildAndSaveReport(nextAnswers);
-      window.sessionStorage.setItem("tdg-last-report-kind", "assessment");
-      setFallbackNotice("Fallback mode.");
+    } catch (error) {
+      setFallbackNotice(error instanceof Error ? error.message : "Assessment failed. Please try again.");
+      setFinishing(false);
+      return;
     }
     window.setTimeout(() => router.push("/report"), 520);
   }

@@ -235,6 +235,14 @@ docker compose exec backend alembic upgrade head
 
 Open `http://localhost:3000`. The checked-in Compose/Docker setup uses NVIDIA NIM for text and multimodal inference and does not need local inference GPUs for those providers. If switching back to local Qwen Omni 8-bit, configure a suitable CUDA runtime and image. Compose configures the frontend proxy target as `http://backend:8000` inside the Docker network.
 
+### Concurrency and capacity
+
+- Run **one backend container and one Uvicorn worker** initially. Live conversation state and capacity limits are process-local; extra workers or containers do not share either state or a global limit. Unfinished live conversations cannot be recovered after restart.
+- Conversation messages and finish, survey routing, and text/audio/video assessments share a capacity limit. Defaults permit 4 active workflows and 10 waiting requests with a 120-second queue timeout; waiting is not guaranteed to be FIFO. These starting values do not guarantee provider capacity or response time for 10 users.
+- A full queue or queue timeout returns HTTP 503 and `Retry-After`. A request that has already started can continue after a browser timeout, so do not blindly resubmit. Failed text assessments now display the error and stay on the page rather than creating a demo report as if the backend succeeded.
+- Capacity logs contain waiting and execution durations, not user input. Before changing limits, measure a 10-user mixed workload on the target host with test accounts and non-sensitive data; check success rates, queue/end-to-end latency, NIM quotas and errors, CPU, memory, and disk. `tests/test_concurrent_capacity.py` uses mocked inference and SQLite and is not a substitute for testing the real provider and PostgreSQL.
+- When using local models, inference is serialized within each local model service. GPU memory, model performance, and the workload mix still require separate testing.
+
 ## Environment Variables
 
 | Variable | Purpose |
@@ -248,6 +256,9 @@ Open `http://localhost:3000`. The checked-in Compose/Docker setup uses NVIDIA NI
 | `MEDIA_STORAGE_DIR` | Optional override for original uploaded-media storage directory |
 | `MYWELLBEING_SYSTEM_LOG` | Optional override for backend system/workflow log path |
 | `SURVEY_MODEL_PATH`, `SURVEY_MODEL_BACKEND` | Optional survey model path/backend overrides when the survey agent runs independently |
+| `AI_MAX_ACTIVE` | Maximum active AI workflows per backend process; defaults to 4, minimum 1 |
+| `AI_MAX_QUEUED` | Maximum waiting AI requests per process; defaults to 10, minimum 0 |
+| `AI_QUEUE_TIMEOUT_SECONDS` | Maximum wait for an AI workflow slot in seconds; defaults to 120, must be positive |
 
 ## Data, Privacy, and Security
 
