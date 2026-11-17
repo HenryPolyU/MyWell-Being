@@ -10,6 +10,7 @@ def test_schema_creates_expected_tables_and_user_ownership_keys() -> None:
         inspector = inspect(engine)
 
         assert set(inspector.get_table_names()) == {
+            "admin_account_operations",
             "auth_sessions",
             "emotion_entries",
             "media_artifacts",

@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import app.main as main_module
-from app.auth import AUTH_COOKIE_NAME, get_authenticated_user
+from app.auth import AUTH_COOKIE_NAME, get_authenticated_user, get_password_change_user
 from app.models import AuthSession
 
 
@@ -14,6 +14,7 @@ from app.models import AuthSession
 def unauthenticated_client(isolated_authenticated_database):
     _engine, user = isolated_authenticated_database
     main_module.app.dependency_overrides.pop(get_authenticated_user, None)
+    main_module.app.dependency_overrides.pop(get_password_change_user, None)
     client = TestClient(main_module.app)
     yield client
     client.close()
@@ -31,7 +32,9 @@ def test_login_creates_hashed_database_session_and_me_returns_user(
     )
 
     assert response.status_code == 200
-    assert response.json() == {"id": str(user.id), "email": user.email}
+    assert response.json() == {
+        "id": str(user.id), "email": user.email, "must_change_password": False, "is_admin": False,
+    }
     cookie = response.cookies.get(AUTH_COOKIE_NAME)
     assert cookie
     assert AUTH_COOKIE_NAME in response.headers["set-cookie"]

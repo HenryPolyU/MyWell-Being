@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 import app.account as account_module
 import app.main as main_module
-from app.auth import AUTH_COOKIE_NAME, PASSWORD_HASHER, get_authenticated_user
+from app.auth import AUTH_COOKIE_NAME, PASSWORD_HASHER, get_authenticated_user, get_password_change_user
 from app.models import AuthSession, EmotionEntry, MediaArtifact, Report, User, UserMemoryItem, WellbeingSession
 
 
@@ -27,6 +27,7 @@ def account_database(monkeypatch, isolated_authenticated_database):
 def clients(account_database):
     _engine, user = account_database
     main_module.app.dependency_overrides.pop(get_authenticated_user, None)
+    main_module.app.dependency_overrides.pop(get_password_change_user, None)
     browsers = [TestClient(main_module.app) for _ in range(3)]
     yield browsers
     for browser in browsers:

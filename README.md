@@ -191,6 +191,53 @@ DB_HOST=127.0.0.1 python -m app.set_test_user_password
 
 The password utility prompts interactively. Do not enable development account setup in production.
 
+### Trial accounts and mandatory first password change (no mail server)
+
+After deploying the new backend, run `docker compose exec backend alembic upgrade head` to add temporary-password fields, administrator permissions and the operation audit table. Existing accounts keep their existing login behavior and are **not** promoted to administrators. There is no open sign-up API, SMTP requirement, or invitation link.
+
+```bash
+# Create an account; a random temporary password is shown in this terminal on success
+docker compose exec backend python -m app.manage_user create participant@example.edu
+# Lost or expired credentials: explicitly reset, preserving data but revoking all sessions
+docker compose exec backend python -m app.manage_user reset participant@example.edu
+```
+
+For local commands, load `.env` first and run `DB_HOST=127.0.0.1 python -m app.manage_user create participant@example.edu`. `create` refuses existing accounts; `reset` refuses missing or disabled accounts. Each issuance generates a new high-entropy random password valid for 48 hours; only its Argon2 hash is stored.
+
+Verify the participant's identity and share the site URL, email, and temporary password privately through an approved channel. **Command output contains plaintext credentials: do not redirect it to logs, shared files, group chats, or source control, or run it in a recorded/shared terminal.** Credentials are displayed only after the database commit succeeds. If lost, use `reset` to generate new credentials. After an uncertain database failure, check account status before resetting; SQL parameters are not printed.
+
+Temporary-password sign-in redirects from `/login` to `/change-password`. The backend permits only minimal sign-in identity, password change, and sign-out; conversation, survey, assessment, account details/export and other private APIs return HTTP 403 until the password is changed. Both temporary credentials and their sessions are limited by the 48-hour expiry; expired credentials return HTTP 401 and require an administrator reset. Choose a different 12-128 character password. A successful change clears the requirement, revokes all sessions, and requires signing in again with the new password. Administrator reset preserves research data and cannot cancel requests already in progress.
+
+Server-side restrictions cannot erase data already loaded in another browser tab. HTTPS, campus/VPN restrictions, ingress login rate limits, private credential delivery, and applicable ITS/research-consent arrangements remain necessary; this feature does not complete them.
+
+Run `python -m pytest -q tests/test_temporary_passwords.py`. Optionally set `TEMP_PASSWORD_TEST_POSTGRES_URL` to a **test PostgreSQL database** to rerun there; tests create and clean up random schemas and require schema-creation permission. Do not use production credentials.
+
+#### Web administration and bulk CSV provisioning
+
+An operator with host/Docker access bootstraps a **new** administrator once, after migrations:
+
+```bash
+docker compose exec backend python -m app.manage_user create admin@polyu.edu.hk --admin
+```
+
+This command creates the account in the database targeted by that deployment and displays a random 48-hour temporary password; there is no built-in administrator password or email-based automatic permission grant. It refuses to overwrite an existing account. `--admin` is only supported with `create`; `reset` preserves an account's existing role. Administrator credential recovery is an operator-only CLI reset, not a web privilege-granting endpoint. The administrator must change their temporary password and sign in again before accessing `/admin/users`; subsequent administrator logins route there automatically.
+
+Daily provisioning then needs only the browser:
+
+1. Prepare a UTF-8 CSV (Excel's UTF-8 CSV export is supported), with exactly one header, `email`, and one participant email per row.
+2. Upload at `/admin/users` and preview. The limit is **500 participant rows / 128 KiB per file**, sufficient for a batch of 300. Invalid entries, duplicates and existing accounts are identified without creating passwords.
+3. Confirm creation. Every new participant receives a different random temporary password and **no administrator role**. Existing accounts, their passwords and research data remain unchanged, including on retry.
+4. Download the result CSV immediately. Credentials remain only in the current page's memory, not browser storage or a server-side downloadable file. Leaving/refreshing loses them; the page warns before browser unload, but navigation warnings are not guaranteed. Saving the result does not extend the 48-hour expiry. The CSV prefixes formula-like cells with a protective apostrophe, which is not part of the email address. Generated passwords start with a letter so they remain unchanged in spreadsheet-safe exports.
+5. Verify the download before clearing results. Privately deliver each participant's own credentials; protect the file and delete it after delivery. Never send the full file to participants. Split batches if delivery will take longer than 48 hours.
+
+The page also offers a separately confirmed **single-participant reset**, for lost or expired credentials. It revokes that participant's sessions, preserves their data, and returns a fresh downloadable credential. Disabled accounts and administrators cannot be reset through this API.
+
+Import creation and a credential-free audit record commit atomically. The audit stores actor ID, timestamp, operation type and counts; the page shows the latest 20 records across administrators. Responses use `Cache-Control: no-store`; no plaintext password is stored in the database or application logs. A response lost after commit cannot be downloaded again: preview/reimport skips existing accounts, and an explicit participant reset is needed to recover their credentials. Do not automatically retry credential reset requests.
+
+Only one import/reset runs at a time per backend process; another returns HTTP 429 with `Retry-After`. Provisioning uses sequential password hashing to bound memory, separate from the AI workload limit. Keep the existing single-worker deployment. All admin APIs enforce active administrator status and completed password change server-side; hiding the page is not the access control. These permissions do not grant access to other users' wellbeing records.
+
+Validate with `python -m pytest -q tests/test_admin_accounts.py tests/test_temporary_passwords.py`. The optional `TEMP_PASSWORD_TEST_POSTGRES_URL` also runs admin API tests against isolated PostgreSQL schemas. The 300-account test generates real password hashes, verifies unique credentials, unchanged existing passwords on retry, role isolation and mandatory first-change behavior.
+
 ### 4. Run the backend
 
 Each time you start the local app, make sure PostgreSQL is running first. From the repository root, run this if the database is stopped; it is safe to run when the container is already up:
@@ -242,6 +289,69 @@ Open `http://localhost:3000`. The checked-in Compose/Docker setup uses NVIDIA NI
 - A full queue or queue timeout returns HTTP 503 and `Retry-After`. A request that has already started can continue after a browser timeout, so do not blindly resubmit. Failed text assessments now display the error and stay on the page rather than creating a demo report as if the backend succeeded.
 - Capacity logs contain waiting and execution durations, not user input. Before changing limits, measure a 10-user mixed workload on the target host with test accounts and non-sensitive data; check success rates, queue/end-to-end latency, NIM quotas and errors, CPU, memory, and disk. `tests/test_concurrent_capacity.py` uses mocked inference and SQLite and is not a substitute for testing the real provider and PostgreSQL.
 - When using local models, inference is serialized within each local model service. GPU memory, model performance, and the workload mix still require separate testing.
+
+### Manual backup and restore verification
+
+Run `python3 scripts/backup.py` **on the Linux Docker host**, from this checkout, using Python 3.10+ and access to Docker Compose. It uses PostgreSQL utilities inside containers; no host PostgreSQL client or additional Python packages are needed. It reads the same Compose configuration and `.env` as the deployment. Set `--project-directory`, `--compose-file` and/or `--project-name` **before** the subcommand when using a non-default deployment.
+
+**Backup scope:** a PostgreSQL custom-format dump (including accounts, session records, reports and migration history), the entire private media directory, and a manifest with table counts, migration versions and SHA-256 checksums. Media is located from the backend's bind mounts and `MEDIA_STORAGE_DIR` (default `/app/results/media`). Named-volume media storage is rejected rather than silently omitted. `.env`, API keys, model weights, system logs, browser-only drafts and live in-memory conversation state are **not** included; protect/recover configuration separately.
+
+#### 1. Take a consistent backup
+
+```bash
+python3 scripts/backup.py backup --output /srv/mywellbeing-backups
+```
+
+The database must already be running. The command records which application services were running, stops those backend/frontend services (up to 120 seconds to drain), backs up the database and media together, then restarts only those previously running services and checks container health where configured. **Schedule an announced maintenance window: ongoing AI conversations can be interrupted and cannot resume after restart.** Do not run external database/media writers or other application instances during the snapshot. The database container itself stays running.
+
+The command prints the completed directory, such as `/srv/mywellbeing-backups/backup-YYYYMMDDTHHMMSSZ-ID`. Output directories use mode `700`, files `600`; existing output directories must already be private. Failed snapshots remain in explicitly marked hidden `.partial` directories for inspection and are not reported as completed. There is no automatic deletion of old backups. Ordinary errors and Ctrl-C attempt to restart previously running services; a host crash or forced process kill cannot guarantee restart, so check `docker compose ps` after any interruption.
+
+#### 2. Verify by actually restoring a disposable copy
+
+Replace the example directory below with the path printed by the backup command:
+
+```bash
+BACKUP=/srv/mywellbeing-backups/backup-YYYYMMDDTHHMMSSZ-ID
+python3 scripts/backup.py verify "$BACKUP" --scratch /srv/mywellbeing-restore-scratch
+```
+
+This verifies both payload checksums, safely unpacks media, creates a **disposable PostgreSQL container with no network or published ports**, and runs `pg_restore --exit-on-error`. It checks restored public-table counts and Alembic versions against the manifest and checks every database-referenced media file's existence, byte length and SHA-256. A failure returns a nonzero exit code. The source database, login sessions and live application are not changed by `verify`.
+
+The disposable container/anonymous data volume and unpacked scratch copy are removed afterward. Ensure enough disk space for the backup, a restored database and unpacked media; run as an operator able to read the private source files and write restored files with ownership accessible to the backend. The test container uses the configured database image: keep the PostgreSQL major version compatible with the backup. Only restore trusted backups: SQL dumps execute SQL, and checksums detect corruption, not malicious tampering.
+
+#### 3. Actual recovery: empty target only
+
+Use a **clean recovery deployment/database**, ideally on another host, with the intended Compose configuration and matching/compatible application code. Do not initialize its schema with Alembic first. This tool deliberately cannot overwrite an existing database or media directory and never drops a database or removes an existing deployment volume.
+
+```bash
+docker compose up -d database
+docker compose stop backend frontend
+python3 scripts/backup.py restore "$BACKUP" \
+  --scratch /srv/mywellbeing-restore-scratch --confirm-empty-target
+```
+
+`restore` requires both application services stopped, an empty database public schema, and an absent/empty media directory. It performs the disposable restore drill **before** writing to the target, restores the database in a single transaction, copies and verifies the media, and revokes all recovered login sessions. Users must sign in again; accounts and password hashes are restored to the snapshot, so password/account changes since that snapshot are not preserved. Administrator/participant password recovery remains available using the normal CLI.
+
+Services intentionally remain stopped afterward. Inspect the result, apply later migrations if needed with `docker compose run --rm --no-deps backend alembic upgrade head`, then start the application and check `/health` plus a real sign-in/report read:
+
+```bash
+docker compose up -d backend frontend
+docker compose ps
+```
+
+Database/media restoration is not one filesystem/database transaction. If an actual recovery fails after target writes begin, keep services stopped; the target may be partially restored. Preserve the original backup, inspect the failure, and retry only into a new empty target. Do not blindly rerun against or delete a populated target.
+
+**Operational limits:** this is manual tooling, not an installed schedule. No retention deletion or off-host transfer is enabled. Backups contain sensitive data and are **not encrypted by the script**: use access-controlled encrypted storage and an approved encrypted off-host copy; a second folder on the same disk does not protect against disk loss. Avoid public/shared directories, Git and third-party uploads. Agree on backup frequency and retention separately.
+
+Validation:
+
+```bash
+python -m pytest -q tests/test_backup.py
+# Opt-in real PostgreSQL/Docker drill; creates and removes only isolated test resources
+BACKUP_TEST_DOCKER=1 python -m pytest -q tests/test_backup.py
+```
+
+The integration test exercises the real CLI and migrated schema, backup permissions, disposable verification without modifying the source, empty-target recovery, account/password/report/transcript/media preservation, login revocation and corruption rejection. It does not call AI providers or use the deployment database.
 
 ## Environment Variables
 

@@ -19,9 +19,11 @@ export type BackendHealth = {
 export type AuthUser = {
   id: string;
   email: string;
+  must_change_password: boolean;
+  is_admin: boolean;
 };
 
-export type AccountDetails = AuthUser & {
+export type AccountDetails = Omit<AuthUser, "must_change_password" | "is_admin"> & {
   created_at: string;
 };
 
@@ -249,6 +251,48 @@ export async function exportAccountData(): Promise<Record<string, unknown>> {
 
 export async function logoutAllDevices(): Promise<void> {
   return backendFetch<void>("/account/logout-all", { method: "POST" });
+}
+
+export type AdminImportRow = {
+  row: number;
+  email: string;
+  status: "ready" | "invalid" | "duplicate" | "existing" | "created";
+  message: string;
+  temporary_password: string | null;
+  expires_at: string | null;
+};
+
+export type AdminImportResult = { rows: AdminImportRow[]; operation_id: string | null };
+export type AdminOperation = {
+  id: string;
+  actor_id: string;
+  action: string;
+  created_count: number;
+  skipped_count: number;
+  invalid_count: number;
+  created_at: string;
+};
+
+export async function previewAdminUsers(file: File): Promise<AdminImportResult> {
+  const body = new FormData();
+  body.append("file", file);
+  return backendFetch<AdminImportResult>("/admin/users/preview", { method: "POST", body });
+}
+
+export async function importAdminUsers(file: File): Promise<AdminImportResult> {
+  const body = new FormData();
+  body.append("file", file);
+  return backendFetch<AdminImportResult>("/admin/users/import", { method: "POST", body });
+}
+
+export async function resetAdminParticipant(email: string): Promise<AdminImportResult> {
+  return backendFetch<AdminImportResult>("/admin/users/reset", {
+    method: "POST", body: JSON.stringify({ email })
+  });
+}
+
+export async function fetchAdminOperations(): Promise<AdminOperation[]> {
+  return backendFetch<AdminOperation[]>("/admin/users/operations", { cache: "no-store" });
 }
 
 export async function submitAssessment(answers: AssessmentAnswers): Promise<AssessmentApiResponse> {

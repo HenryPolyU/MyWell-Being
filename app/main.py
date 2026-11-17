@@ -26,10 +26,12 @@ from app.auth import (
     clear_auth_cookie,
     create_auth_session,
     get_authenticated_user,
+    get_password_change_user,
     revoke_auth_session,
     verify_browser_origin,
 )
 from app.account import router as account_router
+from app.admin import router as admin_router
 from app.capacity import admit_ai_work, get_ai_capacity
 from app.database import get_engine
 from app.models import EmotionEntry, Report, User, WellbeingSession
@@ -98,6 +100,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(account_router)
+app.include_router(admin_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(allowed_origins()),
@@ -317,11 +320,15 @@ def login(request: LoginRequest, http_request: Request, response: Response) -> d
         raise HTTPException(status_code=401, detail="Email or password is incorrect")
 
     try:
-        create_auth_session(user.id, response)
+        create_auth_session(user.id, response, expected_password_hash=user.password_hash)
     except SQLAlchemyError as error:
         logger.exception("login session creation failed")
         raise HTTPException(status_code=503, detail="Authentication service unavailable") from error
-    return {"id": str(user.id), "email": user.email}
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "id": str(user.id), "email": user.email,
+        "must_change_password": user.must_change_password, "is_admin": user.is_admin,
+    }
 
 
 @app.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -338,8 +345,14 @@ def logout(http_request: Request, response: Response) -> Response:
 
 
 @app.get("/auth/me")
-def auth_me(user: User = Depends(get_authenticated_user)) -> dict[str, str]:
-    return {"id": str(user.id), "email": user.email}
+def auth_me(
+    response: Response, user: User = Depends(get_password_change_user)
+) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "id": str(user.id), "email": user.email,
+        "must_change_password": user.must_change_password, "is_admin": user.is_admin,
+    }
 
 
 @app.post("/survey/routing")

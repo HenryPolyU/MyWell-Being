@@ -30,7 +30,7 @@ export default function LoginPage() {
       if (currentUser.id !== loggedInUser.id) {
         throw new Error("Could not verify the signed-in account.");
       }
-      router.push("/welcome");
+      router.replace(currentUser.must_change_password ? "/change-password" : currentUser.is_admin ? "/admin/users" : "/welcome");
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
     } finally {
@@ -136,7 +136,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-6 border-t border-ink/10 pt-5 text-center text-sm text-ink/60">
-            New to the Wellbeing Mirror?{" "}
+            Trial accounts are issued by the research team. Use your temporary password to sign in, then choose your own password.{" "}
             <Link className="font-semibold text-reef underline decoration-reef/30 underline-offset-4 transition hover:decoration-reef" href="/experience">
               Explore the experience
             </Link>

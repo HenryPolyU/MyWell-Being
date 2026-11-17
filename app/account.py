@@ -11,7 +11,10 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.auth import PASSWORD_HASHER, clear_auth_cookie, get_authenticated_user
+from app.auth import (
+    PASSWORD_HASHER, clear_auth_cookie, get_authenticated_user, get_password_change_user,
+    temporary_password_is_expired,
+)
 from app.database import get_engine
 from app.models import (
     AuthSession, EmotionEntry, MediaArtifact, Report, User, UserMemoryItem, WellbeingSession,
@@ -53,7 +56,7 @@ def account_details(
 def change_password(
     request: PasswordChangeRequest,
     response: Response,
-    user: User = Depends(get_authenticated_user),
+    user: User = Depends(get_password_change_user),
 ) -> Response:
     current_password = request.current_password.get_secret_value()
     new_password = request.new_password.get_secret_value()
@@ -67,7 +70,7 @@ def change_password(
     try:
         with Session(get_engine()) as database:
             account = database.scalar(select(User).where(User.id == user.id).with_for_update())
-            if account is None or not account.is_active:
+            if account is None or not account.is_active or temporary_password_is_expired(account):
                 raise HTTPException(status_code=401, detail="Authentication required")
             try:
                 password_valid = PASSWORD_HASHER.verify(current_password, account.password_hash)
@@ -75,11 +78,23 @@ def change_password(
                 password_valid = False
             if not password_valid:
                 raise HTTPException(status_code=400, detail="Current password is incorrect.")
-            account.password_hash = PASSWORD_HASHER.hash(new_password)
+            previous_hash = account.password_hash
+            new_hash = PASSWORD_HASHER.hash(new_password)
+            changed = database.execute(
+                update(User)
+                .where(User.id == user.id, User.password_hash == previous_hash)
+                .values(
+                    password_hash=new_hash, must_change_password=False,
+                    temporary_password_expires_at=None,
+                )
+                .returning(User.id)
+            ).scalar_one_or_none()
+            if changed is None:
+                raise HTTPException(status_code=409, detail="Password changed concurrently. Please sign in again.")
             _revoke_all_sessions(database, user.id)
             database.commit()
     except SQLAlchemyError as error:
-        logger.exception("account password update failed")
+        logger.error("account password update failed (%s)", type(error).__name__)
         raise HTTPException(status_code=503, detail="Unable to change password. Please try again.") from error
 
     clear_auth_cookie(response)

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 import app.main as main_module
 import app.auth as auth_module
 import app.persistence as persistence_module
-from app.auth import AUTH_COOKIE_NAME, PASSWORD_HASHER, get_authenticated_user
+from app.auth import AUTH_COOKIE_NAME, PASSWORD_HASHER, get_authenticated_user, get_password_change_user
 from app.capacity import AICapacity
 from app.models import Base, User, WellbeingSession
 from inference.conversation_agent import ConversationAgent
@@ -252,6 +252,7 @@ def test_ten_users_run_mixed_ai_requests_with_bounded_capacity(monkeypatch, tmp_
     monkeypatch.setattr(persistence_module, "get_engine", lambda: engine)
     monkeypatch.setenv("MEDIA_STORAGE_DIR", str(tmp_path / "media"))
     main_module.app.dependency_overrides.pop(get_authenticated_user, None)
+    main_module.app.dependency_overrides.pop(get_password_change_user, None)
     monkeypatch.setattr(main_module, "sessions", {
         str(chat_ids[i]): {"user_id": users[i].id, "mode": "Shallow"} for i in range(2)
     })

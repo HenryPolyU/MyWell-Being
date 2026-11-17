@@ -6,7 +6,7 @@ from sqlalchemy.pool import StaticPool
 import app.auth as auth_module
 import app.main as main_module
 import app.persistence as persistence_module
-from app.auth import PASSWORD_HASHER, get_authenticated_user
+from app.auth import PASSWORD_HASHER, get_authenticated_user, get_password_change_user
 from app.models import Base, User
 
 
@@ -32,6 +32,8 @@ def isolated_authenticated_database(monkeypatch):
     monkeypatch.setattr(auth_module, "get_engine", lambda: engine)
     monkeypatch.setattr(persistence_module, "get_engine", lambda: engine)
     main_module.app.dependency_overrides[get_authenticated_user] = lambda: test_user
+    main_module.app.dependency_overrides[get_password_change_user] = lambda: test_user
     yield engine, test_user
     main_module.app.dependency_overrides.pop(get_authenticated_user, None)
+    main_module.app.dependency_overrides.pop(get_password_change_user, None)
     engine.dispose()

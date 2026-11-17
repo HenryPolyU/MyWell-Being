@@ -179,6 +179,53 @@ DB_HOST=127.0.0.1 python -m app.set_test_user_password
 
 設定密碼的工具會互動式提示輸入。正式環境不可啟用開發帳號設定流程。
 
+### 試用帳號與首次改密（不需郵件伺服器）
+
+部署新版後先執行 `docker compose exec backend alembic upgrade head`，加入臨時密碼欄位、管理員權限及操作紀錄表；既有帳號維持原有登入方式，**不會自動升級為管理員**。沒有公開註冊 API，也不需 SMTP 或邀請連結。
+
+```bash
+# 建立新試用帳號，成功後在目前終端顯示隨機臨時密碼
+docker compose exec backend python -m app.manage_user create participant@example.edu
+# 忘記或過期：明確重設。保留帳號資料，但取代舊密碼並撤銷所有登入
+docker compose exec backend python -m app.manage_user reset participant@example.edu
+```
+
+本機執行時先載入 `.env`，再使用 `DB_HOST=127.0.0.1 python -m app.manage_user create participant@example.edu`。`create` 拒絕覆蓋既有帳號，`reset` 拒絕不存在或已停用的帳號。每次產生不同的高強度隨機密碼，有效期 48 小時，資料庫僅保存 Argon2 雜湊。
+
+管理員核實參與者身分後，透過學校認可的私人渠道提供網址、Email 及臨時密碼。**命令輸出包含明文憑證，勿重導到日誌、共享檔案、群組聊天或版本控制，也不要在錄製／共享的終端執行。**命令只有在資料庫提交成功後才顯示密碼；若憑證遺失，使用 `reset` 重新產生。發生不確定的資料庫失敗時，先確認帳號狀態再重設，不會輸出 SQL 參數。
+
+使用者以臨時密碼在 `/login` 登入後會前往 `/change-password`。後端只容許取得最低限度的登入身分、修改密碼及登出；對話、問卷、評估、帳號資料／匯出等 API 都回傳 HTTP 403，直到改密完成。臨時密碼及其登入均受 48 小時有效期約束，過期回傳 HTTP 401，須請管理員重設。新密碼須為不同的 12 至 128 字元；成功後清除首次改密要求，撤銷所有登入並要求以新密碼重新登入。管理員重設不會刪除既有研究資料，也不能取消已在處理中的請求。
+
+伺服器端限制不能清除其他分頁先前已載入的資料。試用仍需 HTTPS、校內／VPN 控制、入口登入限流、保密交付及適用的 ITS／研究同意安排；臨時密碼功能不代表已完成這些要求。
+
+測試：`python -m pytest -q tests/test_temporary_passwords.py`。可選擇以 `TEMP_PASSWORD_TEST_POSTGRES_URL` 指向**測試用 PostgreSQL**重跑；測試會建立與清除隨機 schema，需要建立 schema 的權限，請勿使用正式環境憑證。
+
+#### 網頁管理後台與 CSV 批次開戶
+
+具有主機／Docker 權限的維運人員，只需在遷移完成後首次建立一個**新**管理員帳號：
+
+```bash
+docker compose exec backend python -m app.manage_user create admin@polyu.edu.hk --admin
+```
+
+命令會在該部署設定的資料庫建立帳號，並顯示 48 小時有效的隨機臨時密碼；沒有內建管理員密碼，也不會單憑 Email 自動授權。若帳號已存在則拒絕覆蓋。`--admin` 只適用於 `create`；`reset` 保留既有角色。管理員忘記密碼須由維運人員使用 CLI 重設，網頁不提供管理員授權或重設功能。管理員首次登入仍須改密並重新登入，之後自動進入 `/admin/users`。
+
+日常批次開戶只需瀏覽器：
+
+1. 用 Excel 等工具準備 **UTF-8 CSV**，只有一個名為 `email` 的欄位，每列一個參與者 Email。
+2. 在 `/admin/users` 上傳並預覽。每檔上限 **500 筆／128 KiB**，可一次處理 300 人。預覽列出無效、重複及既有帳號，不會產生密碼。
+3. 確認建立。每位新參與者取得不同的隨機臨時密碼，**不具管理員權限**；既有帳號、密碼與研究資料不變，重複匯入也不會覆蓋。
+4. 立即下載結果 CSV。明文憑證只留在目前頁面的記憶體，不寫入瀏覽器儲存區或伺服器可重複下載的檔案。重新整理／離開後便無法取回；頁面會在瀏覽器卸載前提醒，但不能保證攔截所有導覽。下載不會延長 48 小時有效期。公式樣式的 CSV 欄位會加上保護用單引號，該前綴不是 Email 的一部分；產生的密碼以字母開頭，不需轉換即可安全匯出至試算表。
+5. 確認下載成功後再清除結果。核實身分後，逐一私下交付各自的憑證；妥善保管檔案，交付後刪除，不能把整份發給參與者。若無法在 48 小時內完成交付，請分批開戶。
+
+後台亦提供需單獨確認的**單一參與者密碼重設**，處理遺失／過期憑證：撤銷該使用者所有登入、保留資料，並提供新的可下載憑證。不可透過此 API 重設停用帳號或管理員。
+
+建立帳號與不含憑證的稽核紀錄在同一交易提交；紀錄包含操作者 ID、時間、類型及筆數，頁面顯示所有管理員最近 20 次操作。回應使用 `Cache-Control: no-store`，資料庫及應用程式日誌不儲存明文密碼。若提交成功但網路中斷，不能重新下載原密碼：先重新預覽／匯入，既有帳號會跳過；需要時明確重設該參與者。不要自動重試密碼重設請求。
+
+每個後端程序同時只處理一項匯入／重設，忙碌時回傳 HTTP 429 與 `Retry-After`。密碼依序雜湊以限制記憶體，與 AI 工作容量分開；維持既有單 worker 部署。所有管理 API 均在後端檢查有效管理員身分及首次改密狀態，不依賴前端隱藏頁面；管理員角色不會開放其他使用者的心理健康紀錄。
+
+測試：`python -m pytest -q tests/test_admin_accounts.py tests/test_temporary_passwords.py`。`TEMP_PASSWORD_TEST_POSTGRES_URL` 亦可讓管理 API 測試使用隔離的 PostgreSQL schema。300 帳號測試使用真實密碼雜湊，驗證憑證唯一性、重試不改密、角色隔離與首次改密限制。
+
 ### 4. 啟動後端
 
 每次啟動本機應用程式時，都要先確認 PostgreSQL 正在執行。若資料庫已停止，請在專案根目錄執行以下命令；若容器已啟動，重複執行也不會清除資料：
@@ -230,6 +277,69 @@ docker compose exec backend alembic upgrade head
 - 佇列滿或等待逾時會回傳 HTTP 503 及 `Retry-After`，使用者可稍後重試；已開始的請求若在瀏覽器逾時，後端仍可能繼續執行，不應盲目重複提交。文字評估失敗時會顯示錯誤並保留頁面，不再建立示範報告冒充成功結果。
 - 容量記錄包含等待和執行時間，不包含使用者輸入。調整設定前，請以測試帳號和非敏感資料在目標主機測量 10 人混合負載，檢查成功率、排隊／端到端延遲、NIM 限額與錯誤、CPU、記憶體及磁碟使用。`tests/test_concurrent_capacity.py` 使用模擬推論和 SQLite，不能取代實際供應商與 PostgreSQL 壓測。
 - 若改成本機模型，本機推論會在各模型服務內序列化；GPU 顯存、模型效能及工作混合仍須另行測試。
+
+### 手動備份與還原驗證
+
+在 **Linux Docker 主機**的專案目錄執行 `python3 scripts/backup.py`。需要 Python 3.10+ 及 Docker Compose 操作權限；PostgreSQL 工具使用容器內版本，不需另裝主機 PostgreSQL client 或 Python 套件。工具讀取部署使用的 Compose 設定及 `.env`。非預設部署可在子命令**之前**指定 `--project-directory`、`--compose-file`、`--project-name`。
+
+**備份範圍：** PostgreSQL custom-format dump（包含帳號、登入紀錄、報告及遷移紀錄）、完整私有媒體目錄，以及記錄資料表筆數、遷移版本與 SHA-256 的 manifest。媒體目錄由 backend 的 bind mount 與 `MEDIA_STORAGE_DIR` 定位，預設 `/app/results/media`；若使用 named volume，會明確拒絕而非漏備份。**不包含** `.env`、API key、模型權重、系統日誌、僅存瀏覽器的草稿或記憶體中的即時對話狀態；設定檔須另外安全保管。
+
+#### 1. 建立一致性備份
+
+```bash
+python3 scripts/backup.py backup --output /srv/mywellbeing-backups
+```
+
+資料庫須已啟動。命令先記錄哪些應用服務正在運行，停止這些 backend／frontend（最多等待 120 秒讓請求結束），備份資料庫及媒體，再只重啟原本運行的服務，並檢查已設定的容器健康狀態。**請安排並通知維護時段：進行中的 AI 對話可能中斷，重啟後不能接續。** 備份期間不能有其他應用實例、外部資料庫／媒體寫入者；資料庫容器本身不會停止。
+
+成功後會顯示完整目錄，例如 `/srv/mywellbeing-backups/backup-YYYYMMDDTHHMMSSZ-ID`。備份目錄權限為 `700`、檔案為 `600`；既有輸出目錄必須已限制權限。失敗的快照留在明確標記的隱藏 `.partial` 目錄供檢查，不會回報完成，也不會自動刪除舊備份。一般錯誤或 Ctrl-C 時會嘗試恢復原本運行的服務；主機當機或強制殺掉程序則無法保證重啟，中斷後請檢查 `docker compose ps`。
+
+#### 2. 真正還原到隔離環境驗證
+
+將下列範例目錄改成上一步實際顯示的路徑：
+
+```bash
+BACKUP=/srv/mywellbeing-backups/backup-YYYYMMDDTHHMMSSZ-ID
+python3 scripts/backup.py verify "$BACKUP" --scratch /srv/mywellbeing-restore-scratch
+```
+
+工具先檢查兩個備份檔的雜湊、安全解開媒體，再啟動**無網路、無對外 port 的一次性 PostgreSQL 容器**，實際執行 `pg_restore --exit-on-error`。比對還原後 public schema 的資料表筆數與 Alembic 版本，並逐一檢查資料庫引用的媒體是否存在、大小及 SHA-256 是否一致；失敗會以非零狀態結束。`verify` **不修改來源資料庫、登入或運行中的應用**。
+
+完成後清除一次性容器／匿名資料卷及解壓暫存。需預留足夠磁碟空間放備份、還原資料庫及解壓媒體；執行者必須能讀取私有來源檔案，還原檔案的擁有者也須允許 backend 存取。測試容器使用部署設定的 database image，請保持 PostgreSQL 主版本相容。只還原可信備份：SQL dump 會執行 SQL，雜湊可偵測損壞，不能證明未遭惡意竄改。
+
+#### 3. 實際災難還原：僅允許空白目標
+
+準備**全新的還原部署／資料庫**，最好在另一台主機，使用預期的 Compose 設定及相同／相容的程式版本。不要先執行 Alembic 建表。工具刻意不支援覆蓋既有資料庫／媒體，也不會刪除資料庫或既有部署資料卷。
+
+```bash
+docker compose up -d database
+docker compose stop backend frontend
+python3 scripts/backup.py restore "$BACKUP" \
+  --scratch /srv/mywellbeing-restore-scratch --confirm-empty-target
+```
+
+`restore` 要求前後端均已停止、資料庫 public schema 為空、媒體目錄不存在或為空。先完成一次隔離還原驗證，**才開始寫入目標**；資料庫以單一交易還原，再複製／驗證媒體，最後撤銷所有還原的登入工作階段。使用者須重新登入；帳號與密碼雜湊回到快照當時，快照之後的帳號／密碼變更不會保留。管理員／參與者忘記密碼仍可使用既有 CLI 重設。
+
+成功後刻意保持服務停止。先檢查結果；若需補上之後的遷移，可執行 `docker compose run --rm --no-deps backend alembic upgrade head`，再啟動並檢查 `/health`、實際登入及報告讀取：
+
+```bash
+docker compose up -d backend frontend
+docker compose ps
+```
+
+資料庫與檔案系統無法共用同一交易。若實際還原在寫入後失敗，請保持服務停止；目標可能處於部分還原狀態。保留原始備份，查明原因後只對新的空白目標重試，不能盲目重跑或刪除已有資料的目標。
+
+**營運邊界：**目前只提供手動工具，**不安裝排程、不自動刪除舊備份、不自動傳送異地副本**。備份含敏感資料，腳本**不提供加密**；應放在限制存取的加密儲存空間，再透過認可方式保存加密的異地副本，同一顆硬碟的另一個資料夾不能防止硬碟損壞。不要放公開／共享目錄、Git 或上傳第三方服務。備份頻率與保留期限須另行確定。
+
+驗證命令：
+
+```bash
+python -m pytest -q tests/test_backup.py
+# 可選：真正使用 PostgreSQL／Docker，只建立並清除隔離測試資源
+BACKUP_TEST_DOCKER=1 python -m pytest -q tests/test_backup.py
+```
+
+整合測試使用真實 CLI 及完整 migration，驗證備份權限、隔離驗證不改動來源、空白目標還原、帳號／密碼／報告／逐字稿／媒體保留、撤銷舊登入及拒絕損壞備份；不呼叫 AI provider，也不使用部署中的資料庫。
 
 ## 環境變數
 
