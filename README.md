@@ -19,12 +19,13 @@ MyWellBeing is an actively developed wellbeing-support application. It combines 
 
 Open **Configuration** from the experience page (`/configuration`) to view your sign-in email and account creation date, change your password, export your saved data, clear application-owned browser storage, or sign out all devices.
 
-- Changing a password requires the current password and a different new password of 12-128 characters. The password update and revocation of all existing sign-in sessions are committed together; sign in again on every device afterward.
+- Choose English or Traditional Chinese under **Language**. The preference is saved in this browser and is not included in account exports or cleared with drafts.
+- Changing a password requires the current password and a different new password of 6-128 characters. The password update and revocation of all existing sign-in sessions are committed together; sign in again on every device afterward.
 - JSON export contains only the signed-in user's account details, sessions, reports, emotions, memory items and media metadata. It excludes password hashes, sign-in tokens, private storage paths and original audio/video files. Keep downloaded files secure.
 - Clearing browser data requires confirmation and removes only the app's known local/session storage keys. It does not delete server records, downloads, other applications' storage or the sign-in cookie. Other open tabs may still hold data.
 - Signing out all devices requires confirmation and revokes the account's existing sign-in sessions without deleting saved data. Password changes and signing out all devices also clear this browser's application storage; a storage failure is shown separately from the successful sign-out.
 
-This version does not include email changes or preference toggles. Account changes are server-side and apply across devices; there is no new database migration for these controls.
+Email changes are not available in this version. Language preference is browser-local and does not require a database migration.
 
 ### Conversation Topic Restrictions
 
@@ -206,7 +207,7 @@ For local commands, load `.env` first and run `DB_HOST=127.0.0.1 python -m app.m
 
 Verify the participant's identity and share the site URL, email, and temporary password privately through an approved channel. **Command output contains plaintext credentials: do not redirect it to logs, shared files, group chats, or source control, or run it in a recorded/shared terminal.** Credentials are displayed only after the database commit succeeds. If lost, use `reset` to generate new credentials. After an uncertain database failure, check account status before resetting; SQL parameters are not printed.
 
-Temporary-password sign-in redirects from `/login` to `/change-password`. The backend permits only minimal sign-in identity, password change, and sign-out; conversation, survey, assessment, account details/export and other private APIs return HTTP 403 until the password is changed. Both temporary credentials and their sessions are limited by the 48-hour expiry; expired credentials return HTTP 401 and require an administrator reset. Choose a different 12-128 character password. A successful change clears the requirement, revokes all sessions, and requires signing in again with the new password. Administrator reset preserves research data and cannot cancel requests already in progress.
+Temporary-password sign-in redirects from `/login` to `/change-password`. The backend permits only minimal sign-in identity, password change, and sign-out; conversation, survey, assessment, account details/export and other private APIs return HTTP 403 until the password is changed. Both temporary credentials and their sessions are limited by the 48-hour expiry; expired credentials return HTTP 401 and require an administrator reset. Choose a different 6-128 character password. A successful change clears the requirement, revokes all sessions, and requires signing in again with the new password. Administrator reset preserves research data and cannot cancel requests already in progress.
 
 Server-side restrictions cannot erase data already loaded in another browser tab. HTTPS, campus/VPN restrictions, ingress login rate limits, private credential delivery, and applicable ITS/research-consent arrangements remain necessary; this feature does not complete them.
 
@@ -396,13 +397,25 @@ npm run lint
 npm run build
 ```
 
-GitHub Actions runs backend tests and frontend type, lint, and production-build checks for pushes to `main`/`master` and pull requests. Tests do not require downloaded production model weights for their mocked/unit paths.
+GitHub Actions runs backend tests and frontend type, lint, and production-build checks for pushes to `main`/`master` and pull requests. The release workflow reuses these checks before publishing and deployment. Tests do not require downloaded production model weights for their mocked/unit paths.
 
 The backend CI runner is pinned to Ubuntu 24.04 for compatibility with the Python 3.10.19 build used by `actions/setup-python`.
 
 ## Image Publishing
 
-Pushing a version tag such as `v0.2.0` triggers `.github/workflows/publish-images.yml`, which builds and pushes backend and frontend images to GHCR with version and `latest` tags. Publishing images does **not** deploy them to a server; deployment, GPU configuration, secrets, database migrations, and persistent storage remain operator responsibilities.
+Pushing a version tag such as `v0.2.0` triggers `.github/workflows/publish-images.yml`. The workflow runs the CI checks, builds and pushes backend and frontend images to GHCR with version and `latest` tags, then deploys that version to the production server.
+
+Configure a GitHub Actions environment named `production` with these secrets:
+
+| Secret | Value |
+| --- | --- |
+| `DEPLOY_HOST` | Server hostname or IP address |
+| `DEPLOY_USER` | SSH account with permission to deploy |
+| `DEPLOY_SSH_KEY` | Private SSH key for that account |
+| `DEPLOY_KNOWN_HOSTS` | Verified SSH host-key line for the server |
+| `DEPLOY_PATH` | Absolute server directory for the Compose deployment |
+
+The server must have Docker Compose, a writable `.env` file containing production settings such as `DB_PASSWORD`, and the `models/` and `results/` directories required by the Compose bind mounts. Authenticate the server to GHCR once with a token that has `read:packages` access (`docker login ghcr.io`). The workflow copies the repository's `docker-compose.yml` into `DEPLOY_PATH`, pulls the tagged images, runs `alembic upgrade head`, records the deployed version as `IMAGE_TAG` in `.env`, and restarts the services without rebuilding them. Keep database and application secrets on the server; do not put them in GitHub Actions secrets unless the deployment needs them.
 
 ## Current Operational Limits
 

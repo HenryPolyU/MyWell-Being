@@ -8,6 +8,7 @@ import { DemoStatusPanel } from "@/components/DemoStatusPanel";
 import { LogoutLink } from "@/components/LogoutLink";
 import { OceanScene } from "@/components/OceanScene";
 import { submitSurveyRouting, SurveyRouting, SurveyRoutingRequest } from "@/lib/api-client";
+import { useSampleAccess } from "@/lib/useSampleAccess";
 
 const surveyStatements = [
   "I often fall into worst-case predictions, self-blame, or repeated self-doubt.",
@@ -39,6 +40,7 @@ const frameworkDisplayNames: Record<string, string> = {
 
 export default function SurveyPage() {
   const router = useRouter();
+  const canUseSamples = useSampleAccess();
   const [safetyCleared, setSafetyCleared] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [ratings, setRatings] = useState<Record<string, string>>({});
@@ -151,10 +153,12 @@ export default function SurveyPage() {
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <p className="text-sm text-ink/55">Rating scale: 0 = Not at all, 4 = Very much</p>
-                <button className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-reef/20 bg-white/60 px-3 text-sm font-semibold text-reef transition hover:bg-white/85 disabled:opacity-60" disabled={loadingSample} onClick={loadSample} type="button">
-                  {loadingSample ? <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> : <FlaskConical aria-hidden="true" className="h-4 w-4" />}
-                  Load sample
-                </button>
+                {canUseSamples && (
+                  <button className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-reef/20 bg-white/60 px-3 text-sm font-semibold text-reef transition hover:bg-white/85 disabled:opacity-60" disabled={loadingSample} onClick={loadSample} type="button">
+                    {loadingSample ? <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> : <FlaskConical aria-hidden="true" className="h-4 w-4" />}
+                    Load sample
+                  </button>
+                )}
                 {sampleMessage && <p aria-live="polite" className="text-xs text-ink/60">{sampleMessage}</p>}
               </div>
             </div>

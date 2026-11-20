@@ -10,6 +10,7 @@ import { SurfaceRipples } from "@/components/SurfaceRipples";
 import { AssessmentAnswers, assessmentQuestions, sampleStudentReflection } from "@/data/demoAssessment";
 import { submitAssessment, submitVideoAssessment, submitVoiceAssessment } from "@/lib/api-client";
 import { blankAnswers, saveAssessmentAnswers } from "@/lib/demo-state";
+import { useSampleAccess } from "@/lib/useSampleAccess";
 import { cx } from "@/lib/utils";
 
 type Modality = "video" | "voice" | "text";
@@ -74,6 +75,7 @@ const modalities: Array<{
 
 export function AssessmentStepper() {
   const router = useRouter();
+  const canUseSamples = useSampleAccess();
   const [step, setStep] = useState(0);
   const [ripple, setRipple] = useState(0);
   const [finishing, setFinishing] = useState(false);
@@ -643,17 +645,19 @@ export function AssessmentStepper() {
                     />
                   ))}
                 </div>
-                <button
-                  className="rounded-full border border-white/58 bg-white/44 px-3 py-1.5 text-xs font-semibold text-ink/54 transition hover:bg-white/68"
-                  disabled={finishing}
-                  onClick={loadSampleReflection}
-                  type="button"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-reef" />
-                    Load sample
-                  </span>
-                </button>
+                {canUseSamples && (
+                  <button
+                    className="rounded-full border border-white/58 bg-white/44 px-3 py-1.5 text-xs font-semibold text-ink/54 transition hover:bg-white/68"
+                    disabled={finishing}
+                    onClick={loadSampleReflection}
+                    type="button"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-reef" />
+                      Load sample
+                    </span>
+                  </button>
+                )}
               </div>
 
               <AnimatePresence mode="wait">

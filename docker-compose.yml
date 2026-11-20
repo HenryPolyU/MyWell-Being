@@ -16,6 +16,7 @@ services:
       retries: 10
 
   backend:
+    image: ghcr.io/${GHCR_OWNER:-henryyyw}/mywellbeing-backend:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile
@@ -50,6 +51,7 @@ services:
       retries: 5
 
   frontend:
+    image: ghcr.io/${GHCR_OWNER:-henryyyw}/mywellbeing-frontend:${IMAGE_TAG:-latest}
     build:
       context: ./frontend/tdg-showcase-demo
       dockerfile: Dockerfile

@@ -60,8 +60,8 @@ def change_password(
 ) -> Response:
     current_password = request.current_password.get_secret_value()
     new_password = request.new_password.get_secret_value()
-    if not 12 <= len(new_password) <= 128 or not new_password.strip():
-        raise HTTPException(status_code=422, detail="New password must contain 12 to 128 characters.")
+    if not 6 <= len(new_password) <= 128 or not new_password.strip():
+        raise HTTPException(status_code=422, detail="New password must contain 6 to 128 characters.")
     if new_password == current_password:
         raise HTTPException(status_code=422, detail="Choose a password different from your current password.")
     if not current_password or len(current_password) > 1024:

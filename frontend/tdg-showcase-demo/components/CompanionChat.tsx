@@ -18,6 +18,7 @@ import {
   startConversation
 } from "@/lib/api-client";
 import { positiveCompanionSample } from "@/data/companionSample";
+import { useSampleAccess } from "@/lib/useSampleAccess";
 import { cx } from "@/lib/utils";
 
 const retrievalTestSamples = [
@@ -38,6 +39,7 @@ type InputMode = "text" | "voice";
 
 export function CompanionChat({ mode }: { mode: CompanionMode }) {
   const router = useRouter();
+  const canUseSamples = useSampleAccess();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sessionId, setSessionId] = useState("");
   const [draft, setDraft] = useState("");
@@ -305,44 +307,46 @@ export function CompanionChat({ mode }: { mode: CompanionMode }) {
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        <button
-          className={cx(
-            "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60",
-            mode === "Deep"
-              ? "border-cyan-100/18 bg-cyan-100/8 text-cyan-50/78 hover:bg-cyan-100/14"
-              : "border-reef/18 bg-reef/8 text-reef hover:bg-reef/14"
-          )}
-          disabled={sending || sampleLoading || conversationFinished || !sessionId}
-          onClick={loadSampleConversation}
-          type="button"
-        >
-          <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-          {sampleIndex >= positiveCompanionSample.length
-            ? "Sample complete"
-            : sampleLoading
-              ? "Loading sample..."
-              : `Load sample ${sampleIndex + 1}/${positiveCompanionSample.length}`}
-        </button>
-        {retrievalTestSamples.map((sample) => (
+      {canUseSamples && (
+        <div className="mt-5 flex flex-wrap gap-2">
           <button
             className={cx(
-              "rounded-full border px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60",
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60",
               mode === "Deep"
                 ? "border-cyan-100/18 bg-cyan-100/8 text-cyan-50/78 hover:bg-cyan-100/14"
                 : "border-reef/18 bg-reef/8 text-reef hover:bg-reef/14"
             )}
             disabled={sending || sampleLoading || conversationFinished || !sessionId}
-            key={sample.label}
-            onClick={() => {
-              send(sample.message);
-            }}
+            onClick={loadSampleConversation}
             type="button"
           >
-            {sample.label}
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+            {sampleIndex >= positiveCompanionSample.length
+              ? "Sample complete"
+              : sampleLoading
+                ? "Loading sample..."
+                : `Load sample ${sampleIndex + 1}/${positiveCompanionSample.length}`}
           </button>
-        ))}
-      </div>
+          {retrievalTestSamples.map((sample) => (
+            <button
+              className={cx(
+                "rounded-full border px-3 py-2 text-xs font-semibold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60",
+                mode === "Deep"
+                  ? "border-cyan-100/18 bg-cyan-100/8 text-cyan-50/78 hover:bg-cyan-100/14"
+                  : "border-reef/18 bg-reef/8 text-reef hover:bg-reef/14"
+              )}
+              disabled={sending || sampleLoading || conversationFinished || !sessionId}
+              key={sample.label}
+              onClick={() => {
+                send(sample.message);
+              }}
+              type="button"
+            >
+              {sample.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {messages.some((message) => message.role === "user") && !conversationFinished && (
         <button

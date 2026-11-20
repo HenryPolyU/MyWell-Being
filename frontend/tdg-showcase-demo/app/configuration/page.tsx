@@ -13,6 +13,7 @@ import {
   type AccountDetails
 } from "@/lib/api-client";
 import { clearAppBrowserStorage } from "@/lib/demo-state";
+import { useLocale } from "@/lib/locale";
 
 type Action = "password" | "export" | "cache" | "logout";
 type Notice = { kind: "success" | "error"; text: string };
@@ -21,6 +22,7 @@ const buttonClass = "inline-flex min-h-11 items-center justify-center gap-2 roun
 const inputClass = "min-h-12 w-full rounded-xl border border-ink/15 bg-white/75 px-4 text-sm text-ink outline-none focus:border-reef focus:ring-4 focus:ring-reef/10";
 
 export default function ConfigurationPage() {
+  const { locale, setLocale } = useLocale();
   const [account, setAccount] = useState<AccountDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -84,8 +86,8 @@ export default function ConfigurationPage() {
       setNotice({ kind: "error", text: "The new passwords do not match." });
       return;
     }
-    if (Array.from(newPassword).length < 12 || Array.from(newPassword).length > 128 || !newPassword.trim()) {
-      setNotice({ kind: "error", text: "New password must contain 12 to 128 characters." });
+    if (Array.from(newPassword).length < 6 || Array.from(newPassword).length > 128 || !newPassword.trim()) {
+      setNotice({ kind: "error", text: "New password must contain 6 to 128 characters." });
       return;
     }
     setPending("password");
@@ -175,6 +177,25 @@ export default function ConfigurationPage() {
           Manage your account, protect your privacy, and choose where you stay signed in.
         </p>
 
+        <section className="glass-panel mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
+          <div>
+            <h2 className="font-semibold text-ink">Language</h2>
+            <p className="mt-1 text-sm text-ink/65">Choose the language used across the app.</p>
+          </div>
+          <label className="flex items-center gap-3 text-sm font-semibold text-ink" htmlFor="app-language">
+            <span className="sr-only">Language</span>
+            <select
+              className={`${inputClass} min-h-11 w-auto`}
+              id="app-language"
+              onChange={(event) => setLocale(event.currentTarget.value as "en" | "zh-TW")}
+              value={locale}
+            >
+              <option value="en">English</option>
+              <option value="zh-TW">繁體中文</option>
+            </select>
+          </label>
+        </section>
+
         {notice && (
           <p role={notice.kind === "error" ? "alert" : "status"} className={`mt-6 rounded-2xl border bg-white/80 px-5 py-4 text-sm leading-6 ${notice.kind === "error" ? "border-red-700/20 text-red-800" : "border-reef/25 text-reef"}`}>
             {notice.text}
@@ -201,7 +222,7 @@ export default function ConfigurationPage() {
               <h2 className="mt-5 text-lg font-semibold text-ink">Your account</h2>
               <p className="mt-2 break-all text-sm leading-6 text-ink/65">{account.email}</p>
               <p className="mt-3 text-xs leading-5 text-ink/55">
-                Member since {new Date(account.created_at).toLocaleDateString()}
+                Member since {new Date(account.created_at).toLocaleDateString(locale === "zh-TW" ? "zh-TW" : "en")}
               </p>
               <nav aria-label="Configuration sections" className="mt-6 flex flex-col gap-3 border-t border-ink/10 pt-5 text-sm font-semibold text-reef">
                 <a className="rounded focus:outline-none focus:ring-2 focus:ring-reef/40" href="#account">Account &amp; password</a>
@@ -235,14 +256,21 @@ export default function ConfigurationPage() {
                           className={inputClass}
                           id={field.id}
                           maxLength={field.id === "currentPassword" ? 1024 : 128}
-                          minLength={field.id === "currentPassword" ? 1 : 12}
+                          minLength={field.id === "currentPassword" ? 1 : 6}
                           name={field.id}
+                          onInput={(event) => event.currentTarget.setCustomValidity("")}
+                          onInvalid={(event) => {
+                            const chinese = document.documentElement.lang === "zh-Hant";
+                            if (event.currentTarget.validity.valueMissing) event.currentTarget.setCustomValidity(chinese ? "此欄位為必填。" : "This field is required.");
+                            else if (event.currentTarget.validity.tooShort) event.currentTarget.setCustomValidity(chinese ? "請至少輸入 6 個字元。" : "Use at least 6 characters.");
+                            else if (event.currentTarget.validity.tooLong) event.currentTarget.setCustomValidity(chinese ? "請勿超過 128 個字元。" : "Use no more than 128 characters.");
+                          }}
                           required
                           type="password"
                         />
                       </div>
                     ))}
-                    <p className="text-sm leading-6 text-ink/60">Use 12 to 128 characters. Changing your password signs out every device, including this one.</p>
+                    <p className="text-sm leading-6 text-ink/60">Use 6 to 128 characters. Changing your password signs out every device, including this one.</p>
                     <button aria-busy={pending === "password"} className={buttonClass} type="submit">
                       {pending === "password" ? "Updating password..." : "Update password"}
                     </button>

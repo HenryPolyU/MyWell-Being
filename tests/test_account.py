@@ -106,9 +106,9 @@ def test_password_change_revokes_all_own_sessions_but_not_other_accounts(clients
 @pytest.mark.parametrize(("current", "new", "expected_status"), [
     ("wrong password", NEW_PASSWORD, 400),
     ("", NEW_PASSWORD, 400),
-    (CURRENT_PASSWORD, "too short", 422),
+    (CURRENT_PASSWORD, "short", 422),
     (CURRENT_PASSWORD, "a" * 129, 422),
-    (CURRENT_PASSWORD, " " * 12, 422),
+    (CURRENT_PASSWORD, " " * 6, 422),
     (CURRENT_PASSWORD, CURRENT_PASSWORD, 422),
 ])
 def test_invalid_password_changes_preserve_password_and_sessions(
@@ -128,7 +128,7 @@ def test_invalid_password_changes_preserve_password_and_sessions(
         assert PASSWORD_HASHER.verify(CURRENT_PASSWORD, saved.password_hash)
 
 
-@pytest.mark.parametrize("length", [12, 128])
+@pytest.mark.parametrize("length", [6, 128])
 def test_password_length_boundaries_are_accepted(account_database, length):
     response = TestClient(main_module.app).post("/account/password", json={
         "current_password": CURRENT_PASSWORD, "new_password": "a" * length,

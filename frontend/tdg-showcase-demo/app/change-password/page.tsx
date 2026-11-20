@@ -37,8 +37,8 @@ export default function FirstPasswordChangePage() {
       setError("New passwords do not match.");
       return;
     }
-    if (Array.from(password).length < 12 || Array.from(password).length > 128 || !password.trim()) {
-      setError("New password must contain 12 to 128 characters.");
+    if (Array.from(password).length < 6 || Array.from(password).length > 128 || !password.trim()) {
+      setError("New password must contain 6 to 128 characters.");
       return;
     }
     setPending(true);
@@ -102,16 +102,28 @@ export default function FirstPasswordChangePage() {
             <form className="mt-6 space-y-5" onSubmit={submit}>
               <div>
                 <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="currentPassword">Current / temporary password</label>
-                <input autoComplete="current-password" className={inputClass} disabled={pending} id="currentPassword" maxLength={1024} name="currentPassword" required type="password" />
+                <input autoComplete="current-password" className={inputClass} disabled={pending} id="currentPassword" maxLength={1024} name="currentPassword" onInput={(event) => event.currentTarget.setCustomValidity("")} onInvalid={(event) => {
+                  if (event.currentTarget.validity.valueMissing) event.currentTarget.setCustomValidity(document.documentElement.lang === "zh-Hant" ? "此欄位為必填。" : "This field is required.");
+                }} required type="password" />
               </div>
               <div>
                 <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="password">New password</label>
-                <input autoComplete="new-password" className={inputClass} disabled={pending} id="password" maxLength={128} minLength={12} name="password" required type="password" />
-                <p className="mt-2 text-xs text-ink/60">Use 12 to 128 characters, different from your temporary password.</p>
+                <input autoComplete="new-password" className={inputClass} disabled={pending} id="password" maxLength={128} minLength={6} name="password" onInput={(event) => event.currentTarget.setCustomValidity("")} onInvalid={(event) => {
+                  const chinese = document.documentElement.lang === "zh-Hant";
+                  if (event.currentTarget.validity.valueMissing) event.currentTarget.setCustomValidity(chinese ? "此欄位為必填。" : "This field is required.");
+                  else if (event.currentTarget.validity.tooShort) event.currentTarget.setCustomValidity(chinese ? "請至少輸入 6 個字元。" : "Use at least 6 characters.");
+                  else if (event.currentTarget.validity.tooLong) event.currentTarget.setCustomValidity(chinese ? "請勿超過 128 個字元。" : "Use no more than 128 characters.");
+                }} required type="password" />
+                <p className="mt-2 text-xs text-ink/60">Use 6 to 128 characters, different from your temporary password.</p>
               </div>
               <div>
                 <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="confirmation">Confirm new password</label>
-                <input autoComplete="new-password" className={inputClass} disabled={pending} id="confirmation" maxLength={128} minLength={12} name="confirmation" required type="password" />
+                <input autoComplete="new-password" className={inputClass} disabled={pending} id="confirmation" maxLength={128} minLength={6} name="confirmation" onInput={(event) => event.currentTarget.setCustomValidity("")} onInvalid={(event) => {
+                  const chinese = document.documentElement.lang === "zh-Hant";
+                  if (event.currentTarget.validity.valueMissing) event.currentTarget.setCustomValidity(chinese ? "此欄位為必填。" : "This field is required.");
+                  else if (event.currentTarget.validity.tooShort) event.currentTarget.setCustomValidity(chinese ? "請至少輸入 6 個字元。" : "Use at least 6 characters.");
+                  else if (event.currentTarget.validity.tooLong) event.currentTarget.setCustomValidity(chinese ? "請勿超過 128 個字元。" : "Use no more than 128 characters.");
+                }} required type="password" />
               </div>
               <button aria-busy={pending} className="min-h-12 w-full rounded-xl bg-reef px-5 font-semibold text-white disabled:opacity-60" disabled={pending} type="submit">
                 {pending ? "Please wait..." : "Change password"}
