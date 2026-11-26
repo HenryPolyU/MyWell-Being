@@ -272,6 +272,8 @@ Open `http://localhost:3000`. The conversation page is `/companion`; other route
 
 ## Docker Compose
 
+For an image-only Linux server deployment through PuTTY SSH tunnels, see the [server deployment guide](./DEPLOYMENT-GUIDE.md), which documents the tested `v0.2.2` setup without requiring a repository clone.
+
 Compose starts PostgreSQL, the API, and the frontend. The model directory is mounted read-only into the backend; results are stored in the repository's `results/` directory.
 
 ```bash
